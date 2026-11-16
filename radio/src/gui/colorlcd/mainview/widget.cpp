@@ -204,21 +204,19 @@ LcdFlags Widget::textColor(LcdFlags color) const
 
 void Widget::openMenu()
 {
-  if (fsAllowed && ViewMain::instance()->isAppMode())
-  {
-    setFullscreen(true);
-    return;
-  }
-
-  if (hasOptions() || fsAllowed) {
-    Menu* menu = new Menu();
-    menu->setTitle(getFactory()->getDisplayName());
-    if (fsAllowed) {
-      menu->addLine(STR_WIDGET_FULLSCREEN, [&]() { setFullscreen(true); });
-    }
+  if (parent->isTopBar()) {
     if (hasOptions()) {
-      menu->addLine(STR_WIDGET_SETTINGS,
-                    [=]() { new WidgetSettings(this); });
+      new WidgetSettings(this);
+    }
+  } else {
+    if (ViewMain::instance()->isAppMode()) {
+      setFullscreen(true);
+    } else {
+      Menu* menu = new Menu();
+      menu->setTitle(getFactory()->getDisplayName());
+      menu->addLine(STR_WIDGET_FULLSCREEN, [&]() { setFullscreen(true); });
+      if (hasOptions())
+        menu->addLine(STR_WIDGET_SETTINGS, [=]() { new WidgetSettings(this); });
     }
   }
 }
