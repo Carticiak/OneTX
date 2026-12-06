@@ -296,7 +296,7 @@ bool Widget::onLongPress()
     openMenu();
     return false;
   }
-  return true;
+  return false;
 }
 
 const WidgetOption* Widget::getOptionDefinitions() const
