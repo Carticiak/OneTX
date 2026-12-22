@@ -76,8 +76,9 @@ On 800-wide screens (`SIDE_MENU` in `etx_lv_theme.h`, currently only the TX16S M
 
 ## Model page
 
-On 800-wide screens (`MODEL_DRAWER` in `model_select.h`) the Manage Models page looks like a phone's app drawer: tiles across the full width, picture on top and name below, whole rows only, with the same down arrow as other lists.
+On every radio the Manage Models page looks like a phone's app drawer: tiles across the full width, picture on top and name below, whole rows only, with the same down arrow as other lists.
 
-- Labels and sorting are in a panel opened from the header button. The button shows the active filter and is highlighted while models are filtered.
+- The number of tiles follows from the screen size (`tileLayout()`), so new screen sizes need no extra work.
+- Labels and sorting are in a panel opened from a button: in the header on landscape screens, at the bottom on portrait ones. The button shows the active filter and is highlighted while models are filtered.
 - Everything the old side list did is still there: combining labels, and long press to rename, delete or move a label. Page keys step through "all models" and each label.
-- The four stock layouts remain: 4 columns, 5 columns, 3 columns of names, and a list.
+- The four stock layouts remain: large tiles, small tiles, columns of names, and a list.

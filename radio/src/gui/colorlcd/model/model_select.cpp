@@ -39,38 +39,34 @@ struct ModelButtonLayout {
   uint16_t columns;
 };
 
-#if MODEL_DRAWER
-// Sized so that a whole number of rows fills the page
-static constexpr coord_t tileSize(coord_t space, int count)
+// The number of tiles depends on the space, and their size on the number, so
+// whole rows and columns fill the page on every screen.
+static constexpr int tileCount(coord_t space, coord_t minSize)
+{
+  return (space + ModelLabelsWindow::DRAWER_GAP) / (minSize + ModelLabelsWindow::DRAWER_GAP);
+}
+
+static constexpr uint16_t tileSize(coord_t space, int count)
 {
   return (space - ModelLabelsWindow::DRAWER_GAP * (count - 1)) / count;
 }
 
-// Width, height, image, font, columns
+static constexpr ModelButtonLayout tileLayout(coord_t minW, coord_t minH, bool hasImage, uint16_t font)
+{
+  int cols = tileCount(ModelLabelsWindow::DRAWER_W, minW);
+  int rows = tileCount(ModelLabelsWindow::DRAWER_H, minH);
+  return {tileSize(ModelLabelsWindow::DRAWER_W, cols), tileSize(ModelLabelsWindow::DRAWER_H, rows),
+          hasImage, font, (uint16_t)cols};
+}
+
 ModelButtonLayout modelLayouts[] = {
-    {(uint16_t)tileSize(ModelLabelsWindow::DRAWER_W, 4), (uint16_t)tileSize(ModelLabelsWindow::DRAWER_H, 3), true, FONT(STD), 4},
-    {(uint16_t)tileSize(ModelLabelsWindow::DRAWER_W, 5), (uint16_t)tileSize(ModelLabelsWindow::DRAWER_H, 4), true, FONT(XS), 5},
-    {(uint16_t)tileSize(ModelLabelsWindow::DRAWER_W, 3), (uint16_t)tileSize(ModelLabelsWindow::DRAWER_H, 7), false, FONT(STD), 3},
-    {ModelLabelsWindow::DRAWER_W, (uint16_t)tileSize(ModelLabelsWindow::DRAWER_H, 7), false, FONT(STD), 1},
+    tileLayout(LAYOUT_SCALE(130), LAYOUT_SCALE(82), true, FONT(STD)),
+    tileLayout(LAYOUT_SCALE(92), LAYOUT_SCALE(56), true, FONT(XS)),
+    tileLayout(LAYOUT_SCALE(140), LAYOUT_SCALE(32), false, FONT(STD)),
+    tileLayout(ModelLabelsWindow::DRAWER_W, LAYOUT_SCALE(32), false, FONT(STD)),
 };
 
 static constexpr coord_t TILE_GAP = ModelLabelsWindow::DRAWER_GAP;
-#else
-static constexpr coord_t L0_W = (ModelLabelsWindow::MDLS_W - PAD_OUTLINE * 3) / 2;
-static constexpr coord_t L0_H = L0_W * 11 / 20;
-static constexpr coord_t L1_W = (ModelLabelsWindow::MDLS_W - PAD_OUTLINE * 4) / 3;
-static constexpr coord_t L1_H = L1_W * 11 / 20;
-static constexpr coord_t L3_W = ModelLabelsWindow::MDLS_W - PAD_OUTLINE * 2;
-
-ModelButtonLayout modelLayouts[] = {
-    {L0_W, L0_H, true, FONT(STD), 2},
-    {L1_W, L1_H, true, FONT(XS), 3},
-    {L0_W, EdgeTxStyles::UI_ELEMENT_HEIGHT, false, FONT(STD), 2},
-    {L3_W, EdgeTxStyles::UI_ELEMENT_HEIGHT, false, FONT(STD), 1},
-};
-
-static constexpr coord_t TILE_GAP = PAD_TINY;
-#endif
 
 class ModelButton : public Button
 {
@@ -97,7 +93,6 @@ class ModelButton : public Button
     if ((getTextWidth(modelCell->modelName, 0, font) > w))
       font = (font == FONT(STD)) ? FONT(XS) : FONT(XXS);
 
-#if MODEL_DRAWER
     // Picture, or a plane icon, with the name below it
     coord_t nameH = getFontHeight(font);
     coord_t nameY = (height() - PAD_BORDER * 2 - nameH) / 2;
@@ -111,25 +106,6 @@ class ModelButton : public Button
                                COLOR_THEME_PRIMARY1_INDEX,
                                modelLayouts[layout].hasImage ? (CENTERED | font) : font);
     if (!modelLayouts[layout].hasImage) modelName->padLeft(PAD_SMALL);
-#else
-    if (modelLayouts[layout].hasImage) {
-      if (modelCell->modelBitmap[0] == 0)
-        showNoImgMsg();
-
-      coord_t fh = getFontHeight(font) - ((font == FONT(STD)) ? PAD_SMALL : (font == FONT(XS)) ? PAD_THREE : 1);
-      coord_t fo = (font == FONT(STD)) ? -PAD_THREE : (font == FONT(XS)) ? -PAD_THREE : -1;
-
-      modelName = new StaticText(this, {PAD_TINY, PAD_TINY, w, fh}, modelCell->modelName,
-                                 COLOR_THEME_SECONDARY1_INDEX, CENTERED | font);
-      etx_bg_color(modelName->getLvObj(), COLOR_THEME_ACTIVE_INDEX, LV_STATE_USER_1);
-      etx_bg_color(modelName->getLvObj(), COLOR_THEME_PRIMARY2_INDEX, LV_PART_MAIN);
-      etx_obj_add_style(modelName->getLvObj(), styles->bg_opacity_75, LV_PART_MAIN);
-      modelName->padTop(fo);
-    } else {
-      modelName = new StaticText(this, {PAD_TINY, PAD_SMALL, w, EdgeTxStyles::STD_FONT_HEIGHT}, modelCell->modelName,
-                                 COLOR_THEME_SECONDARY1_INDEX, font);
-    }
-#endif
     lv_label_set_long_mode(modelName->getLvObj(), LV_LABEL_LONG_DOT);
 
     checkEvents();
@@ -160,11 +136,7 @@ class ModelButton : public Button
       imgLoaded = true;
 
       coord_t w = width() - PAD_SMALL * 2;
-#if MODEL_DRAWER
       coord_t h = imageH;
-#else
-      coord_t h = height() - PAD_SMALL * 2;
-#endif
 
       if (modelLayouts[layout].hasImage) {
         if (modelCell->modelBitmap[0]) {
@@ -236,15 +208,10 @@ class ModelsPageBody : public Window
  public:
   ModelsPageBody(Window *parent, const rect_t &rect) : Window(parent, rect)
   {
-#if MODEL_DRAWER
     lv_obj_set_style_pad_all(lvobj, ModelLabelsWindow::DRAWER_PAD, LV_PART_MAIN);
     lv_obj_add_event_cb(lvobj, onScrollEnd, LV_EVENT_SCROLL_END, this);
-#else
-    padAll(PAD_TINY);
-#endif
   }
 
-#if MODEL_DRAWER
   static coord_t rowHeight()
   {
     return modelLayouts[g_eeGeneral.modelSelectLayout].height + TILE_GAP;
@@ -266,7 +233,6 @@ class ModelsPageBody : public Window
     coord_t page = (ModelLabelsWindow::DRAWER_H + TILE_GAP) / rowHeight() * rowHeight();
     lv_obj_scroll_by_bounded(lvobj, 0, -page, LV_ANIM_OFF);
   }
-#endif
 
   void update()
   {
@@ -295,11 +261,9 @@ class ModelsPageBody : public Window
     coord_t w = modelLayouts[g_eeGeneral.modelSelectLayout].width;
     coord_t h = modelLayouts[g_eeGeneral.modelSelectLayout].height;
 
-#if MODEL_DRAWER
     // Exactly whole rows, so nothing of the next row shows
     constexpr coord_t space = ModelLabelsWindow::DRAWER_H + TILE_GAP;
     setHeight(space / (h + TILE_GAP) * (h + TILE_GAP) - TILE_GAP + ModelLabelsWindow::DRAWER_PAD * 2);
-#endif
 
     for (auto &model : models) {
       coord_t x = (n % cols) * (w + TILE_GAP);
@@ -594,6 +558,18 @@ class ModelsPageBody : public Window
 
 //-----------------------------------------------------------------------------
 
+#if LANDSCAPE
+// Give a button on the header bar the look of the other tiles there
+static void styleHeaderButton(ButtonBase* btn)
+{
+  auto obj = btn->getLvObj();
+  etx_obj_add_style(obj, styles->border_transparent, LV_PART_MAIN);
+  etx_header_tile(obj);
+  etx_txt_color(obj, COLOR_THEME_QM_FG_INDEX);
+  etx_txt_color(obj, COLOR_THEME_QM_BG_INDEX, LV_STATE_CHECKED);
+}
+#endif
+
 class ModelLayoutButton : public IconButton
 {
  public:
@@ -603,6 +579,13 @@ class ModelLayoutButton : public IconButton
                  pressHandler),
       layout(layout)
   {
+#if LANDSCAPE
+    setWidth(EdgeTxStyles::HEADER_TILE);
+    setHeight(EdgeTxStyles::HEADER_TILE);
+    styleHeaderButton(this);
+    iconImage->setColor(COLOR_THEME_QM_FG_INDEX);
+#endif
+    centerIcon();
   }
 
   uint8_t getLayout() const { return layout; }
@@ -611,15 +594,23 @@ class ModelLayoutButton : public IconButton
   {
     layout = newLayout;
     setIcon((EdgeTxIcon)(ICON_MODEL_GRID_LARGE + layout));
+    centerIcon();
   }
 
  protected:
+  void centerIcon()
+  {
+#if LANDSCAPE
+    iconImage->shrink(80);  // same as the tab icons
+#endif
+    iconImage->center(width() - PAD_BORDER * 2, height() - PAD_BORDER * 2);
+  }
+
   uint8_t layout = 0;
 };
 
 //-----------------------------------------------------------------------------
 
-#if MODEL_DRAWER
 // Shows the active label filter, highlighted while models are filtered
 class LabelFilterButton : public TextButton
 {
@@ -632,7 +623,10 @@ class LabelFilterButton : public TextButton
   {
     setWrap();
     lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
-    lv_obj_set_height(label, EdgeTxStyles::STD_FONT_HEIGHT);
+    lv_obj_set_height(label, getFontHeight(FONT(STD)));
+#if LANDSCAPE
+    styleHeaderButton(this);
+#endif
   }
 
   void update(const std::string& text)
@@ -692,7 +686,6 @@ class LabelPanel : public ModalWindow
  protected:
   ModelLabelsWindow* page;
 };
-#endif
 
 //-----------------------------------------------------------------------------
 
@@ -700,27 +693,14 @@ ModelLabelsWindow::ModelLabelsWindow() : Page(ICON_MODEL_SELECT, PAD_ZERO, true)
 {
   QuickMenu::setCurrentPage(QM_MANAGE_MODELS);
 
-  buildHead(header);
+  setTitle();
+#if LANDSCAPE
+  buildButtons(header);
+#else
+  buildButtons(body);
+#endif
   buildBody(body);
 
-#if !MODEL_DRAWER
-  // find the first label of the current model and make that label active
-  auto currentModel = modelslist.getCurrentModel();
-  if (currentModel != nullptr) {
-    auto modelLabels = modelslabels.getLabelsByModel(currentModel);
-    if (modelLabels.size() > 0) {
-      auto allLabels = getLabels();
-      auto found =
-          std::find(allLabels.begin(), allLabels.end(), modelLabels[0]);
-      if (found != allLabels.end()) {
-        lblselector->setSelected(found - allLabels.begin());
-      }
-    } else {
-      // the current model has no labels so set the active label to "Unlabeled"
-      lblselector->setSelected(getLabels().size() - 1);
-    }
-  }
-#endif
 
   enableRefresh();
 }
@@ -864,22 +844,13 @@ void ModelLabelsWindow::newLabel()
   });
 }
 
-void ModelLabelsWindow::buildHead(Window *hdr)
+void ModelLabelsWindow::buildButtons(Window *window)
 {
-  // page title
-  setTitle();
+  filterButton = new LabelFilterButton(
+      window, {FILTER_BTN_X, BTN_Y, FILTER_BTN_W, BTN_H},
+      [=]() { openLabelPanel(); });
 
-#if !PORTRAIT
-  // new model button
-  new TextButton(hdr, {LCD_W - PageGroup::PAGE_GROUP_BACK_BTN_W - NEW_BTN_W - PAD_LARGE, PAD_MEDIUM, NEW_BTN_W, EdgeTxStyles::UI_ELEMENT_HEIGHT}, STR_NEW, [=]() {
-    auto menu = new Menu();
-    menu->setTitle(STR_CREATE_NEW);
-    menu->addLine(STR_NEW_MODEL, [=]() { newModel(); });
-    menu->addLine(STR_NEW_LABEL, [=]() { newLabel(); });
-    return 0;
-  });
-
-  mdlLayout = new ModelLayoutButton(this, LCD_W - PageGroup::PAGE_GROUP_BACK_BTN_W - LAYOUT_BTN_XO, PAD_MEDIUM, g_eeGeneral.modelSelectLayout, [=]() {
+  mdlLayout = new ModelLayoutButton(window, LAYOUT_BTN_X, BTN_Y, g_eeGeneral.modelSelectLayout, [=]() {
     uint8_t l = mdlLayout->getLayout();
     l = (l + 1) & 3;
     mdlLayout->setLayout(l);
@@ -888,16 +859,22 @@ void ModelLabelsWindow::buildHead(Window *hdr)
     mdlselector->reload();
     return 0;
   });
-#endif
 
-#if MODEL_DRAWER
-  filterButton = new LabelFilterButton(
-      hdr, {LCD_W - LAYOUT_BTN_XO - PAD_LARGE - FILTER_BTN_W, PAD_MEDIUM, FILTER_BTN_W, EdgeTxStyles::UI_ELEMENT_HEIGHT},
-      [=]() { openLabelPanel(); });
+  // new model button
+  auto newBtn = new TextButton(window, {NEW_BTN_X, BTN_Y, NEW_BTN_W, BTN_H}, STR_NEW, [=]() {
+    auto menu = new Menu();
+    menu->setTitle(STR_CREATE_NEW);
+    menu->addLine(STR_NEW_MODEL, [=]() { newModel(); });
+    menu->addLine(STR_NEW_LABEL, [=]() { newLabel(); });
+    return 0;
+  });
+#if LANDSCAPE
+  styleHeaderButton(newBtn);
+#else
+  LV_UNUSED(newBtn);
 #endif
 }
 
-#if MODEL_DRAWER
 std::string ModelLabelsWindow::getFilterText()
 {
   auto labels = getLabels();
@@ -922,11 +899,26 @@ void ModelLabelsWindow::openLabelPanel()
 
   labelPanel = new LabelPanel(this);
 
-  constexpr coord_t listH = ListBox::MENUS_LINE_HEIGHT * 6;
-  constexpr coord_t w = PANEL_W;
-  constexpr coord_t h = listH + EdgeTxStyles::STD_FONT_HEIGHT + EdgeTxStyles::UI_ELEMENT_HEIGHT + PAD_LARGE * 4;
+  // As many rows as fit, up to 6. Short screens have no room for a title above
+  // the sort order.
+  constexpr bool sortTitle = LCD_H >= 400;
+  constexpr coord_t sortH = EdgeTxStyles::UI_ELEMENT_HEIGHT + (sortTitle ? EdgeTxStyles::STD_FONT_HEIGHT + PAD_TINY : 0);
+  constexpr coord_t lineH = ListBox::MENUS_LINE_HEIGHT;
+  constexpr coord_t otherH = sortH + PAD_LARGE * 3 + PAD_BORDER * 2;
+  constexpr coord_t spaceH = LCD_H - EdgeTxStyles::MENU_HEADER_HEIGHT - PAD_TINY * 2 - (PORTRAIT ? FOOTER_H : 0);
+  constexpr coord_t rows = (spaceH - otherH) / lineH < 6 ? (spaceH - otherH) / lineH : 6;
+  constexpr coord_t listH = lineH * rows;
+  constexpr coord_t h = listH + otherH;
 
-  auto card = new Window(labelPanel, {filterButton->left() + FILTER_BTN_W - w, EdgeTxStyles::MENU_HEADER_HEIGHT + PAD_TINY, w, h});
+#if LANDSCAPE
+  constexpr coord_t panelX = FILTER_BTN_X + FILTER_BTN_W - PANEL_W;
+  constexpr coord_t panelY = EdgeTxStyles::MENU_HEADER_HEIGHT + PAD_TINY;
+#else
+  constexpr coord_t panelX = FILTER_BTN_X;
+  constexpr coord_t panelY = LCD_H - FOOTER_H - h;
+#endif
+
+  auto card = new Window(labelPanel, {panelX, panelY, PANEL_W, h});
   card->setWindowFlag(OPAQUE);
   card->padAll(PAD_ZERO);
   etx_solid_bg(card->getLvObj(), COLOR_THEME_PRIMARY2_INDEX);
@@ -934,13 +926,16 @@ void ModelLabelsWindow::openLabelPanel()
   etx_obj_add_style(card->getLvObj(), styles->border, LV_PART_MAIN);
   etx_obj_add_style(card->getLvObj(), styles->border_color[COLOR_THEME_SECONDARY2_INDEX], LV_PART_MAIN);
 
-  coord_t inner = w - PAD_BORDER * 2 - PAD_LARGE * 2;
+  constexpr coord_t inner = PANEL_W - PAD_BORDER * 2 - PAD_LARGE * 2;
   buildLabels(card, {PAD_LARGE, PAD_LARGE, inner, listH});
 
   coord_t y = listH + PAD_LARGE * 2;
-  new StaticText(card, {PAD_LARGE, y, inner, EdgeTxStyles::STD_FONT_HEIGHT}, STR_SORT_MODELS_BY);
+  if (sortTitle) {
+    new StaticText(card, {PAD_LARGE, y, inner, EdgeTxStyles::STD_FONT_HEIGHT}, STR_SORT_MODELS_BY);
+    y += EdgeTxStyles::STD_FONT_HEIGHT + PAD_TINY;
+  }
   new Choice(
-      card, {PAD_LARGE, y + EdgeTxStyles::STD_FONT_HEIGHT + PAD_TINY, inner, 0}, STR_SORT_ORDERS, NAME_ASC, DATE_DES,
+      card, {PAD_LARGE, y, inner, 0}, STR_SORT_ORDERS, NAME_ASC, DATE_DES,
       [=]() { return mdlselector->getSortOrder(); },
       [=](int newValue) { modelslabels.setSortOrder((ModelsSortBy)newValue); },
       STR_SORT_MODELS_BY);
@@ -953,7 +948,6 @@ void ModelLabelsWindow::openLabelPanel()
     updateFilteredLabels(modelslabels.filteredLabels(), false);
   });
 }
-#endif
 
 void ModelLabelsWindow::buildBody(Window *window)
 {
@@ -968,51 +962,19 @@ void ModelLabelsWindow::buildBody(Window *window)
   if (mdlselector->getSortOrder() == NO_SORT)
     mdlselector->setSortOrder(NAME_ASC);
 
-#if MODEL_DRAWER
-  new DrawerArrow(window, {(LCD_W - FILTER_BTN_W) / 2, MDLS_Y + MDLS_H, FILTER_BTN_W, DRAWER_ARROW_H}, mdlselector);
-  updateFilteredLabels(modelslabels.filteredLabels(), false);
+  #if LANDSCAPE
+  constexpr coord_t arrowX = (LCD_W - ARROW_W) / 2;
 #else
-  // Labels
-  buildLabels(window, {LABELS_X, LABELS_Y, LABELS_WIDTH, LABELS_HEIGHT});
-
-  // Sort Button
-  new Choice(
-      window, {LABELS_X, LABELS_Y + LABELS_HEIGHT + PAD_SMALL, SORT_BUTTON_W, 0}, STR_SORT_ORDERS, NAME_ASC, DATE_DES,
-      [=]() { return mdlselector->getSortOrder(); },
-      [=](int newValue) { mdlselector->setSortOrder((ModelsSortBy)newValue); },
-      STR_SORT_MODELS_BY);
-
-#if PORTRAIT
-  // new model button
-  new TextButton(window, {LCD_W - NEW_BTN_W - PAD_LARGE, LABELS_Y + LABELS_HEIGHT + PAD_SMALL, NEW_BTN_W, EdgeTxStyles::UI_ELEMENT_HEIGHT}, STR_NEW, [=]() {
-    auto menu = new Menu();
-    menu->setTitle(STR_CREATE_NEW);
-    menu->addLine(STR_NEW_MODEL, [=]() { newModel(); });
-    menu->addLine(STR_NEW_LABEL, [=]() { newLabel(); });
-    return 0;
-  });
-
-  mdlLayout = new ModelLayoutButton(window, LCD_W - LAYOUT_BTN_XO, LABELS_Y + LABELS_HEIGHT + PAD_SMALL, g_eeGeneral.modelSelectLayout, [=]() {
-    uint8_t l = mdlLayout->getLayout();
-    l = (l + 1) & 3;
-    mdlLayout->setLayout(l);
-    g_eeGeneral.modelSelectLayout = l;
-    storageDirty(EE_GENERAL);
-    mdlselector->reload();
-    return 0;
-  });
+  constexpr coord_t arrowX = (FILTER_BTN_X + FILTER_BTN_W + LAYOUT_BTN_X - ARROW_W) / 2;
 #endif
-
-#endif
+  new DrawerArrow(window, {arrowX, MDLS_Y + MDLS_H, ARROW_W, FOOTER_H}, mdlselector);
+  updateFilteredLabels(modelslabels.filteredLabels(), false);
 }
 
 void ModelLabelsWindow::buildLabels(Window *window, const rect_t& rect)
 {
   lblselector =
       new ListBox(window, rect, getLabels());
-#if !MODEL_DRAWER
-  lblselector->setSmallSelectMarker();
-#endif
   auto lbl_obj = lblselector->getLvObj();
   etx_scrollbar(lbl_obj);
 
@@ -1212,19 +1174,15 @@ void ModelLabelsWindow::updateFilteredLabels(std::set<uint32_t> selected,
     modelslabels.setFilteredLabels(selected);
     modelslabels.setDirty();
   }
-#if MODEL_DRAWER
   filterButton->update(getFilterText());
   if (labelPanel) return;  // updated when the panel closes
-#endif
   mdlselector->setLabels(sellabels);  // Update the list
 }
 
 void ModelLabelsWindow::labelRefreshRequest()
 {
   if (lblselector) lblselector->setNames(getLabels());
-#if MODEL_DRAWER
   filterButton->update(getFilterText());
-#endif
 }
 
 void ModelLabelsWindow::setTitle()

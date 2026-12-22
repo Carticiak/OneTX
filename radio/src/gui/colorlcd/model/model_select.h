@@ -32,49 +32,40 @@ class ModelLayoutButton;
 class LabelFilterButton;
 class LabelPanel;
 
-// Wide screens show the models like the app drawer of a phone: tiles across the
-// full width, with labels and sorting in a panel opened from the header.
-#define MODEL_DRAWER SIDE_MENU
-
+// Models are shown like the app drawer of a phone: tiles across the full width,
+// with labels and sorting in a panel opened from a button.
 class ModelLabelsWindow : public Page
 {
  public:
   ModelLabelsWindow();
 
-  static LAYOUT_VAL_SCALED(NEW_BTN_W, 60)
-  static constexpr coord_t LAYOUT_BTN_XO = NEW_BTN_W + PAD_LARGE * 2 + EdgeTxStyles::UI_ELEMENT_HEIGHT;
-  static LAYOUT_VAL_SCALED(LAYOUT_BTN_YO, 6)
-#if MODEL_DRAWER
-  static constexpr coord_t MDLS_Y = PAD_MEDIUM;
-#else
-  static constexpr coord_t MDLS_Y = PAD_BORDER;
-#endif
-  static constexpr coord_t LABELS_X = PAD_BORDER;
-#if !MODEL_DRAWER
-  static LAYOUT_ORIENTATION(MDLS_H, LCD_H - EdgeTxStyles::MENU_HEADER_HEIGHT - PAD_SMALL * 2, LAYOUT_SCALE(219))
-#endif
-#if !MODEL_DRAWER
-  static LAYOUT_ORIENTATION(LABELS_Y, PAD_SMALL, MDLS_Y + MDLS_H + PAD_SMALL)
-#endif
-  static LAYOUT_ORIENTATION(LABELS_WIDTH, LCD_W * 131 / 480, LCD_W - PAD_SMALL * 2)
-  static LAYOUT_ORIENTATION(LABELS_HEIGHT, LCD_H - EdgeTxStyles::MENU_HEADER_HEIGHT - EdgeTxStyles::UI_ELEMENT_HEIGHT - PAD_SMALL * 2 - PAD_MEDIUM, LAYOUT_SCALE(166))
-  static LAYOUT_ORIENTATION(SORT_BUTTON_W, LABELS_WIDTH, LAYOUT_SCALE(120))
-#if MODEL_DRAWER
   static constexpr coord_t DRAWER_GAP = PAD_MEDIUM;
   static constexpr coord_t DRAWER_PAD = PAD_OUTLINE + 1;  // just the focus outline
-  static LAYOUT_VAL_SCALED(DRAWER_ARROW_H, 18)
   static constexpr coord_t MDLS_X = PAD_MEDIUM;
+  static constexpr coord_t MDLS_Y = PAD_MEDIUM;
   static constexpr coord_t MDLS_W = LCD_W - PAD_MEDIUM * 2;
+
+  // Strip below the tiles: the arrow, and on portrait screens the buttons too
+  static LAYOUT_ORIENTATION(FOOTER_H, LAYOUT_SCALE(18), EdgeTxStyles::UI_ELEMENT_HEIGHT + PAD_MEDIUM * 2)
+  static LAYOUT_VAL_SCALED(ARROW_W, 60)
+
+  // Space available for tiles
   static constexpr coord_t DRAWER_W = MDLS_W - DRAWER_PAD * 2;
-  // Height available for rows of tiles
-  static constexpr coord_t DRAWER_H = LCD_H - EdgeTxStyles::MENU_HEADER_HEIGHT - MDLS_Y - DRAWER_PAD * 2 - DRAWER_ARROW_H;
+  static constexpr coord_t DRAWER_H = LCD_H - EdgeTxStyles::MENU_HEADER_HEIGHT - MDLS_Y - DRAWER_PAD * 2 - FOOTER_H;
   static constexpr coord_t MDLS_H = DRAWER_H + DRAWER_PAD * 2;
-  static LAYOUT_VAL_SCALED(FILTER_BTN_W, 110)
+
+  // Buttons: header tiles on landscape screens, in the footer on portrait
+  static LAYOUT_ORIENTATION(BTN_H, EdgeTxStyles::HEADER_TILE, EdgeTxStyles::UI_ELEMENT_HEIGHT)
+  static LAYOUT_ORIENTATION(BTN_GAP, EdgeTxStyles::HEADER_GAP, PAD_MEDIUM)
+  static LAYOUT_ORIENTATION(BTN_MARGIN, EdgeTxStyles::HEADER_GAP, PAD_MEDIUM + PAD_OUTLINE + 1)
+  static LAYOUT_ORIENTATION(BTN_Y, EdgeTxStyles::HEADER_GAP, MDLS_Y + DRAWER_H + DRAWER_PAD * 2 + PAD_MEDIUM)
+  static LAYOUT_VAL_SCALED(NEW_BTN_W, 60)
+  static LAYOUT_SIZE_SCALED(FILTER_BTN_W, 110, 80)
+  static constexpr coord_t NEW_BTN_X = LCD_W - BTN_MARGIN - NEW_BTN_W;
+  static constexpr coord_t LAYOUT_BTN_X = NEW_BTN_X - BTN_GAP - BTN_H;
+  static LAYOUT_ORIENTATION(FILTER_BTN_X, LAYOUT_BTN_X - BTN_GAP - FILTER_BTN_W, BTN_MARGIN)
+
   static LAYOUT_VAL_SCALED(PANEL_W, 220)
-#else
-  static LAYOUT_ORIENTATION(MDLS_X, LABELS_WIDTH + PAD_BORDER, PAD_SMALL)
-  static LAYOUT_ORIENTATION(MDLS_W, LCD_W - LABELS_WIDTH - PAD_BORDER, LCD_W - PAD_MEDIUM)
-#endif
 
  protected:
   ModelsSortBy sort = DEFAULT_MODEL_SORT;
@@ -96,7 +87,7 @@ class ModelLabelsWindow : public Page
 
   void newModel();
   void newLabel();
-  void buildHead(Window *window);
+  void buildButtons(Window *window);
   void buildBody(Window *window);
   void buildLabels(Window *window, const rect_t& rect);
   void openLabelPanel();
