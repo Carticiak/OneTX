@@ -4,5 +4,5 @@
 2. **Settings pages.** New header, left menu, card lists, scroll chevron. Model Setup first.
 3. **Main screen.** Top-bar chips, widget cards, trims and sliders.
 4. **Small screens.** Design and build the narrow layout for 320-wide radios.
-5. **Release.** Firmware for all 29 colour radios, theme folder, source and install notes.
+5. **Release.** Firmware for all 27 supported radios, theme folder, source and install notes.
 6. **Optional.** True squircle corners.

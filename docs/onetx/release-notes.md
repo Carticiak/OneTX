@@ -1,0 +1,47 @@
+# OneTX release notes
+
+## First release (draft)
+
+OneTX is an unofficial fork of EdgeTX 2.12.6 with a tidier interface. It isn't made or supported by the EdgeTX team.
+
+### Supported radios
+
+OneTX supports colour touchscreen radios only. If your radio isn't in this list, don't install OneTX on it.
+
+- **Fatfish:** F16
+- **Flysky:** EL18, NB4+, NV14, PL18, PL18EV, PL18U, ST16
+- **FrSky:** Horus X10, Horus X10 Express, Horus X12s
+- **HelloRadioSky:** V15, V16
+- **iFlight:** Commando 14
+- **Jumper:** T15, T15 H7, T15 Pro, T16, T18, T18 H7, T22
+- **RadioMaster:** GX10, GX15, TX15, TX16S, TX16S MK3
+- **Senduwing:** H17
+
+### Unsupported radios
+
+These work with EdgeTX 2.12.6, but there is no OneTX firmware for them. Please stay on [EdgeTX](https://edgetx.org).
+
+Colour screen, no touchscreen: Flysky PA01, HelloRadioSky V12.
+
+Black-and-white screen:
+
+- **FrSky:** QX7 Access, X9D Plus 2019, X9E, X9E Hall
+- **HelloRadioSky:** V14, V14LCD
+- **iFlight:** Commando 8
+- **Jumper:** Bumblebee, T12 MAX, T14, T20, T20 V2, T-Pro S, T-Pro V2
+- **RadioMaster:** Boxer, GX12, MT12, Pocket, TX12MK2, Zorro
+
+### What's new
+
+- BurntKermit is the default theme. EdgeTX Default is still built in, and other EdgeTX themes still work.
+- Header bars are dark and follow the theme, with a line separating them from the page.
+- Default widget text changes colour to stay readable on the theme behind it. Colours you chose yourself are kept.
+
+### Known issues
+
+- Lua widgets on the main screen that use the theme's default text colour can be hard to read in BurntKermit.
+- Some widgets can be partly missing at startup until you open a page. Seen in the simulator, not checked on a radio.
+
+### Before you install
+
+Back up your models and radio settings, and keep a copy of your current firmware. Afterwards, bench-test every model with the propellers off before flying.

@@ -1,6 +1,6 @@
 # OneTX
 
-EdgeTX with a custom interface: tidy like Ethos, soft like Samsung's One UI. The first radio is the RadioMaster TX16S MK3; the goal is all 29 colour-screen radios.
+EdgeTX with a custom interface: tidy like Ethos, soft like Samsung's One UI. The first radio is the RadioMaster TX16S MK3; the goal is all 27 colour touchscreen radios EdgeTX supports. Black-and-white and non-touch radios (including Flysky PA01 and HelloRadioSky V12) are not supported: don't build or release them. Their source stays in the tree so upstream updates merge cleanly. The list is in `tools/onetx/env.sh`; keep `fw.json`, `onetx_fw.yml` and `docs/onetx/release-notes.md` matching it.
 
 The look is specified in `docs/onetx/design.md`, with pictures in `docs/onetx/mockups/`. Read it before UI work. The work plan is in `docs/onetx/roadmap.md`.
 
@@ -13,7 +13,7 @@ The look is specified in `docs/onetx/design.md`, with pictures in `docs/onetx/mo
 - **Don't touch flight code** (mixer, RF modules, telemetry, failsafe, input reading, boot) for a UI change. If a change seems to need it, stop and ask.
 - **Colours come only from the existing theme slots.** No fixed colours and no new slots, so every EdgeTX theme keeps working.
 - **Font stays Roboto.** Don't regenerate fonts.
-- Touch and key/scroll-wheel navigation must both work on every page. Some colour radios have no touchscreen.
+- Touch and key/scroll-wheel navigation must both work on every page. Touch is optional hardware on some supported radios.
 
 ## Building and checking
 
