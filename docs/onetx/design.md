@@ -101,3 +101,9 @@ The FOCUS ring goes around the whole row (`RowRing`), also in dialogs. Rows with
 ## Pop-ups
 
 Menus, dialogs and the EdgeTX-button menu are rounded cards over the dimmed page (`etx_popup_card()`, `etx_popup_title()`), with a rounded FOCUS highlight. Single-column lists (`TableField`) look the same everywhere. Menus end on a whole line.
+
+## Full-screen warnings
+
+`FullScreenDialog`: a card with icon, title and details, and buttons along the bottom edge. Warnings keep the whole screen edge in WARNING so they can't be missed; questions and progress use the page background. Portrait screens stack everything in the middle, 320-wide landscape ones put the details under the icon.
+
+The pre-start checklist is a card of rows. The next item to check has the focus ring, later ones are dimmed, and a tap anywhere on the row checks it.

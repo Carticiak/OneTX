@@ -40,7 +40,7 @@ FullScreenDialog::FullScreenDialog(
     confirmHandler(confirmHandler)
 {
   setWindowFlag(OPAQUE);
-  etx_solid_bg(lvobj, (type == WARNING_TYPE_ALERT) ? COLOR_THEME_WARNING_INDEX : COLOR_THEME_SECONDARY1_INDEX);
+  etx_solid_bg(lvobj, (type == WARNING_TYPE_ALERT) ? COLOR_THEME_WARNING_INDEX : COLOR_THEME_SECONDARY3_INDEX);
 
   // In case alert raised while splash screen is showing.
   cancelSplash();
@@ -54,68 +54,84 @@ FullScreenDialog::FullScreenDialog(
 
 void FullScreenDialog::build()
 {
-  auto div = new Window(this, {0, ALERT_FRAME_TOP, LCD_W, ALERT_FRAME_HEIGHT});
-  div->setWindowFlag(NO_FOCUS);
-  etx_solid_bg(div->getLvObj(), COLOR_THEME_PRIMARY2_INDEX);
+  card = new Window(this, {CARD_GAP, CARD_GAP, CARD_W, CARD_H});
+  card->setWindowFlag(NO_FOCUS);
+  etx_popup_card(card->getLvObj(), COLOR_THEME_PRIMARY2_INDEX);
 
-  new StaticIcon(
-      this, ALERT_BITMAP_LEFT, ALERT_BITMAP_TOP,
-      (type == WARNING_TYPE_INFO) ? ICON_BUSY : ICON_ERROR,
-      COLOR_THEME_WARNING_INDEX);
-
-  std::string t;
-  if (type == WARNING_TYPE_ALERT) {
-#if defined(TRANSLATIONS_FR) || defined(TRANSLATIONS_IT) || \
-    defined(TRANSLATIONS_CZ)
-    t = std::string(STR_WARNING) + "\n" + title;
+  auto iconId = (type == WARNING_TYPE_INFO) ? ICON_BUSY : ICON_ERROR;
+  auto accent = (type == WARNING_TYPE_INFO) ? COLOR_THEME_SECONDARY1_INDEX : COLOR_THEME_WARNING_INDEX;
+  auto mask = getBuiltinIcon(iconId);
+  coord_t textH = BTN_Y - CARD_PAD * 2;
+#if PORTRAIT
+  // Everything centered, with the text under the icon
+  coord_t iconX = (CARD_W - mask->width) / 2;
+  coord_t iconY = CARD_PAD + textH / 5;
+#elif NARROW_LAYOUT
+  // Text goes the full width, under the icon and title
+  coord_t iconX = CARD_PAD;
+  coord_t iconY = CARD_PAD;
 #else
-    t = title + "\n" + STR_WARNING;
+  coord_t iconX = CARD_PAD;
+  coord_t iconY = CARD_PAD + (textH - mask->height) / 2;
 #endif
-  } else if (!title.empty()) {
-    t = title;
-  }
-  new StaticText(this,
-                 rect_t{ALERT_TITLE_LEFT, ALERT_TITLE_TOP,
-                        LCD_W - ALERT_TITLE_LEFT - PAD_MEDIUM,
-                        LCD_H - ALERT_TITLE_TOP - PAD_MEDIUM},
-                 t.c_str(), COLOR_THEME_WARNING_INDEX, FONT(XL));
+  new StaticIcon(card, iconX, iconY, iconId, accent);
 
-  messageLabel =
-      new StaticText(this,
-                     rect_t{ALERT_MESSAGE_LEFT, ALERT_MESSAGE_TOP,
-                            LCD_W - ALERT_MESSAGE_LEFT - PAD_MEDIUM,
-                            LCD_H - ALERT_MESSAGE_TOP - PAD_MEDIUM},
-                     message.c_str(), COLOR_THEME_PRIMARY1_INDEX, FONT(BOLD));
+  // Column with the kind of message, its title and the details
+  auto column = [=](coord_t x, coord_t y, coord_t h) {
+    auto box = new Window(card, {x, y, CARD_W - CARD_PAD - x, h});
+    box->setWindowFlag(NO_FOCUS);
+    box->padAll(PAD_ZERO);
+    box->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_SMALL, box->width(), h);
+    lv_obj_set_flex_align(box->getLvObj(), LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    return box;
+  };
+#if PORTRAIT
+  coord_t textY = iconY + mask->height + CARD_PAD;
+  auto head = column(CARD_PAD, textY, BTN_Y - CARD_PAD - textY);
+  lv_obj_set_flex_align(head->getLvObj(), LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+  lv_obj_set_style_text_align(head->getLvObj(), LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+  auto body = head;
+#elif NARROW_LAYOUT
+  coord_t textX = CARD_PAD * 2 + mask->width;
+  auto head = column(textX, CARD_PAD, mask->height);
+  auto body = column(CARD_PAD, CARD_PAD + mask->height + PAD_MEDIUM, textH - mask->height - PAD_MEDIUM);
+  lv_obj_set_flex_align(body->getLvObj(), LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+#else
+  coord_t textX = CARD_PAD * 2 + mask->width;
+  auto head = column(textX, CARD_PAD, textH);
+  auto body = head;
+#endif
+
+  if (type == WARNING_TYPE_ALERT && title != STR_WARNING)
+    new StaticText(head, {0, 0, LV_PCT(100), LV_SIZE_CONTENT}, STR_WARNING,
+                   COLOR_THEME_WARNING_INDEX, FONT(BOLD));
+  if (!title.empty())
+    new StaticText(head, {0, 0, LV_PCT(100), LV_SIZE_CONTENT}, title,
+                   accent, FONT(XL));
+
+  messageLabel = new StaticText(body, {0, 0, LV_PCT(100), LV_SIZE_CONTENT}, "",
+                                COLOR_THEME_PRIMARY1_INDEX, FONT(BOLD));
+  lv_label_set_long_mode(messageLabel->getLvObj(), LV_LABEL_LONG_WRAP);
+  setMessage(message.c_str());
 
   if (!action.empty()) {
-    auto btn = new TextButton(
-        this, {(LCD_W - ONEBTN_W) / 2, LCD_H - ONEBTN_H - PAD_LARGE, ONEBTN_W, ONEBTN_H}, action.c_str(),
-        [=]() {
-          closeDialog();
-          return 0;
-        });
-    etx_bg_color(btn->getLvObj(), COLOR_THEME_SECONDARY3_INDEX);
-    etx_txt_color(btn->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
-  } else {
-    if (type == WARNING_TYPE_CONFIRM) {
-      auto btn = new TextButton(
-          this, {LCD_W / 3 - TWOBTN_W / 2, LCD_H - TWOBTN_H - PAD_LARGE, TWOBTN_W, TWOBTN_H}, STR_CANCEL,
-          [=]() {
-            deleteLater();
-            return 0;
-          });
-      etx_bg_color(btn->getLvObj(), COLOR_THEME_SECONDARY3_INDEX);
-      etx_txt_color(btn->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
-      btn = new TextButton(
-          this, {LCD_W * 2 / 3 - TWOBTN_W / 2, LCD_H - TWOBTN_H - PAD_LARGE, TWOBTN_W, TWOBTN_H}, STR_OK,
-          [=]() {
-            closeDialog();
-            return 0;
-          });
-      etx_bg_color(btn->getLvObj(), COLOR_THEME_SECONDARY3_INDEX);
-      etx_txt_color(btn->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
-    }
+    addButton(CARD_PAD, CONTENT_W, action.c_str(), [=]() { closeDialog(); });
+  } else if (type == WARNING_TYPE_CONFIRM) {
+    coord_t w = (CONTENT_W - PAD_LARGE) / 2;
+    addButton(CARD_PAD, w, STR_CANCEL, [=]() { deleteLater(); });
+    addButton(CARD_W - CARD_PAD - w, w, STR_OK, [=]() { closeDialog(); });
   }
+}
+
+void FullScreenDialog::addButton(coord_t x, coord_t w, const char* text,
+                                 std::function<void()> action)
+{
+  auto btn = new TextButton(card, {x, BTN_Y, w, BTN_H}, text, [=]() {
+    action();
+    return 0;
+  });
+  etx_bg_color(btn->getLvObj(), COLOR_THEME_SECONDARY3_INDEX);
+  etx_txt_color(btn->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
 }
 
 void FullScreenDialog::closeDialog()
@@ -161,7 +177,9 @@ void FullScreenDialog::deleteLater(bool detach, bool trash)
 
 void FullScreenDialog::setMessage(const char* text)
 {
-  if (messageLabel) messageLabel->setText(text);
+  if (!messageLabel) return;
+  messageLabel->setText(text);
+  messageLabel->show(text[0] != 0);
 }
 
 static void run_ui_manually()

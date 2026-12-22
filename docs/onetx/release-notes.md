@@ -44,6 +44,8 @@ Black-and-white screen:
 - Main screen: built-in widgets are cards. Timers have a bar for the time left, and telemetry values show their minimum and maximum when there's room. Trims and sliders are plain tracks. New screens leave out the flight mode name; turn it on in the screen's options.
 - Lua scripts see the same control sizes, zones on the main screen and dialog sizes as in EdgeTX.
 - Pop-up menus, dialogs and lists are rounded.
+- Warning screens are redrawn as cards, still with a red edge around the whole screen.
+- Pre-start checklist: readable in dark themes, larger tick boxes, and you can tap the whole line.
 - Fixed widgets sometimes being partly drawn after startup or a model change.
 - Rounder corners, taller controls and centred text in fields and lists.
 

@@ -39,7 +39,16 @@ LV_STYLE_CONST_MULTI_INIT(cb_marker_checked, cb_marker_checked_props);
 
 static void checkbox_constructor(const lv_obj_class_t* class_p, lv_obj_t* obj)
 {
-  etx_std_style(obj, LV_PART_INDICATOR, PAD_TINY);
+  // Outlined box, filled with a tick when checked. The row shows the focus.
+  etx_obj_add_style(obj, styles->border, LV_PART_INDICATOR);
+  etx_obj_add_style(obj, styles->border_color[COLOR_THEME_SECONDARY1_INDEX], LV_PART_INDICATOR);
+  etx_obj_add_style(obj, styles->border_color[COLOR_THEME_SECONDARY2_INDEX],
+                    LV_PART_INDICATOR | LV_STATE_DISABLED);
+  lv_obj_set_style_radius(obj, PAD_SMALL, LV_PART_INDICATOR);
+  etx_font(obj, FONT_STD_INDEX);
+  etx_font(obj, FONT_STD_INDEX, LV_PART_INDICATOR);
+  etx_txt_color(obj, COLOR_THEME_PRIMARY2_INDEX, LV_PART_INDICATOR);
+  etx_solid_bg(obj, COLOR_THEME_FOCUS_INDEX, LV_PART_INDICATOR | LV_STATE_CHECKED);
 
   etx_obj_add_style(obj, cb_marker_checked,
                     LV_PART_INDICATOR | LV_STATE_CHECKED);
@@ -53,8 +62,8 @@ static const lv_obj_class_t checkbox_class = {
     .destructor_cb = nullptr,
     .user_data = nullptr,
     .event_cb = nullptr,
-    .width_def = 25,
-    .height_def = 25,
+    .width_def = LV_SIZE_CONTENT,
+    .height_def = LV_SIZE_CONTENT,
     .editable = LV_OBJ_CLASS_EDITABLE_INHERIT,
     .group_def = LV_OBJ_CLASS_GROUP_DEF_INHERIT,
     .instance_size = sizeof(lv_checkbox_t),
@@ -120,6 +129,7 @@ class TextViewer
       lb = lv_label_create(obj);
       lv_obj_set_size(lb, lv_pct(100), LV_SIZE_CONTENT);
       etx_obj_add_style(lb, styles->pad_medium, LV_PART_MAIN);
+      etx_txt_color(lb, COLOR_THEME_PRIMARY1_INDEX);
 
       lv_group_add_obj(g, obj);
       lv_group_set_editing(g, true);
@@ -330,6 +340,11 @@ class ViewChecklistWindow : public Page, public TextViewer
       }
 
       lastState = lv_obj_get_state(cb) & LV_STATE_CHECKED;
+
+      // Dim the text of items that can't be checked yet
+      auto lbl = lv_obj_get_child(lv_obj_get_parent(cb), 1);
+      if (lbl)
+        lv_obj_set_style_text_opa(lbl, lv_obj_has_state(cb, LV_STATE_DISABLED) ? LV_OPA_50 : LV_OPA_COVER, LV_PART_MAIN);
     }
 
     setCloseState();
@@ -371,6 +386,28 @@ class ViewChecklistWindow : public Page, public TextViewer
     if (vtw) vtw->updateCheckboxes();
   }
 
+  static void redraw_row(lv_event_t* e)
+  {
+    lv_obj_invalidate(lv_obj_get_parent(lv_event_get_target(e)));
+  }
+
+  static void row_clicked(lv_event_t* e)
+  {
+    lv_obj_t* cb = lv_obj_get_child(lv_event_get_target(e), 0);
+    if (lv_obj_has_state(cb, LV_STATE_DISABLED)) return;
+    if (lv_obj_has_state(cb, LV_STATE_CHECKED))
+      lv_obj_clear_state(cb, LV_STATE_CHECKED);
+    else
+      lv_obj_add_state(cb, LV_STATE_CHECKED);
+    lv_event_send(cb, LV_EVENT_VALUE_CHANGED, nullptr);
+  }
+
+  static void draw_row_focus(lv_event_t* e)
+  {
+    if (lv_obj_has_state(lv_obj_get_child(lv_event_get_target(e), 0), LV_STATE_FOCUSED))
+      etx_draw_row_ring(e);
+  }
+
   void buildBody(Window* window)
   {
     if (openFile()) {
@@ -384,8 +421,12 @@ class ViewChecklistWindow : public Page, public TextViewer
 
       lv_obj_set_layout(obj, LV_LAYOUT_FLEX);
       lv_obj_set_flex_flow(obj, LV_FLEX_FLOW_COLUMN);
-      lv_obj_set_style_pad_all(obj, PAD_THREE, LV_PART_MAIN);
+      lv_obj_set_style_pad_all(obj, PAD_SMALL, LV_PART_MAIN);
       lv_obj_set_style_pad_row(obj, 0, LV_PART_MAIN);
+
+      auto card = new SetupCard(window, {0, 0, window->width() - PAD_SMALL * 2, 0});
+      lv_obj_set_height(card->getLvObj(), LV_SIZE_CONTENT);
+      coord_t rowW = card->width() - SetupCard::PAD * 2;
 
       auto g = lv_group_get_default();
 
@@ -400,23 +441,18 @@ class ViewChecklistWindow : public Page, public TextViewer
           buffer[i] = 0;
           if (buffer[i] == '\r' && buffer[i + 1] == '\n') i += 1;
 
-          lv_obj_t* row = lv_obj_create(obj);
-          lv_obj_set_layout(row, LV_LAYOUT_FLEX);
+          lv_obj_t* row = lv_obj_create(card->getLvObj());
           lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
-          lv_obj_set_width(row, lv_pct(100));
-          lv_obj_set_height(row, LV_SIZE_CONTENT);
-          lv_obj_set_style_pad_all(row, PAD_THREE, 0);
-          lv_obj_set_style_pad_column(row, PAD_MEDIUM, 0);
+          lv_obj_set_size(row, rowW, LV_SIZE_CONTENT);
+          lv_obj_set_style_pad_hor(row, SetupCard::ROW_PAD, LV_PART_MAIN);
+          lv_obj_set_style_pad_ver(row, (SetupLine::ROW_H - getFontHeight(FONT(STD))) / 2, LV_PART_MAIN);
+          lv_obj_set_style_pad_column(row, PAD_LARGE, LV_PART_MAIN);
           lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
-                                LV_FLEX_ALIGN_SPACE_EVENLY);
-
-          lv_coord_t w = lv_obj_get_content_width(obj) - PAD_MEDIUM;
+                                LV_FLEX_ALIGN_CENTER);
+          lv_obj_clear_flag(row, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
 
           if (buffer[cur] == '=') {
             cur++;
-            w -= 46;
-
-            lv_obj_set_style_pad_left(row, PAD_LARGE + PAD_TINY, 0);
 
             auto cb = checkbox_create(row);
 
@@ -424,15 +460,25 @@ class ViewChecklistWindow : public Page, public TextViewer
 
             lv_obj_add_event_cb(cb, ViewChecklistWindow::checkbox_event_handler,
                                 LV_EVENT_VALUE_CHANGED, this);
+            lv_obj_add_event_cb(cb, ViewChecklistWindow::redraw_row, LV_EVENT_FOCUSED, nullptr);
+            lv_obj_add_event_cb(cb, ViewChecklistWindow::redraw_row, LV_EVENT_DEFOCUSED, nullptr);
             lv_obj_set_user_data(cb, this);
+
+            // A tap anywhere on the row works, and the row shows the focus
+            lv_obj_add_flag(row, LV_OBJ_FLAG_CLICKABLE);
+            lv_obj_add_event_cb(row, ViewChecklistWindow::row_clicked, LV_EVENT_CLICKED, nullptr);
+            lv_obj_add_event_cb(row, ViewChecklistWindow::draw_row_focus, LV_EVENT_DRAW_POST, nullptr);
 
             checkBoxes.push_back(cb);
           }
 
           auto lbl = etx_label_create(row);
-          lv_obj_set_width(lbl, w);
+          etx_txt_color(lbl, COLOR_THEME_PRIMARY1_INDEX);
+          lv_obj_set_flex_grow(lbl, 1);
           lv_label_set_long_mode(lbl, LV_LABEL_LONG_WRAP);
           lv_label_set_text_static(lbl, &buffer[cur]);
+
+          if (card->addRow(0)) SetupCard::addDivider(row, rowW);
 
           cur = i + 1;
         }
@@ -440,13 +486,16 @@ class ViewChecklistWindow : public Page, public TextViewer
 
       auto box =
           new Window(window, rect_t{0, 0, lv_pct(100), LV_SIZE_CONTENT});
-      box->padAll(PAD_LARGE);
+      box->padAll(PAD_SMALL);
 
       closeButton = new TextButton(box, rect_t{}, STR_EXIT, [=]() -> int8_t {
         this->onCancel();
         return 0;
       });
       closeButton->setWidth(lv_pct(100));
+      // Plain outline until everything is checked
+      lv_obj_set_style_bg_opa(closeButton->getLvObj(), LV_OPA_TRANSP, LV_STATE_DISABLED);
+      lv_obj_set_style_text_opa(closeButton->getLvObj(), LV_OPA_50, LV_STATE_DISABLED);
 
       updateCheckboxes();
     }

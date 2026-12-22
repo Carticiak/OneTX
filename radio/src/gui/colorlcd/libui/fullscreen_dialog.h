@@ -58,22 +58,14 @@ class FullScreenDialog : public Window
 
   void closeDialog();
 
-  static LAYOUT_SIZE_SCALED(ALERT_FRAME_TOP, 50, 70)
-  static LAYOUT_SIZE(ALERT_FRAME_HO, LAYOUT_SCALE(120), 2 * ALERT_FRAME_TOP)
-  static constexpr coord_t ALERT_FRAME_HEIGHT = LCD_H - ALERT_FRAME_HO;
-  static LAYOUT_SIZE_SCALED(ALERT_BMO, 25, 15)
-  static constexpr coord_t ALERT_BITMAP_TOP = ALERT_FRAME_TOP + ALERT_BMO;
-  static LAYOUT_SIZE_SCALED(ALERT_BITMAP_LEFT, 20, 15)
-  static LAYOUT_SIZE_SCALED(ALERT_TO, 5, 10)
-  static constexpr coord_t ALERT_TITLE_TOP = ALERT_FRAME_TOP + ALERT_TO;
-  static LAYOUT_SIZE_SCALED(ALERT_TITLE_LEFT, 146, 140)
-  static LAYOUT_SIZE_SCALED(ALERT_MO, 85, 130)
-  static constexpr coord_t ALERT_MESSAGE_TOP = ALERT_TITLE_TOP + ALERT_MO;
-  static LAYOUT_SIZE_SCALED(ALERT_MESSAGE_LEFT, 146, 15)
-  static LAYOUT_VAL_SCALED(ONEBTN_W, 280)
-  static LAYOUT_VAL_SCALED(ONEBTN_H, 40)
-  static LAYOUT_VAL_SCALED(TWOBTN_W, 100)
-  static LAYOUT_VAL_SCALED(TWOBTN_H, 40)
+  // Card with a gap around it, and the buttons along its bottom edge
+  static constexpr coord_t CARD_GAP = PAD_LARGE * 2;
+  static constexpr coord_t CARD_PAD = PAD_LARGE * 2;
+  static constexpr coord_t CARD_W = LCD_W - CARD_GAP * 2;
+  static constexpr coord_t CARD_H = LCD_H - CARD_GAP * 2;
+  static constexpr coord_t CONTENT_W = CARD_W - CARD_PAD * 2;
+  static LAYOUT_VAL_SCALED(BTN_H, 40)
+  static constexpr coord_t BTN_Y = CARD_H - CARD_PAD - BTN_H;
 
  protected:
   uint8_t type;
@@ -83,7 +75,9 @@ class FullScreenDialog : public Window
   bool running = false;
   std::function<bool(void)> closeCondition;
   std::function<void(void)> confirmHandler;
+  Window* card = nullptr;
   StaticText* messageLabel = nullptr;
 
   void build();
+  void addButton(coord_t x, coord_t w, const char* text, std::function<void()> action);
 };

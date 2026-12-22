@@ -30,7 +30,6 @@ SwitchWarnDialog::SwitchWarnDialog() :
   last_bad_switches = 0xff;
   last_bad_pots = 0x0;
   setCloseCondition(std::bind(&SwitchWarnDialog::warningInactive, this));
-  lv_label_set_long_mode(messageLabel->getLvObj(), LV_LABEL_LONG_WRAP);
   AUDIO_ERROR_MESSAGE(AU_SWITCH_ALERT);
 }
 
@@ -87,7 +86,7 @@ void SwitchWarnDialog::checkEvents()
     }
   }
 
-  messageLabel->setText(warn_txt);
+  setMessage(warn_txt.c_str());
 }
 
 ThrottleWarnDialog::ThrottleWarnDialog(const char* msg) :
@@ -95,7 +94,6 @@ ThrottleWarnDialog::ThrottleWarnDialog(const char* msg) :
                      STR_PRESS_ANY_KEY_TO_SKIP)
 {
   setCloseCondition(std::bind(&ThrottleWarnDialog::warningInactive, this));
-  lv_label_set_long_mode(messageLabel->getLvObj(), LV_LABEL_LONG_WRAP);
   AUDIO_ERROR_MESSAGE(AU_THROTTLE_ALERT);
 }
 
