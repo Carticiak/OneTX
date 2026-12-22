@@ -224,6 +224,7 @@ class GVarHeader : public Window
   {
     padAll(PAD_ZERO);
     etx_solid_bg(lvobj, COLOR_THEME_SECONDARY3_INDEX);
+    etx_txt_color(lvobj, COLOR_THEME_PRIMARY1_INDEX);
 
     delayLoad();
   }

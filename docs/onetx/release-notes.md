@@ -36,6 +36,7 @@ Black-and-white screen:
 - BurntKermit is the default theme. EdgeTX Default is still built in, and other EdgeTX themes still work.
 - Header bars are dark and follow the theme, with a line separating them from the page.
 - Default widget text changes colour to stay readable on the theme behind it. Colours you chose yourself are kept.
+- Rounder corners, taller controls and centred text in fields and lists.
 
 ### Known issues
 

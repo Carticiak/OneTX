@@ -135,7 +135,7 @@ TextEdit::TextEdit(Window* parent, const rect_t& rect, char* text,
   if (rect.w == 0) setWidth(EdgeTxStyles::EDIT_FLD_WIDTH);
 
   update();
-  lv_obj_align(label, LV_ALIGN_OUT_LEFT_MID, 0, PAD_TINY);
+  lv_obj_align(label, LV_ALIGN_LEFT_MID, 0, 0);
 }
 
 void TextEdit::update()

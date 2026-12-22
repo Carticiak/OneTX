@@ -51,7 +51,7 @@ LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::fg_opacity_cover, LV_STYLE_OPA,
                            LV_OPA_COVER);
 
 // Corner rounding (button, edit box, etc)
-LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::rounded, LV_STYLE_RADIUS, 6);
+LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::rounded, LV_STYLE_RADIUS, LAYOUT_SCALE(9));
 
 // Toggle switch and slider knob rounding
 LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::circle, LV_STYLE_RADIUS,
@@ -142,8 +142,8 @@ const lv_style_const_prop_t pad_button_props[] = {
 LV_STYLE_CONST_MULTI_INIT(EdgeTxStyles::pad_button, pad_button_props);
 
 const lv_style_const_prop_t pad_textarea_props[] = {
-    LV_STYLE_CONST_PAD_TOP(PAD_SMALL),
-    LV_STYLE_CONST_PAD_BOTTOM(PAD_SMALL - 1),
+    LV_STYLE_CONST_PAD_TOP(PAD_MEDIUM),
+    LV_STYLE_CONST_PAD_BOTTOM(PAD_MEDIUM - 1),
     LV_STYLE_CONST_PAD_LEFT(PAD_MEDIUM),
     LV_STYLE_CONST_PAD_RIGHT(PAD_SMALL),
     LV_STYLE_PROP_INV,

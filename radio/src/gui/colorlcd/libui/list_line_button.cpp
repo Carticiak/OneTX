@@ -252,6 +252,9 @@ InputMixGroupBase::InputMixGroupBase(Window* parent, mixsrc_t idx) :
 
   label = etx_label_create(lvobj);
   etx_font(label, FONT_XS_INDEX, LV_STATE_USER_1);
+  // Line up with the text of the first line button
+  lv_obj_set_pos(label, PAD_SMALL,
+                 PAD_OUTLINE + PAD_BORDER + InputMixButtonBase::WGT_Y);
 }
 
 void InputMixGroupBase::adjustHeight()
@@ -301,7 +304,7 @@ bool InputMixGroupBase::removeLine(InputMixButtonBase* line)
 void InputMixGroupBase::refresh()
 {
   char* s = getSourceString(idx);
-  if (getTextWidth(s, 0, FONT(STD)) > InputMixButtonBase::LN_X - PAD_TINY)
+  if (getTextWidth(s, 0, FONT(STD)) > InputMixButtonBase::LN_X - PAD_SMALL - PAD_TINY)
     lv_obj_add_state(label, LV_STATE_USER_1);
   else
     lv_obj_clear_state(label, LV_STATE_USER_1);
