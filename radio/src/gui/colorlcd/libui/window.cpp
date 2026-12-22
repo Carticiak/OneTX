@@ -173,6 +173,13 @@ void Window::delayLoader(lv_event_t* e)
   if (w && !w->loaded) {
     w->loaded = true;
     w->delayedInit();
+
+    // This runs while the screen is being drawn, when LVGL discards redraw
+    // requests, so anything moved during init would stay partly drawn.
+    if (w->redrawAfterLoad())
+      lv_async_call([](void* obj) {
+        if (lv_obj_is_valid((lv_obj_t*)obj)) lv_obj_invalidate((lv_obj_t*)obj);
+      }, w->lvobj);
   }
 }
 

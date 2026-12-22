@@ -147,11 +147,12 @@ void ListBox::onDrawEnd(uint16_t row, uint16_t col, lv_obj_draw_part_dsc_t* dsc)
   lv_draw_label_dsc_init(&label_dsc);
   label_dsc.font = dsc->label_dsc->font;
   label_dsc.align = LV_TEXT_ALIGN_RIGHT;
+  label_dsc.color = dsc->label_dsc->color;  // readable on dark themes
 
   const char* sym = LV_SYMBOL_OK;
   if (getSelectedSymbol) sym = getSelectedSymbol(row);
 
-  LAYOUT_VAL_SCALED(w, 30)
+  LAYOUT_VAL_SCALED(w, 40)
   lv_coord_t h = LAYOUT_SCALE(12);
   lv_coord_t xo = PAD_TINY;
   lv_coord_t yo = PAD_TINY;

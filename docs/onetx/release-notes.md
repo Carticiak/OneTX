@@ -38,12 +38,13 @@ Black-and-white screen:
 - Default widget text changes colour to stay readable on the theme behind it. Colours you chose yourself are kept.
 - The top bar, settings tabs and page headers use evenly spaced rounded tiles, with a back arrow on settings pages. Value and Timer widgets are centred in their tile, and Value's "Left" alignment shows as centred there.
 - TX16S MK3: settings pages are listed by name in a menu on the left instead of a row of icons.
+- TX16S MK3: Manage Models shows the models across the full width, like the app drawer of a phone. Labels and sorting are behind a button in the top bar.
+- Fixed widgets sometimes being partly drawn after startup or a model change.
 - Rounder corners, taller controls and centred text in fields and lists.
 
 ### Known issues
 
 - Lua widgets on the main screen that use the theme's default text colour can be hard to read in BurntKermit.
-- Some widgets can be partly missing at startup until you open a page. Seen in the simulator, not checked on a radio.
 
 ### Before you install
 

@@ -65,7 +65,6 @@ Widget text left at the default PRIMARY2 is swapped for a readable color: QM_FG 
 
 Known gaps:
 - Lua widgets on the main screen that draw in PRIMARY2 are dark on dark in BurntKermit.
-- At startup some widgets can stay partly undrawn until a page is opened. Seen in the simulator with the header code unmodified too; not checked on a radio.
 
 ## Side menu
 
@@ -74,3 +73,11 @@ On 800-wide screens (`SIDE_MENU` in `etx_lv_theme.h`, currently only the TX16S M
 - Pages inside a group must size themselves from `EdgeTxStyles::PAGE_W`, never `LCD_W`. Use `LAYOUT_MENU_SCALED` when a column has to be narrower beside the menu.
 - The list shows whole rows only. The arrow pages down and disappears at the end.
 - Page up and page down keys still step through the pages.
+
+## Model page
+
+On 800-wide screens (`MODEL_DRAWER` in `model_select.h`) the Manage Models page looks like a phone's app drawer: tiles across the full width, picture on top and name below, whole rows only, with the same down arrow as other lists.
+
+- Labels and sorting are in a panel opened from the header button. The button shows the active filter and is highlighted while models are filtered.
+- Everything the old side list did is still there: combining labels, and long press to rename, delete or move a label. Page keys step through "all models" and each label.
+- The four stock layouts remain: 4 columns, 5 columns, 3 columns of names, and a list.

@@ -232,6 +232,7 @@ class Window
   static void delayLoader(lv_event_t* e);
   void delayLoad();
   virtual void delayedInit() {}
+  virtual bool redrawAfterLoad() const { return false; }
 };
 
 class NavWindow : public Window

@@ -127,6 +127,8 @@ class Widget : public ButtonBase
   LcdFlags textColor(LcdFlags color) const;
 
  protected:
+  bool redrawAfterLoad() const override { return true; }
+
   const WidgetFactory* factory;
   int screenNum;
   int zoneNum;

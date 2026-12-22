@@ -39,6 +39,23 @@ struct ModelButtonLayout {
   uint16_t columns;
 };
 
+#if MODEL_DRAWER
+// Sized so that a whole number of rows fills the page
+static constexpr coord_t tileSize(coord_t space, int count)
+{
+  return (space - ModelLabelsWindow::DRAWER_GAP * (count - 1)) / count;
+}
+
+// Width, height, image, font, columns
+ModelButtonLayout modelLayouts[] = {
+    {(uint16_t)tileSize(ModelLabelsWindow::DRAWER_W, 4), (uint16_t)tileSize(ModelLabelsWindow::DRAWER_H, 3), true, FONT(STD), 4},
+    {(uint16_t)tileSize(ModelLabelsWindow::DRAWER_W, 5), (uint16_t)tileSize(ModelLabelsWindow::DRAWER_H, 4), true, FONT(XS), 5},
+    {(uint16_t)tileSize(ModelLabelsWindow::DRAWER_W, 3), (uint16_t)tileSize(ModelLabelsWindow::DRAWER_H, 7), false, FONT(STD), 3},
+    {ModelLabelsWindow::DRAWER_W, (uint16_t)tileSize(ModelLabelsWindow::DRAWER_H, 7), false, FONT(STD), 1},
+};
+
+static constexpr coord_t TILE_GAP = ModelLabelsWindow::DRAWER_GAP;
+#else
 static constexpr coord_t L0_W = (ModelLabelsWindow::MDLS_W - PAD_OUTLINE * 3) / 2;
 static constexpr coord_t L0_H = L0_W * 11 / 20;
 static constexpr coord_t L1_W = (ModelLabelsWindow::MDLS_W - PAD_OUTLINE * 4) / 3;
@@ -51,6 +68,9 @@ ModelButtonLayout modelLayouts[] = {
     {L0_W, EdgeTxStyles::UI_ELEMENT_HEIGHT, false, FONT(STD), 2},
     {L3_W, EdgeTxStyles::UI_ELEMENT_HEIGHT, false, FONT(STD), 1},
 };
+
+static constexpr coord_t TILE_GAP = PAD_TINY;
+#endif
 
 class ModelButton : public Button
 {
@@ -77,6 +97,21 @@ class ModelButton : public Button
     if ((getTextWidth(modelCell->modelName, 0, font) > w))
       font = (font == FONT(STD)) ? FONT(XS) : FONT(XXS);
 
+#if MODEL_DRAWER
+    // Picture, or a plane icon, with the name below it
+    coord_t nameH = getFontHeight(font);
+    coord_t nameY = (height() - PAD_BORDER * 2 - nameH) / 2;
+    if (modelLayouts[layout].hasImage) {
+      nameY = height() - PAD_BORDER * 2 - nameH - 1;
+      imageH = nameY - PAD_SMALL;
+      noImage = new StaticIcon(this, 0, 0, ICON_MODEL, COLOR_THEME_SECONDARY1_INDEX);
+      noImage->center(width() - PAD_BORDER * 2, nameY + PAD_TINY);
+    }
+    modelName = new StaticText(this, {PAD_TINY, nameY, w, nameH}, modelCell->modelName,
+                               COLOR_THEME_PRIMARY1_INDEX,
+                               modelLayouts[layout].hasImage ? (CENTERED | font) : font);
+    if (!modelLayouts[layout].hasImage) modelName->padLeft(PAD_SMALL);
+#else
     if (modelLayouts[layout].hasImage) {
       if (modelCell->modelBitmap[0] == 0)
         showNoImgMsg();
@@ -94,6 +129,7 @@ class ModelButton : public Button
       modelName = new StaticText(this, {PAD_TINY, PAD_SMALL, w, EdgeTxStyles::STD_FONT_HEIGHT}, modelCell->modelName,
                                  COLOR_THEME_SECONDARY1_INDEX, font);
     }
+#endif
     lv_label_set_long_mode(modelName->getLvObj(), LV_LABEL_LONG_DOT);
 
     checkEvents();
@@ -124,7 +160,11 @@ class ModelButton : public Button
       imgLoaded = true;
 
       coord_t w = width() - PAD_SMALL * 2;
+#if MODEL_DRAWER
+      coord_t h = imageH;
+#else
       coord_t h = height() - PAD_SMALL * 2;
+#endif
 
       if (modelLayouts[layout].hasImage) {
         if (modelCell->modelBitmap[0]) {
@@ -133,6 +173,7 @@ class ModelButton : public Button
           lv_obj_move_background(bitmap->getLvObj());
           bitmap->show(bitmap->hasImage());
           if (bitmap->hasImage()) {
+            if (noImage) noImage->hide();
             return true;
           }
         }
@@ -151,6 +192,8 @@ class ModelButton : public Button
   uint8_t layout;
   ModelCell *modelCell;
   StaticText* modelName = nullptr;
+  StaticIcon* noImage = nullptr;
+  coord_t imageH = 0;
 
   std::function<void()> m_setSelected = nullptr;
 
@@ -193,8 +236,37 @@ class ModelsPageBody : public Window
  public:
   ModelsPageBody(Window *parent, const rect_t &rect) : Window(parent, rect)
   {
+#if MODEL_DRAWER
+    lv_obj_set_style_pad_all(lvobj, ModelLabelsWindow::DRAWER_PAD, LV_PART_MAIN);
+    lv_obj_add_event_cb(lvobj, onScrollEnd, LV_EVENT_SCROLL_END, this);
+#else
     padAll(PAD_TINY);
+#endif
   }
+
+#if MODEL_DRAWER
+  static coord_t rowHeight()
+  {
+    return modelLayouts[g_eeGeneral.modelSelectLayout].height + TILE_GAP;
+  }
+
+  // Settle on whole rows, so no tile is cut off
+  static void onScrollEnd(lv_event_t* e)
+  {
+    auto self = (ModelsPageBody*)lv_event_get_user_data(e);
+    coord_t y = lv_obj_get_scroll_y(self->lvobj);
+    coord_t row = (y + rowHeight() / 2) / rowHeight() * rowHeight();
+    if (y != row) lv_obj_scroll_to_y(self->lvobj, row, LV_ANIM_OFF);
+  }
+
+  bool hasMoreBelow() const { return lv_obj_get_scroll_bottom(lvobj) > PAD_SMALL; }
+
+  void pageDown()
+  {
+    coord_t page = (ModelLabelsWindow::DRAWER_H + TILE_GAP) / rowHeight() * rowHeight();
+    lv_obj_scroll_by_bounded(lvobj, 0, -page, LV_ANIM_OFF);
+  }
+#endif
 
   void update()
   {
@@ -223,9 +295,15 @@ class ModelsPageBody : public Window
     coord_t w = modelLayouts[g_eeGeneral.modelSelectLayout].width;
     coord_t h = modelLayouts[g_eeGeneral.modelSelectLayout].height;
 
+#if MODEL_DRAWER
+    // Exactly whole rows, so nothing of the next row shows
+    constexpr coord_t space = ModelLabelsWindow::DRAWER_H + TILE_GAP;
+    setHeight(space / (h + TILE_GAP) * (h + TILE_GAP) - TILE_GAP + ModelLabelsWindow::DRAWER_PAD * 2);
+#endif
+
     for (auto &model : models) {
-      coord_t x = (n % cols) * (w + PAD_TINY);
-      coord_t y = (n / cols) * (h + PAD_TINY);
+      coord_t x = (n % cols) * (w + TILE_GAP);
+      coord_t y = (n / cols) * (h + TILE_GAP);
       n += 1;
 
       ModelButton* button = nullptr;
@@ -541,6 +619,83 @@ class ModelLayoutButton : public IconButton
 
 //-----------------------------------------------------------------------------
 
+#if MODEL_DRAWER
+// Shows the active label filter, highlighted while models are filtered
+class LabelFilterButton : public TextButton
+{
+ public:
+  LabelFilterButton(Window* parent, const rect_t& rect, std::function<void()> open) :
+      TextButton(parent, rect, "", [=]() -> uint8_t {
+        open();
+        return modelslabels.filteredLabels().size() > 0;
+      })
+  {
+    setWrap();
+    lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
+    lv_obj_set_height(label, EdgeTxStyles::STD_FONT_HEIGHT);
+  }
+
+  void update(const std::string& text)
+  {
+    setText(text);
+    check(modelslabels.filteredLabels().size() > 0);
+  }
+};
+
+// Arrow below the tiles while there are more models further down
+class DrawerArrow : public ButtonBase
+{
+ public:
+  DrawerArrow(Window* parent, const rect_t& rect, ModelsPageBody* drawer) :
+      ButtonBase(parent, rect, [=]() -> uint8_t {
+        drawer->pageDown();
+        return 0;
+      }, window_create),
+      drawer(drawer)
+  {
+    auto arrow = etx_label_create(lvobj);
+    etx_txt_color(arrow, COLOR_THEME_PRIMARY1_INDEX);
+    lv_label_set_text(arrow, LV_SYMBOL_DOWN);
+    lv_obj_center(arrow);
+    hide();
+  }
+
+  void checkEvents() override
+  {
+    show(drawer->hasMoreBelow());
+    ButtonBase::checkEvents();
+  }
+
+ protected:
+  ModelsPageBody* drawer;
+};
+
+// Drops down from the filter button: label list and sort order
+class LabelPanel : public ModalWindow
+{
+ public:
+  LabelPanel(ModelLabelsWindow* page) : ModalWindow(true), page(page) {}
+
+  void onCancel() override { deleteLater(); }
+
+#if defined(HARDWARE_KEYS)
+  void onEvent(event_t event) override
+  {
+    // Page keys step through the labels, as they do on the page itself
+    if (event == EVT_KEY_BREAK(KEY_PAGEDN))
+      page->onPressPG(true);
+    else if (event == EVT_KEY_BREAK(KEY_PAGEUP))
+      page->onPressPG(false);
+  }
+#endif
+
+ protected:
+  ModelLabelsWindow* page;
+};
+#endif
+
+//-----------------------------------------------------------------------------
+
 ModelLabelsWindow::ModelLabelsWindow() : Page(ICON_MODEL_SELECT, PAD_ZERO, true)
 {
   QuickMenu::setCurrentPage(QM_MANAGE_MODELS);
@@ -548,6 +703,7 @@ ModelLabelsWindow::ModelLabelsWindow() : Page(ICON_MODEL_SELECT, PAD_ZERO, true)
   buildHead(header);
   buildBody(body);
 
+#if !MODEL_DRAWER
   // find the first label of the current model and make that label active
   auto currentModel = modelslist.getCurrentModel();
   if (currentModel != nullptr) {
@@ -564,6 +720,7 @@ ModelLabelsWindow::ModelLabelsWindow() : Page(ICON_MODEL_SELECT, PAD_ZERO, true)
       lblselector->setSelected(getLabels().size() - 1);
     }
   }
+#endif
 
   enableRefresh();
 }
@@ -591,6 +748,19 @@ void ModelLabelsWindow::onLongPressTELE()
 }
 void ModelLabelsWindow::onPressPG(bool isNext)
 {
+  if (!lblselector) {
+    // Label panel closed: step through "all models" and each label
+    int count = getLabels().size() + 1;
+    auto filter = modelslabels.filteredLabels();
+    int step = 0;
+    if (filter.size()) step = (isNext ? *filter.rbegin() : *filter.begin()) + 1;
+    step = (step + (isNext ? 1 : count - 1)) % count;
+    std::set<uint32_t> newset;
+    if (step > 0) newset.insert(step - 1);
+    updateFilteredLabels(newset);
+    return;
+  }
+
   int rowcount = lblselector->getRowCount();
   std::set<uint32_t> sellist;
   int select = -1;
@@ -689,8 +859,7 @@ void ModelLabelsWindow::newLabel()
   new LabelDialog(tmpLabel, LABEL_LENGTH, STR_ENTER_LABEL, [=](std::string label) {
     int newlabindex = modelslabels.addLabel(label);
     if (newlabindex >= 0) {
-      auto labels = getLabels();
-      lblselector->setNames(labels);
+      labelRefreshRequest();
     }
   });
 }
@@ -720,7 +889,71 @@ void ModelLabelsWindow::buildHead(Window *hdr)
     return 0;
   });
 #endif
+
+#if MODEL_DRAWER
+  filterButton = new LabelFilterButton(
+      hdr, {LCD_W - LAYOUT_BTN_XO - PAD_LARGE - FILTER_BTN_W, PAD_MEDIUM, FILTER_BTN_W, EdgeTxStyles::UI_ELEMENT_HEIGHT},
+      [=]() { openLabelPanel(); });
+#endif
 }
+
+#if MODEL_DRAWER
+std::string ModelLabelsWindow::getFilterText()
+{
+  auto labels = getLabels();
+  auto filter = modelslabels.filteredLabels();
+  std::string text;
+  int more = 0;
+  for (auto sel : filter) {
+    if (sel >= labels.size()) continue;
+    if (text.empty())
+      text = labels[sel];
+    else
+      more += 1;
+  }
+  if (text.empty()) return STR_LABELS;
+  if (more) text += " +" + std::to_string(more);
+  return text;
+}
+
+void ModelLabelsWindow::openLabelPanel()
+{
+  if (labelPanel) return;
+
+  labelPanel = new LabelPanel(this);
+
+  constexpr coord_t listH = ListBox::MENUS_LINE_HEIGHT * 6;
+  constexpr coord_t w = PANEL_W;
+  constexpr coord_t h = listH + EdgeTxStyles::STD_FONT_HEIGHT + EdgeTxStyles::UI_ELEMENT_HEIGHT + PAD_LARGE * 4;
+
+  auto card = new Window(labelPanel, {filterButton->left() + FILTER_BTN_W - w, EdgeTxStyles::MENU_HEADER_HEIGHT + PAD_TINY, w, h});
+  card->setWindowFlag(OPAQUE);
+  card->padAll(PAD_ZERO);
+  etx_solid_bg(card->getLvObj(), COLOR_THEME_PRIMARY2_INDEX);
+  etx_obj_add_style(card->getLvObj(), styles->rounded, LV_PART_MAIN);
+  etx_obj_add_style(card->getLvObj(), styles->border, LV_PART_MAIN);
+  etx_obj_add_style(card->getLvObj(), styles->border_color[COLOR_THEME_SECONDARY2_INDEX], LV_PART_MAIN);
+
+  coord_t inner = w - PAD_BORDER * 2 - PAD_LARGE * 2;
+  buildLabels(card, {PAD_LARGE, PAD_LARGE, inner, listH});
+
+  coord_t y = listH + PAD_LARGE * 2;
+  new StaticText(card, {PAD_LARGE, y, inner, EdgeTxStyles::STD_FONT_HEIGHT}, STR_SORT_MODELS_BY);
+  new Choice(
+      card, {PAD_LARGE, y + EdgeTxStyles::STD_FONT_HEIGHT + PAD_TINY, inner, 0}, STR_SORT_ORDERS, NAME_ASC, DATE_DES,
+      [=]() { return mdlselector->getSortOrder(); },
+      [=](int newValue) { modelslabels.setSortOrder((ModelsSortBy)newValue); },
+      STR_SORT_MODELS_BY);
+
+  // The tiles are updated when the panel closes. Doing it earlier would add
+  // them to the panel's focus group.
+  labelPanel->setCloseHandler([=]() {
+    labelPanel = nullptr;
+    lblselector = nullptr;
+    updateFilteredLabels(modelslabels.filteredLabels(), false);
+  });
+}
+#endif
 
 void ModelLabelsWindow::buildBody(Window *window)
 {
@@ -735,14 +968,12 @@ void ModelLabelsWindow::buildBody(Window *window)
   if (mdlselector->getSortOrder() == NO_SORT)
     mdlselector->setSortOrder(NAME_ASC);
 
+#if MODEL_DRAWER
+  new DrawerArrow(window, {(LCD_W - FILTER_BTN_W) / 2, MDLS_Y + MDLS_H, FILTER_BTN_W, DRAWER_ARROW_H}, mdlselector);
+  updateFilteredLabels(modelslabels.filteredLabels(), false);
+#else
   // Labels
-  lblselector =
-      new ListBox(window, rect_t{LABELS_X, LABELS_Y, LABELS_WIDTH, LABELS_HEIGHT}, getLabels());
-  lblselector->setSmallSelectMarker();
-  auto lbl_obj = lblselector->getLvObj();
-  etx_scrollbar(lbl_obj);
-
-  lblselector->setColumnWidth(0, LABELS_WIDTH);
+  buildLabels(window, {LABELS_X, LABELS_Y, LABELS_WIDTH, LABELS_HEIGHT});
 
   // Sort Button
   new Choice(
@@ -771,6 +1002,21 @@ void ModelLabelsWindow::buildBody(Window *window)
     return 0;
   });
 #endif
+
+#endif
+}
+
+void ModelLabelsWindow::buildLabels(Window *window, const rect_t& rect)
+{
+  lblselector =
+      new ListBox(window, rect, getLabels());
+#if !MODEL_DRAWER
+  lblselector->setSmallSelectMarker();
+#endif
+  auto lbl_obj = lblselector->getLvObj();
+  etx_scrollbar(lbl_obj);
+
+  lblselector->setColumnWidth(0, rect.w);
 
   std::set<uint32_t> filteredLabels = modelslabels.filteredLabels();
 
@@ -966,13 +1212,19 @@ void ModelLabelsWindow::updateFilteredLabels(std::set<uint32_t> selected,
     modelslabels.setFilteredLabels(selected);
     modelslabels.setDirty();
   }
+#if MODEL_DRAWER
+  filterButton->update(getFilterText());
+  if (labelPanel) return;  // updated when the panel closes
+#endif
   mdlselector->setLabels(sellabels);  // Update the list
 }
 
 void ModelLabelsWindow::labelRefreshRequest()
 {
-  auto labels = getLabels();
-  lblselector->setNames(labels);
+  if (lblselector) lblselector->setNames(getLabels());
+#if MODEL_DRAWER
+  filterButton->update(getFilterText());
+#endif
 }
 
 void ModelLabelsWindow::setTitle()
