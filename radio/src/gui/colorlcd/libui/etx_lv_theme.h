@@ -153,6 +153,8 @@ void useMainStyle();
 
 lv_obj_t* etx_create(const lv_obj_class_t* class_p, lv_obj_t* parent);
 lv_obj_t* etx_textarea_create(lv_obj_t* parent);
+// Center the text for a height other than the default
+void etx_textarea_set_height(lv_obj_t* obj, coord_t height);
 lv_obj_t* window_create(lv_obj_t* parent);
 
 void etx_std_style(lv_obj_t* obj, lv_style_selector_t selector = LV_PART_MAIN,
@@ -181,6 +183,11 @@ void etx_header_bar(lv_obj_t* obj, coord_t height);
 
 // Rounded tile on a header bar, tinted slightly lighter than the bar.
 // Filled with COLOR_THEME_FOCUS_INDEX while LV_STATE_CHECKED is set.
+// Focus ring drawn just inside the edge of a settings row, over its contents
+void etx_draw_row_ring(lv_event_t* e);
+// Hide or show the focus ring of a field whose row shows it instead
+void etx_hide_focus_ring(lv_obj_t* obj, bool hide);
+
 // Rounded card for pop-up menus and dialogs, and the title on it
 void etx_popup_card(lv_obj_t* obj, LcdColorIndex bg);
 void etx_popup_title(lv_obj_t* obj);
@@ -313,6 +320,8 @@ class EdgeTxStyles
 
   static LAYOUT_VAL_SCALED(STD_FONT_HEIGHT, 21)
   static LAYOUT_VAL_SCALED(UI_ELEMENT_HEIGHT, 36)
+  // Stock EdgeTX size, so existing Lua scripts lay out as they were designed
+  static LAYOUT_VAL_SCALED(LUA_ELEMENT_HEIGHT, 32)
   static LAYOUT_VAL_SCALED(MENU_HEADER_HEIGHT, 45)
   // Header tiles: same gap above, below and between
   static LAYOUT_VAL_SCALED(HEADER_TILE, 38)

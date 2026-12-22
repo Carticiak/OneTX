@@ -30,6 +30,7 @@ class NumberArea : public FormField
       FormField(parent, rect, etx_textarea_create),
       numEdit(parent)
   {
+    etx_textarea_set_height(lvobj, rect.h);
     lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_CLICK_FOCUSABLE);
 
     lv_obj_add_event_cb(lvobj, NumberArea::numberedit_cb, LV_EVENT_KEY, this);

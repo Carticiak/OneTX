@@ -243,19 +243,44 @@ void ViewMainDecoration::createTrims(Window* ml, Window* mr, Window* bl, Window*
   trims[TRIMS_RV] = new MainViewVerticalTrim(mr, TRIMS_RV);
 }
 
+// Small card with the name of the active flight mode, nothing if it has no name
+class FlightModeName : public DynamicText
+{
+ public:
+  FlightModeName(Window* parent) :
+      DynamicText(parent, rect_t{}, getName, COLOR_THEME_SECONDARY1_INDEX)
+  {
+    etx_solid_bg(lvobj, COLOR_THEME_PRIMARY2_INDEX);
+    etx_obj_add_style(lvobj, styles->rounded, LV_PART_MAIN);
+    lv_obj_set_style_pad_hor(lvobj, PAD_LARGE, LV_PART_MAIN);
+    updateCard();
+  }
+
+  void checkEvents() override
+  {
+    DynamicText::checkEvents();
+    updateCard();
+  }
+
+ protected:
+  int8_t cardShown = -1;
+
+  static std::string getName()
+  {
+    return stringFromNtString(g_model.flightModeData[mixerCurrentFlightMode].name);
+  }
+
+  void updateCard()
+  {
+    int8_t show = !getName().empty();
+    if (show != cardShown) {
+      cardShown = show;
+      lv_obj_set_style_bg_opa(lvobj, show ? LV_OPA_COVER : LV_OPA_TRANSP, LV_PART_MAIN);
+    }
+  }
+};
+
 void ViewMainDecoration::createFlightMode(Window* bc)
 {
-  std::function<std::string()> getFM = []() -> std::string {
-      auto name = stringFromNtString(g_model.flightModeData[mixerCurrentFlightMode].name);
-      auto fm = std::string("FM") + std::to_string(mixerCurrentFlightMode);
-      if (name.empty()) return fm;
-      // Not enough width for both between the trims on a portrait screen
-      return PORTRAIT ? name : fm + "  " + name;
-  };
-
-  flightMode = new DynamicText(bc, rect_t{}, getFM, COLOR_THEME_SECONDARY1_INDEX);
-  auto chip = flightMode->getLvObj();
-  etx_solid_bg(chip, COLOR_THEME_PRIMARY2_INDEX);
-  etx_obj_add_style(chip, styles->rounded, LV_PART_MAIN);
-  lv_obj_set_style_pad_hor(chip, PAD_LARGE, LV_PART_MAIN);
+  flightMode = new FlightModeName(bc);
 }

@@ -96,6 +96,12 @@ FormLine::FormLine(Window* parent, FlexGridLayout& layout) :
   lv_obj_set_style_pad_hor(lvobj, PAD_LARGE, LV_PART_MAIN);
 }
 
+void FormLine::checkEvents()
+{
+  ring.check(lvobj);
+  Window::checkEvents();
+}
+
 void FormLine::addChild(Window* window)
 {
   Window::addChild(window);

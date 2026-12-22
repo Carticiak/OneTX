@@ -528,15 +528,17 @@ void LuaWidget::refresh(BitmapBuffer* dc)
   // Scripts drawing on the top bar use PRIMARY2 for text, as on the stock bar.
   // Give them the bar's own text color while they draw.
   auto primary2 = lcdColorTable[COLOR_THEME_PRIMARY2_INDEX];
+  auto barText = lcdColorTable[COLOR_THEME_QM_FG_INDEX];
   if (dc && parent->isTopBar())
-    lcdColorTable[COLOR_THEME_PRIMARY2_INDEX] =
-        lcdColorTable[COLOR_THEME_QM_FG_INDEX];
+    lcdColorTable[COLOR_THEME_PRIMARY2_INDEX] = barText;
 
   if (lua_pcall(lsWidgets, 3, 0, 0) != 0) {
     setErrorMessage("refresh()");
   }
 
-  lcdColorTable[COLOR_THEME_PRIMARY2_INDEX] = primary2;
+  // Unless the script set the color itself
+  if (lcdColorTable[COLOR_THEME_PRIMARY2_INDEX] == barText)
+    lcdColorTable[COLOR_THEME_PRIMARY2_INDEX] = primary2;
 
   // Remove LCD
   luaLcdAllowed = lla;

@@ -332,6 +332,20 @@ struct SetupLineDef {
   std::function<void(Window*, coord_t, coord_t)> createEdit;
 };
 
+// Shows the focus ring around a whole row while its only field has the focus.
+// Rows with several fields keep the ring on the field, to show which one it is.
+class RowRing
+{
+ public:
+  void check(lv_obj_t* row);
+
+ protected:
+  bool added = false;
+  bool shown = false;
+
+  static void draw(lv_event_t* e);
+};
+
 // One settings row: label on the left, field on the right. In a SetupCard it is
 // added below the previous row.
 class SetupLine : public Window
@@ -349,7 +363,10 @@ class SetupLine : public Window
 
   // A tap anywhere on the row opens its field
   void onClicked() override;
+  void checkEvents() override;
 
  protected:
+  RowRing ring;
+  bool hasTitle = false;
   Window* field = nullptr;
 };

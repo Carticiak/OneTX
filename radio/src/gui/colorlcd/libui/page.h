@@ -29,7 +29,7 @@ class ScrollHint;
 class PageHeader : public Window
 {
  public:
-  PageHeader(Window* parent, EdgeTxIcon icon);
+  PageHeader(Window* parent, EdgeTxIcon icon, bool backTile = true);
   PageHeader(Window* parent, const char* iconFile);
 
   void setTitle(std::string txt) { title->setText(std::move(txt)); }

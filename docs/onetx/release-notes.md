@@ -39,9 +39,10 @@ Black-and-white screen:
 - The top bar, settings tabs and page headers use evenly spaced rounded tiles, with a back arrow on settings pages. Value and Timer widgets are centred in their tile, and Value's "Left" alignment shows as centred there.
 - TX16S MK3: settings pages are listed by name in a menu on the left instead of a row of icons.
 - Manage Models shows the models across the full width, like the app drawer of a phone. Labels and sorting are behind a Labels button.
-- Settings are grouped on rounded cards, with the current value on the right of each row. Tap anywhere on a row to change it.
+- Settings are grouped on rounded cards, with the current value on the right of each row. Tap anywhere on a row to change it. The selected row has a ring around the whole row.
 - Long pages end on a whole row, with an arrow when there's more below.
-- Main screen: built-in widgets are cards. Timers have a bar for the time left, and telemetry values show their minimum and maximum when there's room. Trims and sliders are plain tracks, and the flight mode number shows even if the mode has no name.
+- Main screen: built-in widgets are cards. Timers have a bar for the time left, and telemetry values show their minimum and maximum when there's room. Trims and sliders are plain tracks. New screens leave out the flight mode name; turn it on in the screen's options.
+- Lua scripts see the same control sizes, zones on the main screen and dialog sizes as in EdgeTX.
 - Pop-up menus, dialogs and lists are rounded.
 - Fixed widgets sometimes being partly drawn after startup or a model change.
 - Rounder corners, taller controls and centred text in fields and lists.

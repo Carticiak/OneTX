@@ -2214,7 +2214,7 @@ void LvglWidgetTextButton::setFont(LcdFlags newFont)
 
 void LvglWidgetTextButton::build(lua_State *L)
 {
-  if (h == LV_SIZE_CONTENT) h = 0;
+  if (h == LV_SIZE_CONTENT) h = EdgeTxStyles::LUA_ELEMENT_HEIGHT;
   auto btn =
       new TextButton(lvglManager->getCurrentParent(), {x, y, w, h}, txt.chars(), [=]() {
         return pcallGetOptIntVal(L, pressFunction, 0);
@@ -2266,7 +2266,7 @@ void LvglWidgetMomentaryButton::setFont(LcdFlags newFont)
 
 void LvglWidgetMomentaryButton::build(lua_State *L)
 {
-  if (h == LV_SIZE_CONTENT) h = 0;
+  if (h == LV_SIZE_CONTENT) h = EdgeTxStyles::LUA_ELEMENT_HEIGHT;
   window =
       new MomentaryButton(lvglManager->getCurrentParent(), {x, y, w, h}, txt.chars(),
           [=]() {
@@ -2301,7 +2301,7 @@ void LvglWidgetToggleSwitch::clearRefs(lua_State *L)
 void LvglWidgetToggleSwitch::build(lua_State *L)
 {
   window = new ToggleSwitch(
-      lvglManager->getCurrentParent(), {x, y, 0, 0},
+      lvglManager->getCurrentParent(), {x, y, 0, EdgeTxStyles::LUA_ELEMENT_HEIGHT},
       [=]() { return pcallGetIntVal(L, getFunction); },
       [=](uint8_t val) { pcallSetIntVal(L, setFunction, val); });
 }
@@ -2352,7 +2352,7 @@ void LvglWidgetTextEdit::clearRefs(lua_State *L)
 void LvglWidgetTextEdit::build(lua_State *L)
 {
   strAppend(value, txt.chars(), MAX_TEXT_EDIT_LEN);
-  if (h == LV_SIZE_CONTENT) h = 0;
+  if (h == LV_SIZE_CONTENT) h = EdgeTxStyles::LUA_ELEMENT_HEIGHT;
   window = new TextEdit(lvglManager->getCurrentParent(), {x, y, w, h}, value,
                         maxLen, [=]() {
                           if (canCall(setFunction)) {
@@ -2403,7 +2403,7 @@ void LvglWidgetNumberEdit::clearRefs(lua_State *L)
 
 void LvglWidgetNumberEdit::build(lua_State *L)
 {
-  if (h == LV_SIZE_CONTENT) h = 0;
+  if (h == LV_SIZE_CONTENT) h = EdgeTxStyles::LUA_ELEMENT_HEIGHT;
   window = new NumberEdit(
       lvglManager->getCurrentParent(), {x, y, w, h}, min, max,
       [=]() { return pcallGetIntVal(L, getFunction); },
@@ -2471,6 +2471,8 @@ void LvglWidgetSlider::build(lua_State *L)
       [=]() { return pcallGetIntVal(L, getFunction); },
       [=](int val) { pcallSetIntVal(L, setFunction, val); });
   window->setPos(x, y);
+  window->setHeight(EdgeTxStyles::LUA_ELEMENT_HEIGHT);
+  window->padTop(PAD_LARGE + 1);  // as in stock
   setColor(color.flags);
 }
 
@@ -2483,6 +2485,7 @@ void LvglWidgetVerticalSlider::build(lua_State *L)
       [=]() { return pcallGetIntVal(L, getFunction); },
       [=](int val) { pcallSetIntVal(L, setFunction, val); });
   window->setPos(x, y);
+  window->setWidth(EdgeTxStyles::LUA_ELEMENT_HEIGHT);
   setColor(color.flags);
 }
 
@@ -2508,7 +2511,7 @@ class WidgetPage : public NavWindow, public LuaEventHandler
       showPrev(showPrevBtn), showNext(showNextBtn)
   {
     if (iconFile.empty())
-      header = new PageHeader(this, ICON_EDGETX);
+      header = new PageHeader(this, ICON_EDGETX, !showBackBtn);
     else
       header = new PageHeader(this, iconFile.c_str());
 
@@ -2737,7 +2740,13 @@ class LvglDialog : public BaseDialog
     onClose(std::move(onClose)),
     periodicRefresh(std::move(periodicRefresh))
   {
-    form->setHeight(h - EdgeTxStyles::UI_ELEMENT_HEIGHT);
+    // Exactly the size the script asked for, with no extra edge around it
+    auto content = form->getParent();
+    content->padAll(PAD_ZERO);
+    content->setWidth(w);
+    form->setHeight(h - EdgeTxStyles::LUA_ELEMENT_HEIGHT);
+    lv_obj_set_style_max_height(form->getLvObj(), h - EdgeTxStyles::LUA_ELEMENT_HEIGHT, LV_PART_MAIN);
+    header->padAll(PAD_SMALL);
   }
 
   Window *getBody() { return form; }
@@ -2907,7 +2916,7 @@ void LvglWidgetChoice::clearRefs(lua_State *L)
 
 void LvglWidgetChoice::build(lua_State *L)
 {
-  if (h == LV_SIZE_CONTENT) h = EdgeTxStyles::UI_ELEMENT_HEIGHT;
+  if (h == LV_SIZE_CONTENT) h = EdgeTxStyles::LUA_ELEMENT_HEIGHT;
   auto c = new Choice(
       lvglManager->getCurrentParent(), {x, y, w, h}, values, 0, values.size() - 1,
       [=]() { return pcallGetIntVal(L, getFunction) - 1; },
@@ -2994,7 +3003,7 @@ void LvglWidgetMenu::build(lua_State *L)
 
 void LvglWidgetFontPicker::build(lua_State *L)
 {
-  if (h == LV_SIZE_CONTENT) h = 0;
+  if (h == LV_SIZE_CONTENT) h = EdgeTxStyles::LUA_ELEMENT_HEIGHT;
   window = new Choice(
       lvglManager->getCurrentParent(), {x, y, w, h}, STR_FONT_SIZES, 0, FONTS_COUNT - 1,
       [=]() { return FONT_INDEX(pcallGetIntVal(L, getFunction)); },
@@ -3007,7 +3016,7 @@ void LvglWidgetAlignPicker::build(lua_State *L)
 {
   static LcdFlags alignments[3] = { LEFT, CENTERED, RIGHT };
 
-  if (h == LV_SIZE_CONTENT) h = 0;
+  if (h == LV_SIZE_CONTENT) h = EdgeTxStyles::LUA_ELEMENT_HEIGHT;
   window = new Choice(
       lvglManager->getCurrentParent(), {x, y, w, h}, STR_ALIGN_OPTS, 0, ALIGN_COUNT - 1,
       [=]() -> int {
@@ -3024,18 +3033,19 @@ void LvglWidgetAlignPicker::build(lua_State *L)
 void LvglWidgetColorPicker::build(lua_State *L)
 {
   if (w == LV_SIZE_CONTENT) w = 0;
-  if (h == LV_SIZE_CONTENT) h = 0;
+  if (h == LV_SIZE_CONTENT) h = EdgeTxStyles::LUA_ELEMENT_HEIGHT;
   window = new ColorPicker(
       lvglManager->getCurrentParent(), {x, y, w, h},
       [=]() { return pcallGetIntVal(L, getFunction); },
       [=](uint32_t val) { pcallSetIntVal(L, setFunction, val); });
+  window->setHeight(h);
 }
 
 //-----------------------------------------------------------------------------
 
 void LvglWidgetTimerPicker::build(lua_State *L)
 {
-  if (h == LV_SIZE_CONTENT) h = 0;
+  if (h == LV_SIZE_CONTENT) h = EdgeTxStyles::LUA_ELEMENT_HEIGHT;
   auto tmChoice = new Choice(
       lvglManager->getCurrentParent(), {x, y, w, h}, 0, TIMERS - 1,
       [=]() { return pcallGetIntVal(L, getFunction); },
@@ -3059,7 +3069,7 @@ void LvglWidgetSwitchPicker::parseParam(lua_State *L, const char *key)
 
 void LvglWidgetSwitchPicker::build(lua_State *L)
 {
-  if (h == LV_SIZE_CONTENT) h = 0;
+  if (h == LV_SIZE_CONTENT) h = EdgeTxStyles::LUA_ELEMENT_HEIGHT;
   auto c = new SwitchChoice(
       lvglManager->getCurrentParent(), {x, y, w, h},
       SWSRC_FIRST, SWSRC_LAST,
@@ -3084,7 +3094,7 @@ void LvglWidgetSourcePicker::parseParam(lua_State *L, const char *key)
 
 void LvglWidgetSourcePicker::build(lua_State *L)
 {
-  if (h == LV_SIZE_CONTENT) h = 0;
+  if (h == LV_SIZE_CONTENT) h = EdgeTxStyles::LUA_ELEMENT_HEIGHT;
   auto c = new SourceChoice(
       lvglManager->getCurrentParent(), {x, y, w, h},
       0, MIXSRC_LAST_TELEM,
@@ -3125,7 +3135,7 @@ void LvglWidgetFilePicker::clearRefs(lua_State *L)
 
 void LvglWidgetFilePicker::build(lua_State *L)
 {
-  if (h == LV_SIZE_CONTENT) h = 0;
+  if (h == LV_SIZE_CONTENT) h = EdgeTxStyles::LUA_ELEMENT_HEIGHT;
   auto c = new FileChoice(
       lvglManager->getCurrentParent(), {x, y, w, h},
       folder, extension, maxLen,

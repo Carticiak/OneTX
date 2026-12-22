@@ -33,6 +33,7 @@ class TextArea : public FormField
   TextArea(Window* parent, const rect_t& rect, char* value, uint8_t length) :
       FormField(parent, rect, etx_textarea_create), value(value), length(length)
   {
+    etx_textarea_set_height(lvobj, rect.h);
     lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_CLICK_FOCUSABLE);
 
     lv_textarea_set_max_length(lvobj, length);

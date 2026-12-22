@@ -87,14 +87,16 @@ On every radio the Manage Models page looks like a phone's app drawer: tiles acr
 
 Settings are rows on rounded cards (`SetupCard`, `SetupLine`, `SetupButtonGroup`): name on the left, value or control on the right, an inset divider between rows, an arrow on rows that open a page. The whole row can be tapped. `ScrollHint` hides rows that would be cut in half and shows the down arrow until the end of the page.
 
+The FOCUS ring goes around the whole row (`RowRing`), also in dialogs. Rows with several fields, such as Date, keep the ring on the field so you can see which one is selected.
+
 ## Main screen
 
-- Built-in widgets are PRIMARY2 cards (`Widget::isCard()`), inset by PAD_SMALL inside their zone. Zone sizes are unchanged. Lua widgets get the whole zone and no card, because they draw their own background.
+- Built-in widgets are PRIMARY2 cards (`Widget::isCard()`), inset by PAD_SMALL inside their zone. Zone sizes are unchanged. Lua widgets get the whole zone and no card, because they draw their own background. Controls that scripts create keep stock sizes (`LUA_ELEMENT_HEIGHT`), so compare with stock before changing shared controls.
 - Timer: name, time, start value and mode, and a bar for the time left (or used, with "show elapsed"). Smaller cards drop the bar first, then the start value.
 - Value: small name, the largest number that fits, and minimum and maximum for telemetry sensors when there's room.
 - Gauge: number and bar. Outputs: one rounded bar per channel, as many channels as stock where they fit.
 - Trims are thick tracks with grip lines on the thumb, sliders thin tracks with a smaller thumb. On 800-wide screens they are as long as the cards beside them.
-- The flight mode is a small card between the bottom trims: number and name, or only the name on portrait screens. Stock shows nothing for unnamed modes; here the number shows.
+- The flight mode name is off by default on new screens (Flight mode in the screen's options). When on, named modes show on a small card between the bottom trims, as in stock.
 
 ## Pop-ups
 

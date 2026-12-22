@@ -108,7 +108,10 @@ class FormLine : public Window
  public:
   FormLine(Window* parent, FlexGridLayout& layout);
 
+  void checkEvents() override;
+
  protected:
+  RowRing ring;
   FlexGridLayout& layout;
 
   void addChild(Window* window) override;

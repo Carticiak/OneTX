@@ -630,6 +630,11 @@ class SetupNavRow : public TextButton
     etx_txt_color(label, COLOR_THEME_PRIMARY1_INDEX);
     lv_obj_set_flex_grow(label, 1);
 
+    etx_hide_focus_ring(lvobj, true);
+    lv_obj_add_event_cb(lvobj, [](lv_event_t* e) {
+      if (lv_obj_has_state(lv_event_get_target(e), LV_STATE_FOCUSED)) etx_draw_row_ring(e);
+    }, LV_EVENT_DRAW_POST, nullptr);
+
     if (this->entry.getValue) {
       value = etx_label_create(lvobj);
       etx_txt_color(value, COLOR_THEME_PRIMARY1_INDEX);
@@ -691,6 +696,57 @@ SetupButtonGroup::SetupButtonGroup(Window* parent, const rect_t& rect, const cha
 
 //-----------------------------------------------------------------------------
 
+// Fields in the row that can take the focus, stops at two
+static int countFields(lv_obj_t* obj, lv_obj_t*& field)
+{
+  int count = 0;
+  for (uint32_t i = 0; i < lv_obj_get_child_cnt(obj) && count < 2; i += 1) {
+    lv_obj_t* child = lv_obj_get_child(obj, i);
+    if (lv_obj_has_flag(child, LV_OBJ_FLAG_HIDDEN)) continue;
+    if (lv_obj_get_group(child)) {
+      field = child;
+      count += 1;
+    } else {
+      count += countFields(child, field);
+    }
+  }
+  return count;
+}
+
+void RowRing::draw(lv_event_t* e)
+{
+  if (((RowRing*)lv_event_get_user_data(e))->shown) etx_draw_row_ring(e);
+}
+
+void RowRing::check(lv_obj_t* row)
+{
+  // The focus can be on something inside the field, such as its text editor
+  auto focused = lv_group_get_focused(lv_group_get_default());
+  auto obj = focused;
+  while (obj && obj != row) obj = lv_obj_get_parent(obj);
+
+  bool show = false;
+  if (obj) {
+    lv_obj_t* field = nullptr;
+    show = countFields(row, field) == 1;
+    if (show) {
+      etx_hide_focus_ring(field, true);
+    } else {
+      // The row may have had only this field before
+      for (auto f = focused; f != row; f = lv_obj_get_parent(f))
+        etx_hide_focus_ring(f, false);
+    }
+  }
+  if (show == shown) return;
+
+  if (!added) {
+    added = true;
+    lv_obj_add_event_cb(row, RowRing::draw, LV_EVENT_DRAW_POST, this);
+  }
+  shown = show;
+  lv_obj_invalidate(row);
+}
+
 SetupLine::SetupLine(Window* parent, coord_t y, coord_t col2, PaddingSize padding, const char* title,
                     std::function<void(Window*, coord_t, coord_t)> createEdit, coord_t lblYOffset) :
     Window(parent, {0, y, parent->width() - padding * 2, ROW_H})
@@ -704,6 +760,7 @@ SetupLine::SetupLine(Window* parent, coord_t y, coord_t col2, PaddingSize paddin
     return;
   }
 
+  hasTitle = true;
   set_row_layout(lvobj);
 
   if (getTextWidth(title) >= col2 - PAD_SMALL - PAD_TINY)
@@ -725,6 +782,12 @@ SetupLine::SetupLine(Window* parent, coord_t y, coord_t col2, PaddingSize paddin
     field = children.front();
     if (arrow) SetupCard::addArrow(lvobj);
   }
+}
+
+void SetupLine::checkEvents()
+{
+  if (hasTitle) ring.check(lvobj);
+  Window::checkEvents();
 }
 
 void SetupLine::onClicked()

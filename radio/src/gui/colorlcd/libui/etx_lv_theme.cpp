@@ -419,6 +419,47 @@ void etx_solid_bg(lv_obj_t* obj, LcdColorIndex bg_color,
   etx_obj_add_style(obj, styles->bg_opacity_cover, selector);
 }
 
+void etx_draw_row_ring(lv_event_t* e)
+{
+  lv_obj_t* obj = lv_event_get_target(e);
+
+  lv_draw_rect_dsc_t dsc;
+  lv_draw_rect_dsc_init(&dsc);
+  dsc.bg_opa = LV_OPA_TRANSP;
+  dsc.border_color = makeLvColor(COLOR_THEME_FOCUS);
+  dsc.border_width = PAD_OUTLINE + 1;
+  dsc.radius = EdgeTxStyles::CORNER_RADIUS;
+
+  lv_area_t coords;
+  lv_obj_get_coords(obj, &coords);
+  lv_draw_rect(lv_event_get_draw_ctx(e), &dsc, &coords);
+}
+
+void etx_hide_focus_ring(lv_obj_t* obj, bool hide)
+{
+  if (hide) {
+    // Setting a style redraws the field, so only do it once
+    lv_style_value_t value;
+    if (lv_obj_get_local_style_prop(obj, LV_STYLE_OUTLINE_OPA, &value, LV_STATE_FOCUSED) == LV_RES_OK) return;
+    lv_obj_set_style_outline_opa(obj, LV_OPA_TRANSP, LV_STATE_FOCUSED);
+    if (lv_obj_has_class(obj, &lv_switch_class)) {
+      // Switches keep their outer edge, in its normal color
+      for (auto part : {LV_PART_MAIN, LV_PART_INDICATOR}) {
+        lv_obj_set_style_outline_opa(obj, LV_OPA_TRANSP, part | LV_STATE_FOCUSED);
+        lv_obj_set_style_border_color(obj, makeLvColor(COLOR_THEME_SECONDARY2), part | LV_STATE_FOCUSED);
+      }
+    } else {
+      lv_obj_set_style_border_opa(obj, LV_OPA_TRANSP, LV_STATE_FOCUSED);
+    }
+  } else {
+    for (auto part : {LV_PART_MAIN, LV_PART_INDICATOR}) {
+      lv_obj_remove_local_style_prop(obj, LV_STYLE_OUTLINE_OPA, part | LV_STATE_FOCUSED);
+      lv_obj_remove_local_style_prop(obj, LV_STYLE_BORDER_COLOR, part | LV_STATE_FOCUSED);
+    }
+    lv_obj_remove_local_style_prop(obj, LV_STYLE_BORDER_OPA, LV_STATE_FOCUSED);
+  }
+}
+
 void etx_popup_card(lv_obj_t* obj, LcdColorIndex bg)
 {
   etx_solid_bg(obj, bg);
@@ -731,6 +772,12 @@ static const lv_obj_class_t textarea_class = {
     .group_def = LV_OBJ_CLASS_GROUP_DEF_INHERIT,
     .instance_size = sizeof(lv_textarea_t),
 };
+
+void etx_textarea_set_height(lv_obj_t* obj, coord_t height)
+{
+  if (height <= 0) return;
+  lv_obj_set_height(((lv_textarea_t*)obj)->label, height * 21 / 32);
+}
 
 lv_obj_t* etx_textarea_create(lv_obj_t* parent)
 {

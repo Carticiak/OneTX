@@ -29,7 +29,7 @@
 #include "pagegroup.h"
 #include "scroll_hint.h"
 
-PageHeader::PageHeader(Window* parent, EdgeTxIcon icon) :
+PageHeader::PageHeader(Window* parent, EdgeTxIcon icon, bool backTile) :
     Window(parent, {0, 0, LCD_W, EdgeTxStyles::MENU_HEADER_HEIGHT})
 {
   setWindowFlag(NO_FOCUS | OPAQUE);
@@ -37,7 +37,10 @@ PageHeader::PageHeader(Window* parent, EdgeTxIcon icon) :
   etx_header_bar(lvobj, EdgeTxStyles::MENU_HEADER_HEIGHT);
 
 #if VERSION_MAJOR == 2
-  new HeaderBackTile(this);
+  if (backTile)
+    new HeaderBackTile(this);
+  else
+    new HeaderIcon(this, icon);
 #else
   new HeaderIcon(this, icon);
 #endif

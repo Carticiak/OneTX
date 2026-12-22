@@ -58,7 +58,7 @@ enum {
 
 #define LAYOUT_COMMON_OPTIONS                           \
   {STR_DEF(STR_TOP_BAR), LayoutOption::Bool, true},     \
-  {STR_DEF(STR_FLIGHT_MODE), LayoutOption::Bool, true}, \
+  {STR_DEF(STR_FLIGHT_MODE), LayoutOption::Bool, false}, \
   {STR_DEF(STR_SLIDERS), LayoutOption::Bool, true},     \
   {STR_DEF(STR_TRIMS), LayoutOption::Bool, true},       \
   {STR_DEF(STR_MIRROR), LayoutOption::Bool, false}

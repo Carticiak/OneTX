@@ -160,7 +160,7 @@ Slider::Slider(Window* parent, coord_t width, int32_t vmin, int32_t vmax,
                std::function<void(int)> setValue) :
     SliderBase(parent, width, EdgeTxStyles::UI_ELEMENT_HEIGHT, vmin, vmax, getValue, setValue)
 {
-  padTop(PAD_LARGE + 1);
+  padTop((EdgeTxStyles::UI_ELEMENT_HEIGHT - PAD_LARGE) / 2);
   padLeft(PAD_LARGE);
   padRight(PAD_LARGE);
 
