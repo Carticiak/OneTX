@@ -38,6 +38,7 @@ Black-and-white screen:
 - Default widget text changes colour to stay readable on the theme behind it. Colours you chose yourself are kept.
 - The top bar, settings tabs and page headers use evenly spaced rounded tiles, with a back arrow on settings pages. Value and Timer widgets are centred in their tile, and Value's "Left" alignment shows as centred there.
 - TX16S MK3: settings pages are listed by name in a menu on the left instead of a row of icons.
+- Other radios: tap the page title to pick a settings page by name, or use the arrows beside it. This replaces the row of icons and leaves more room for the page.
 - Manage Models shows the models across the full width, like the app drawer of a phone. Labels and sorting are behind a Labels button.
 - Settings are grouped on rounded cards, with the current value on the right of each row. Tap anywhere on a row to change it. The selected row has a ring around the whole row.
 - Long pages end on a whole row, with an arrow when there's more below.

@@ -31,6 +31,7 @@
 #include "screen_setup.h"
 #include "keyboard_base.h"
 #include "scroll_hint.h"
+#include "menu.h"
 
 #if defined(DEBUG)
 static uint32_t dsms, dems, end_ms, start_ms;
@@ -279,7 +280,7 @@ class PageGroupSideMenu : public Window
 
 //-----------------------------------------------------------------------------
 
-PageGroupHeaderBase::PageGroupHeaderBase(Window* parent, coord_t height, EdgeTxIcon icon, const char* parentTitle, PageGroupBase* menu, bool useSideMenu) :
+PageGroupHeaderBase::PageGroupHeaderBase(Window* parent, coord_t height, EdgeTxIcon icon, const char* parentTitle, PageGroupBase* menu, bool usePageList) :
     Window(parent, {0, 0, LCD_W, height}), menu(menu)
 {
     etx_header_bar(lvobj, height);
@@ -314,18 +315,52 @@ PageGroupHeaderBase::PageGroupHeaderBase(Window* parent, coord_t height, EdgeTxI
 
     setTitle("");
 
-#if SIDE_MENU
-    if (useSideMenu) {
-      parentLabel = etx_label_create(lvobj, FONT_XS_INDEX);
+#if VERSION_MAJOR == 2
+    pageList = usePageList;
+    if (pageList) {
+      Window* box = this;
+      coord_t x = PageHeader::PAGE_TITLE_LEFT, y = 0, w = LCD_W - x;
+#if !SIDE_MENU
+      // The title opens the list of pages, and arrows step through them
+      constexpr coord_t STEP = EdgeTxStyles::HEADER_TILE + EdgeTxStyles::HEADER_GAP;
+      y = EdgeTxStyles::HEADER_GAP;
+      w = LCD_W - EdgeTxStyles::HEADER_TILES_LEFT - STEP * 2 - EdgeTxStyles::HEADER_GAP;
+      box = new ButtonBase(this, {EdgeTxStyles::HEADER_TILES_LEFT, y, w, EdgeTxStyles::HEADER_TILE},
+                           [=]() -> uint8_t { openPageList(parentTitle); return 0; }, window_create);
+      etx_header_tile(box->getLvObj());
+      auto arrow = etx_label_create(box->getLvObj());
+      etx_txt_color(arrow, COLOR_THEME_QM_FG_INDEX);
+      lv_label_set_text(arrow, LV_SYMBOL_DOWN);
+      lv_obj_align(arrow, LV_ALIGN_RIGHT_MID, -PAD_LARGE, 0);
+      x = PAD_LARGE;
+      w -= PAD_LARGE * 3 + EdgeTxStyles::STD_FONT_HEIGHT;
+
+      for (int dir = -1; dir <= 1; dir += 2) {
+        auto btn = new ButtonBase(this, {(coord_t)(LCD_W - STEP * (dir < 0 ? 2 : 1)), EdgeTxStyles::HEADER_GAP,
+                                         EdgeTxStyles::HEADER_TILE, EdgeTxStyles::HEADER_TILE},
+                                  [=]() -> uint8_t { chgTab(dir); return 0; }, window_create);
+        etx_header_tile(btn->getLvObj());
+        auto label = etx_label_create(btn->getLvObj());
+        etx_txt_color(label, COLOR_THEME_QM_FG_INDEX);
+        lv_label_set_text(label, dir < 0 ? LV_SYMBOL_LEFT : LV_SYMBOL_RIGHT);
+        lv_obj_center(label);
+      }
+#endif
+
+      parentLabel = etx_label_create(box->getLvObj(), FONT_XS_INDEX);
       etx_txt_color(parentLabel, COLOR_THEME_QM_FG_INDEX);
-      lv_obj_set_pos(parentLabel, PageHeader::PAGE_TITLE_LEFT, PageHeader::PAGE_TITLE_TOP);
+      lv_obj_set_pos(parentLabel, x, PageHeader::PAGE_TITLE_TOP - y);
       lv_label_set_text(parentLabel, parentTitle);
 
+      lv_obj_set_parent(titleLabel, box->getLvObj());
       lv_obj_set_style_pad_all(titleLabel, 0, LV_PART_MAIN);
-      lv_obj_set_pos(titleLabel, PageHeader::PAGE_TITLE_LEFT, PageHeader::PAGE_TITLE2_TOP);
-      lv_obj_set_size(titleLabel, LCD_W - PageHeader::PAGE_TITLE_LEFT, EdgeTxStyles::STD_FONT_HEIGHT);
+      lv_label_set_long_mode(titleLabel, LV_LABEL_LONG_DOT);
+      lv_obj_set_pos(titleLabel, x, PageHeader::PAGE_TITLE2_TOP - y);
+      lv_obj_set_size(titleLabel, w, EdgeTxStyles::STD_FONT_HEIGHT);
 
+#if SIDE_MENU
       sideMenu = new PageGroupSideMenu(parent, menu);
+#endif
       return;
     }
 #endif
@@ -340,6 +375,20 @@ PageGroupHeaderBase::PageGroupHeaderBase(Window* parent, coord_t height, EdgeTxI
 }
 
 #if VERSION_MAJOR == 2
+void PageGroupHeaderBase::openPageList(const char* title)
+{
+  auto list = new Menu();
+  list->setTitle(title);
+  int row = 0, current = 0;
+  for (uint8_t i = 0; i < pages.size(); i += 1) {
+    if (!pages[i]->isVisible()) continue;
+    if (i == currentIndex) current = row;
+    list->addLine(replaceAll(pages[i]->getTitle(), "\n", " "), [=]() { menu->setCurrentTab(i); });
+    row += 1;
+  }
+  list->select(current);
+}
+
 coord_t PageGroupHeaderBase::getX(uint8_t idx)
 {
   coord_t x = 0;
@@ -397,11 +446,9 @@ void PageGroupHeaderBase::addTab(PageGroupItem* page)
 
 #if VERSION_MAJOR == 2
 #if SIDE_MENU
-  if (sideMenu) {
-    sideMenu->addPage(page);
-    return;
-  }
+  if (sideMenu) sideMenu->addPage(page);
 #endif
+  if (pageList) return;
 
   uint8_t idx = buttons.size();
   auto btn = new PageGroupIconButton(
@@ -453,9 +500,9 @@ class PageGroupHeader : public PageGroupHeaderBase
  public:
   PageGroupHeader(PageGroup* menu, EdgeTxIcon icon, const char* parentTitle) :
       PageGroupHeaderBase(menu,
-                          PageGroup::hasSideMenu(icon) ? (coord_t)PageGroup::PAGE_GROUP_TOP_BAR_H
+                          PageGroup::hasPageList(icon) ? (coord_t)PageGroup::PAGE_GROUP_TOP_BAR_H
                                                        : PageGroup::PAGE_GROUP_TOP_BAR_H + PageGroup::PAGE_GROUP_ALT_TITLE_H,
-                          icon, parentTitle, menu, PageGroup::hasSideMenu(icon))
+                          icon, parentTitle, menu, PageGroup::hasPageList(icon))
   {
   }
 
@@ -643,7 +690,7 @@ void PageGroupBase::setScrollY(coord_t y)
 
 rect_t PageGroup::bodyRect(EdgeTxIcon icon)
 {
-  if (hasSideMenu(icon))
+  if (hasPageList(icon))
     return {EdgeTxStyles::PAGE_X, PAGE_GROUP_BODY_Y, EdgeTxStyles::PAGE_W, LCD_H - PAGE_GROUP_BODY_Y};
 
   constexpr coord_t y = PAGE_GROUP_TOP_BAR_H + PAGE_GROUP_ALT_TITLE_H;

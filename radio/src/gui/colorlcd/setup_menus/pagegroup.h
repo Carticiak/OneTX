@@ -123,7 +123,7 @@ class PageGroupItem
 class PageGroupHeaderBase : public Window
 {
  public:
-  PageGroupHeaderBase(Window* parent, coord_t height, EdgeTxIcon icon, const char* parentTitle, PageGroupBase* menu, bool sideMenu = false);
+  PageGroupHeaderBase(Window* parent, coord_t height, EdgeTxIcon icon, const char* parentTitle, PageGroupBase* menu, bool pageList = false);
 
   void setTitle(const char* title);
   void setIcon(EdgeTxIcon newIcon);
@@ -167,7 +167,10 @@ class PageGroupHeaderBase : public Window
   std::vector<PageGroupIconButton*> buttons;
   PageGroupSideMenu* sideMenu = nullptr;
 
+  bool pageList = false;
+
   coord_t getX(uint8_t idx);
+  void openPageList(const char* title);
   void checkEvents() override;
 #endif
 };
@@ -249,8 +252,8 @@ class PageGroup : public PageGroupBase
   static constexpr coord_t PAGE_GROUP_BACK_BTN_W = PAGE_GROUP_TOP_BAR_H;
   static constexpr coord_t PAGE_GROUP_BACK_BTN_XO = PAGE_GROUP_TOP_BAR_H;
 #endif
-#if SIDE_MENU
-  static constexpr coord_t PAGE_GROUP_BODY_Y = PAGE_GROUP_TOP_BAR_H + PAD_SMALL;
+#if VERSION_MAJOR == 2
+  static constexpr coord_t PAGE_GROUP_BODY_Y = PAGE_GROUP_TOP_BAR_H + (SIDE_MENU ? PAD_SMALL : PAD_ZERO);
 #else
   static constexpr coord_t PAGE_GROUP_BODY_Y = PAGE_GROUP_TOP_BAR_H + PAGE_GROUP_ALT_TITLE_H;
 #endif
@@ -258,8 +261,9 @@ class PageGroup : public PageGroupBase
   // Where setting values start on pages that list label and value
   static constexpr coord_t EDT_X = EdgeTxStyles::PAGE_W * 9 / 20;
 
-  // The statistics graph needs the full width
-  static bool hasSideMenu(EdgeTxIcon icon) { return SIDE_MENU && icon != ICON_STATS; }
+  // Pages listed by name: in a menu on the left, or on small screens in a list
+  // opened from the title. Statistics has few pages and keeps the icon tiles.
+  static bool hasPageList(EdgeTxIcon icon) { return VERSION_MAJOR == 2 && icon != ICON_STATS; }
   static rect_t bodyRect(EdgeTxIcon icon);
 
  protected:

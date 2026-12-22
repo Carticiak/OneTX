@@ -49,7 +49,7 @@ Corners: cards 18, buttons and menu items 16, small chips 12 to 14, trim thumbs 
 - Right side: rounded cards of rows. Label on the left, value and chevron on the right, 1 px inset dividers.
 - **Scrolling lists never show a half-cut row.** Show whole rows, then a down chevron. The chevron disappears when the list reaches the end.
 - Dense pages (Mixes, Logical Switches, channel monitor) may use tighter rows in the same style.
-- 320-wide screens can't fit the left menu. They need a narrow version, which isn't designed yet.
+- Screens narrower than 800 don't fit the left menu; see Side menu for what they have instead.
 
 ## Default theme
 
@@ -68,7 +68,7 @@ Known gaps:
 
 ## Side menu
 
-On 800-wide screens (`SIDE_MENU` in `etx_lv_theme.h`, currently only the TX16S MK3) settings groups list their pages in a card on the left (`PageGroupSideMenu`). Other radios keep the row of icon tiles. Statistics and the monitors also keep the tiles, because they need the full width.
+On 800-wide screens (`SIDE_MENU` in `etx_lv_theme.h`, currently only the TX16S MK3) settings groups list their pages in a card on the left (`PageGroupSideMenu`). Other radios have the same one-line header, with the title as a tile that opens the list of pages by name, and arrows to step through them (`PageGroup::hasPageList()`). Statistics and the monitors keep icon tiles on every radio.
 
 - Pages inside a group must size themselves from `EdgeTxStyles::PAGE_W`, never `LCD_W`. Use `LAYOUT_MENU_SCALED` when a column has to be narrower beside the menu.
 - The list shows whole rows only. The arrow pages down and disappears at the end.
