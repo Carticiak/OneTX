@@ -99,6 +99,8 @@ class ThemePersistance
     {
     }
 
+    static constexpr int BUILTIN_THEME_COUNT = 2;
+
     static ThemePersistance *instance() {
       return &themePersistance;
     }

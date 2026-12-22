@@ -485,8 +485,8 @@ void ThemeSetupPage::displayThemeMenu(Window *window, ThemePersistance *tp)
     });
   }
 
-  // you can't edit the default theme
-  if (listBox->getSelected() != 0) {
+  // you can't edit the built in themes
+  if (listBox->getSelected() >= ThemePersistance::BUILTIN_THEME_COUNT) {
     menu->addLine(STR_EDIT, [=]() {
       auto themeIdx = listBox->getSelected();
       if (themeIdx < 0) return;
@@ -554,8 +554,8 @@ void ThemeSetupPage::displayThemeMenu(Window *window, ThemePersistance *tp)
     });
   });
 
-  // you can't delete the default theme or the currently active theme
-  if (listBox->getSelected() != 0 &&
+  // you can't delete the built in themes or the currently active theme
+  if (listBox->getSelected() >= ThemePersistance::BUILTIN_THEME_COUNT &&
       listBox->getSelected() != tp->getThemeIndex()) {
     menu->addLine(STR_DELETE, [=]() {
       new ConfirmDialog(STR_DELETE_THEME,

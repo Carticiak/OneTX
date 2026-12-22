@@ -36,7 +36,7 @@ Corners: cards 18, buttons and menu items 16, small chips 12 to 14, trim thumbs 
 
 ## Main screen
 
-- Top bar is a full-width dark band with a 1 px line below. Keep its stock height (62 on the MK3) and all 7 equal slots, because Lua widgets and saved models depend on them. Each slot is a chip.
+- Top bar is a full-width dark band with a 1 px line below. Keep its stock height (62 on the MK3) and the 7 base slots, because Lua widgets and saved models depend on them. Users can widen a widget across several slots, so chips must follow the saved widths.
 - The EdgeTX logo stays in the top-left button.
 - Widget zones are cards. Lua widgets draw their own content inside, unchanged. All stock layouts remain.
 - Trim thumbs keep two grip lines, running across the direction of travel.
@@ -53,6 +53,8 @@ Corners: cards 18, buttons and menu items 16, small chips 12 to 14, trim thumbs 
 
 ## Default theme
 
-BurntKermit, after Mission Planner. Values were picked from a screenshot, so treat them as close, not exact:
+BurntKermit, after Mission Planner. It's built into the firmware (`burntKermitColors` in `themes/theme_manager.cpp`) as theme 0. "EdgeTX Default" stays as the second built-in theme, and `defaultColors` stays stock because it fills in colours missing from older theme files.
 
-PRIMARY1 #FFFFFF, PRIMARY2 #333435, PRIMARY3 #1B1C1D, SECONDARY1 #94C11F, SECONDARY2 #434445, SECONDARY3 #262728, FOCUS #94C11F, ACTIVE #94C11F, QM_BG #1B1C1D, QM_FG #FFFFFF. EDIT, WARNING and DISABLED aren't chosen yet.
+Screens are RGB565, so greys must be multiples of 8 or they pick up a blue or green tint.
+
+Known gap: stock headers use SECONDARY1, so they're bright green until the QM_BG/QM_FG change in roadmap stage 1. That change also has to handle text drawn on the bar: built-in and Lua top-bar widgets use PRIMARY2, which is dark in this theme.

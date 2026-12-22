@@ -415,8 +415,8 @@ char** ThemePersistance::getColorNames() { return (char**)colorNames; }
 
 bool ThemePersistance::deleteThemeByIndex(int index)
 {
-  // greater than 0 is intentional here.  cant delete default theme.
-  if (index > 0 && index < (int)themes.size()) {
+  // can't delete the built in themes.
+  if (index >= BUILTIN_THEME_COUNT && index < (int)themes.size()) {
     ThemeFile* theme = themes[index];
 
     char newFile[FF_MAX_LFN + 10];
@@ -491,10 +491,46 @@ class DefaultEdgeTxTheme : public ThemeFile
   }
 };
 
+// OneTX default. Kept separate from defaultColors, which stays as the fallback
+// for colors missing from theme files. Greys are multiples of 8 so they stay
+// neutral when stored as RGB565.
+static const uint16_t burntKermitColors[] = {
+    RGB(0xFF, 0xFF, 0xFF),  // PRIMARY1
+    RGB(0x38, 0x38, 0x38),  // PRIMARY2
+    RGB(0x18, 0x18, 0x18),  // PRIMARY3
+    RGB(0x94, 0xC1, 0x1F),  // SECONDARY1
+    RGB(0x48, 0x48, 0x48),  // SECONDARY2
+    RGB(0x28, 0x28, 0x28),  // SECONDARY3
+    RGB(0x94, 0xC1, 0x1F),  // FOCUS
+    RGB(0xF2, 0xA2, 0x3A),  // EDIT
+    RGB(0x4F, 0x6B, 0x12),  // ACTIVE
+    RGB(0xFF, 0x6B, 0x57),  // WARNING
+    RGB(0x90, 0x90, 0x90),  // DISABLED
+    RGB(0x18, 0x18, 0x18),  // Quick Menu Background
+    RGB(0xFF, 0xFF, 0xFF),  // Quick Menu Foreground
+};
+static_assert(DIM(burntKermitColors) == THEME_COLOR_COUNT - 1,
+              "BurntKermit must define every theme color");
+
+class BurntKermitTheme : public ThemeFile
+{
+ public:
+  BurntKermitTheme() : ThemeFile(THEMES_PATH "/BurntKermit/", false)
+  {
+    setName("BurntKermit");
+    setAuthor("OneTX");
+    setInfo("OneTX default, after the Mission Planner theme");
+
+    for (uint8_t i = COLOR_THEME_PRIMARY1_INDEX; i < THEME_COLOR_COUNT - 1; i += 1)
+      colorList.emplace_back(ColorEntry{(LcdColorIndex)i, burntKermitColors[i]});
+  }
+};
+
+// The first BUILTIN_THEME_COUNT entries are built in; entry 0 is the default
 void ThemePersistance::insertDefaultTheme()
 {
-  auto themeFile = new DefaultEdgeTxTheme();
-  themes.insert(themes.begin(), themeFile);
+  themes.insert(themes.begin(), new DefaultEdgeTxTheme());
+  themes.insert(themes.begin(), new BurntKermitTheme());
 }
 
 HeaderDateTime::HeaderDateTime(Window* parent, coord_t x, coord_t y) :
