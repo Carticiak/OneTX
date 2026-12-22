@@ -916,7 +916,7 @@ void ModelTelemetryPage::build(Window* window)
         return 0;
       });
 #if TWOCOLBUTTONS
-  deleteAll->setWidth((LCD_W - 16) / 2);
+  deleteAll->setWidth((EdgeTxStyles::PAGE_W - 16) / 2);
   lv_obj_set_grid_cell(deleteAll->getLvObj(), LV_GRID_ALIGN_CENTER, 0, 2,
                        LV_GRID_ALIGN_CENTER, 0, 1);
 #else

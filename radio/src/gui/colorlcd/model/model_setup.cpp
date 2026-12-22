@@ -349,9 +349,9 @@ static SetupLineDef setupLines[] = {
 
 void ModelSetupPage::build(Window * window)
 {
-  coord_t y = SetupLine::showLines(window, 0, SubPage::EDT_X, padding, setupLines, DIM(setupLines));
+  coord_t y = SetupLine::showLines(window, 0, PageGroup::EDT_X, padding, setupLines, DIM(setupLines));
 
-  new SetupButtonGroup(window, {0, y, LCD_W - padding * 2, 0}, nullptr, BTN_COLS, PAD_TINY, {
+  new SetupButtonGroup(window, {0, y, EdgeTxStyles::PAGE_W - padding * 2, 0}, nullptr, BTN_COLS, PAD_TINY, {
     // Modules
     {STR_DEF(STR_INTERNALRF), []() { new ModulePage(INTERNAL_MODULE); }, []() { return g_model.moduleData[INTERNAL_MODULE].type > 0; }},
     {STR_DEF(STR_EXTERNALRF), []() { new ModulePage(EXTERNAL_MODULE); }, []() { return g_model.moduleData[EXTERNAL_MODULE].type > 0; }},

@@ -126,6 +126,10 @@ void InputMixButtonBase::setOpts(const char* s)
     lv_obj_clear_state(opts, LV_STATE_USER_1);
 
   lv_label_set_text(opts, s);
+
+#if SIDE_MENU
+  updateHeight();
+#endif
 }
 
 void InputMixButtonBase::setFlightModes(uint16_t modes)
@@ -216,6 +220,23 @@ void InputMixButtonBase::updateHeight()
   if (fm_canvas)
     h += FM_CANVAS_HEIGHT + PAD_TINY;
   setHeight(h);
+#elif SIDE_MENU
+  // Less room for the options beside the side menu: use the flight mode area
+  // when it is empty, and a taller row when they still don't fit on one line.
+  if (!opts) return;
+  const char* s = lv_label_get_text(opts);
+  coord_t w = OPT_W + (fm_canvas ? 0 : FM_CANVAS_WIDTH + PAD_TINY);
+  coord_t extra = 0;
+  if (getTextWidth(s, 0, FONT(STD)) > w) {
+    lv_obj_add_state(opts, LV_STATE_USER_1);
+    lv_point_t size;
+    lv_txt_get_size(&size, s, getFont(FONT(XS)), 0, 0, w, LV_TEXT_FLAG_NONE);
+    if (size.y > OPT_H) extra = size.y - OPT_H;
+  } else {
+    lv_obj_clear_state(opts, LV_STATE_USER_1);
+  }
+  lv_obj_set_size(opts, w, OPT_H + extra);
+  setHeight(ListLineButton::BTN_H + extra);
 #endif
 }
 

@@ -66,3 +66,11 @@ Widget text left at the default PRIMARY2 is swapped for a readable color: QM_FG 
 Known gaps:
 - Lua widgets on the main screen that draw in PRIMARY2 are dark on dark in BurntKermit.
 - At startup some widgets can stay partly undrawn until a page is opened. Seen in the simulator with the header code unmodified too; not checked on a radio.
+
+## Side menu
+
+On 800-wide screens (`SIDE_MENU` in `etx_lv_theme.h`, currently only the TX16S MK3) settings groups list their pages in a card on the left (`PageGroupSideMenu`). Other radios keep the row of icon tiles. Statistics and the monitors also keep the tiles, because they need the full width.
+
+- Pages inside a group must size themselves from `EdgeTxStyles::PAGE_W`, never `LCD_W`. Use `LAYOUT_MENU_SCALED` when a column has to be narrower beside the menu.
+- The list shows whole rows only. The arrow pages down and disappears at the end.
+- Page up and page down keys still step through the pages.

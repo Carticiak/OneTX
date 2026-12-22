@@ -218,7 +218,7 @@ struct ToolButton : public TextButton {
     lv_label_set_long_mode(label, LV_LABEL_LONG_WRAP);
   }
 
-  static LAYOUT_ORIENTATION(TOOLS_BTN_W, (LCD_W - PAD_LARGE * 3) / 3, (LCD_W - PAD_LARGE * 2) / 2)
+  static LAYOUT_ORIENTATION(TOOLS_BTN_W, (EdgeTxStyles::PAGE_W - PAD_LARGE * 3) / 3, (LCD_W - PAD_LARGE * 2) / 2)
   static LAYOUT_VAL_SCALED(TOOLS_BTN_H, 48)
 };
 

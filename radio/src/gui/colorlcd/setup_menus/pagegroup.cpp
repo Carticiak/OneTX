@@ -90,9 +90,195 @@ class PageGroupIconButton : public ButtonBase
 };
 #endif
 
+#if SIDE_MENU
 //-----------------------------------------------------------------------------
 
-PageGroupHeaderBase::PageGroupHeaderBase(Window* parent, coord_t height, EdgeTxIcon icon, const char* parentTitle, PageGroupBase* menu) :
+class SideMenuItem : public ButtonBase
+{
+ public:
+  SideMenuItem(Window* parent, const rect_t& rect, PageGroupItem* page) :
+      ButtonBase(parent, rect, nullptr, window_create), page(page)
+  {
+    etx_obj_add_style(lvobj, styles->rounded, LV_PART_MAIN);
+    etx_solid_bg(lvobj, COLOR_THEME_FOCUS_INDEX, LV_STATE_CHECKED);
+
+    auto label = etx_label_create(lvobj, FONT_XS_INDEX);
+    lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
+    lv_label_set_text(label, replaceAll(page->getTitle(), "\n", " ").c_str());
+    lv_obj_set_size(label, width() - PAD_LARGE * 2, LINE_H);
+    lv_obj_align(label, LV_ALIGN_LEFT_MID, PAD_LARGE, 0);
+    // Set on the label too: checked is not passed on to children
+    etx_txt_color(label, COLOR_THEME_PRIMARY1_INDEX);
+    etx_txt_color(label, COLOR_THEME_PRIMARY2_INDEX, LV_STATE_CHECKED);
+    text = label;
+
+    line = lv_obj_create(lvobj);
+    etx_solid_bg(line, COLOR_THEME_SECONDARY2_INDEX);
+    lv_obj_set_pos(line, PAD_LARGE, height() - 1);
+    lv_obj_set_size(line, width() - PAD_LARGE * 2, 1);
+  }
+
+#if defined(DEBUG_WINDOWS)
+  std::string getName() const override { return "SideMenuItem"; }
+#endif
+
+  bool isEnabled() const { return page->isVisible(); }
+
+  void select(bool selected)
+  {
+    check(selected);
+    if (selected)
+      lv_obj_add_state(text, LV_STATE_CHECKED);
+    else
+      lv_obj_clear_state(text, LV_STATE_CHECKED);
+  }
+
+  void showLine(bool visible)
+  {
+    if (visible)
+      lv_obj_clear_flag(line, LV_OBJ_FLAG_HIDDEN);
+    else
+      lv_obj_add_flag(line, LV_OBJ_FLAG_HIDDEN);
+  }
+
+  static LAYOUT_VAL_SCALED(LINE_H, 16)
+
+ protected:
+  PageGroupItem* page;
+  lv_obj_t* text = nullptr;
+  lv_obj_t* line = nullptr;
+};
+
+// Card on the left listing the pages of a group. Only whole rows are shown;
+// an arrow at the bottom means there are more below.
+class PageGroupSideMenu : public Window
+{
+ public:
+  PageGroupSideMenu(Window* parent, PageGroupBase* menu) :
+      Window(parent, {EdgeTxStyles::SIDE_MENU_X, MENU_Y, EdgeTxStyles::SIDE_MENU_W, MENU_H}),
+      menu(menu)
+  {
+    setWindowFlag(NO_FOCUS);
+    padAll(PAD_ZERO);
+    etx_solid_bg(lvobj, COLOR_THEME_PRIMARY2_INDEX);
+    etx_obj_add_style(lvobj, styles->rounded, LV_PART_MAIN);
+    lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_SCROLLABLE);
+
+    list = new Window(this, {PAD_SMALL, PAD_SMALL, EdgeTxStyles::SIDE_MENU_W - PAD_SMALL * 2, ROWS * ROW_H});
+    list->setWindowFlag(NO_FOCUS);
+    list->padAll(PAD_ZERO);
+    lv_obj_set_scrollbar_mode(list->getLvObj(), LV_SCROLLBAR_MODE_OFF);
+    lv_obj_set_scroll_dir(list->getLvObj(), LV_DIR_VER);
+    lv_obj_clear_flag(list->getLvObj(), LV_OBJ_FLAG_SCROLL_MOMENTUM);
+    lv_obj_add_event_cb(list->getLvObj(), onScrollEnd, LV_EVENT_SCROLL_END, this);
+
+    more = new ButtonBase(
+        this, {0, PAD_SMALL + ROWS * ROW_H, EdgeTxStyles::SIDE_MENU_W, MENU_H - PAD_SMALL - ROWS * ROW_H},
+        [=]() -> uint8_t {
+          scrollToRow(firstRow() + ROWS);
+          return 0;
+        },
+        window_create);
+    auto arrow = etx_label_create(more->getLvObj());
+    etx_txt_color(arrow, COLOR_THEME_PRIMARY1_INDEX);
+    lv_label_set_text(arrow, LV_SYMBOL_DOWN);
+    lv_obj_center(arrow);
+  }
+
+#if defined(DEBUG_WINDOWS)
+  std::string getName() const override { return "PageGroupSideMenu"; }
+#endif
+
+  void addPage(PageGroupItem* page)
+  {
+    int idx = items.size();
+    auto item = new SideMenuItem(list, {0, 0, EdgeTxStyles::SIDE_MENU_W - PAD_SMALL * 2, ROW_H}, page);
+    item->setPressHandler([=]() -> uint8_t {
+      menu->setCurrentTab(idx);
+      return idx == current;
+    });
+    items.emplace_back(item);
+    updateLayout();
+  }
+
+  void setCurrent(int idx)
+  {
+    current = idx;
+    for (int i = 0; i < (int)items.size(); i += 1) items[i]->select(i == idx);
+    updateLayout();
+
+    int row = 0;
+    for (int i = 0; i < idx; i += 1)
+      if (items[i]->isEnabled()) row += 1;
+    if (row < firstRow())
+      scrollToRow(row);
+    else if (row >= firstRow() + ROWS)
+      scrollToRow(row - ROWS + 1);
+  }
+
+  void checkEvents() override
+  {
+    updateLayout();
+    Window::checkEvents();
+  }
+
+  static constexpr coord_t MENU_Y = EdgeTxStyles::MENU_HEADER_HEIGHT + PAD_LARGE;
+  static constexpr coord_t MENU_H = LCD_H - MENU_Y - PAD_LARGE;
+  static constexpr coord_t ROW_H = EdgeTxStyles::UI_ELEMENT_HEIGHT;
+  static LAYOUT_VAL_SCALED(ARROW_H, 18)
+  static constexpr int ROWS = (MENU_H - PAD_SMALL - ARROW_H) / ROW_H;
+
+ protected:
+  PageGroupBase* menu;
+  Window* list = nullptr;
+  ButtonBase* more = nullptr;
+  std::vector<SideMenuItem*> items;
+  int current = -1;
+  int rows = 0;
+
+  int firstRow() const
+  {
+    return (lv_obj_get_scroll_y(list->getLvObj()) + ROW_H / 2) / ROW_H;
+  }
+
+  void scrollToRow(int row)
+  {
+    row = max(0, min(row, rows - ROWS));
+    lv_obj_scroll_to_y(list->getLvObj(), row * ROW_H, LV_ANIM_OFF);
+  }
+
+  static void onScrollEnd(lv_event_t* e)
+  {
+    // Settle on whole rows after dragging
+    auto self = (PageGroupSideMenu*)lv_event_get_user_data(e);
+    if (lv_obj_get_scroll_y(self->list->getLvObj()) % ROW_H)
+      self->scrollToRow(self->firstRow());
+  }
+
+  void updateLayout()
+  {
+    int row = 0;
+    SideMenuItem* last = nullptr;
+    for (int i = 0; i < (int)items.size(); i += 1) {
+      auto item = items[i];
+      item->show(item->isEnabled());
+      if (!item->isEnabled()) continue;
+      if (item->top() != row * ROW_H) item->setTop(row * ROW_H);
+      // No divider touching the selected item
+      if (last) last->showLine(!last->checked() && !item->checked());
+      last = item;
+      row += 1;
+    }
+    if (last) last->showLine(false);
+    rows = row;
+    more->show(firstRow() + ROWS < rows);
+  }
+};
+#endif
+
+//-----------------------------------------------------------------------------
+
+PageGroupHeaderBase::PageGroupHeaderBase(Window* parent, coord_t height, EdgeTxIcon icon, const char* parentTitle, PageGroupBase* menu, bool useSideMenu) :
     Window(parent, {0, 0, LCD_W, height}), menu(menu)
 {
     etx_header_bar(lvobj, height);
@@ -127,6 +313,22 @@ PageGroupHeaderBase::PageGroupHeaderBase(Window* parent, coord_t height, EdgeTxI
 
     setTitle("");
 
+#if SIDE_MENU
+    if (useSideMenu) {
+      parentLabel = etx_label_create(lvobj, FONT_XS_INDEX);
+      etx_txt_color(parentLabel, COLOR_THEME_QM_FG_INDEX);
+      lv_obj_set_pos(parentLabel, PageHeader::PAGE_TITLE_LEFT, PageHeader::PAGE_TITLE_TOP);
+      lv_label_set_text(parentLabel, parentTitle);
+
+      lv_obj_set_style_pad_all(titleLabel, 0, LV_PART_MAIN);
+      lv_obj_set_pos(titleLabel, PageHeader::PAGE_TITLE_LEFT, PageHeader::PAGE_TITLE2_TOP);
+      lv_obj_set_size(titleLabel, LCD_W - PageHeader::PAGE_TITLE_LEFT, EdgeTxStyles::STD_FONT_HEIGHT);
+
+      sideMenu = new PageGroupSideMenu(parent, menu);
+      return;
+    }
+#endif
+
 #if VERSION_MAJOR == 2
     carousel = new Window(this, 
                           {EdgeTxStyles::HEADER_TILES_LEFT, EdgeTxStyles::HEADER_GAP,
@@ -151,6 +353,9 @@ void PageGroupHeaderBase::setCurrentIndex(uint8_t index)
 {
   if (index < pages.size()) {
 #if VERSION_MAJOR == 2
+#if SIDE_MENU
+    if (sideMenu) sideMenu->setCurrent(index);
+#endif
     if (index < buttons.size()) {
       if (currentIndex < buttons.size()) buttons[currentIndex]->check(false);
       currentIndex = index;
@@ -190,6 +395,13 @@ void PageGroupHeaderBase::addTab(PageGroupItem* page)
   pages.emplace_back(page);
 
 #if VERSION_MAJOR == 2
+#if SIDE_MENU
+  if (sideMenu) {
+    sideMenu->addPage(page);
+    return;
+  }
+#endif
+
   uint8_t idx = buttons.size();
   auto btn = new PageGroupIconButton(
       carousel, {getX(idx), 0, TAB_WIDTH, EdgeTxStyles::HEADER_TILE}, page, idx);
@@ -239,7 +451,10 @@ class PageGroupHeader : public PageGroupHeaderBase
 {
  public:
   PageGroupHeader(PageGroup* menu, EdgeTxIcon icon, const char* parentTitle) :
-      PageGroupHeaderBase(menu, PageGroup::PAGE_GROUP_BODY_Y, icon, parentTitle, menu)
+      PageGroupHeaderBase(menu,
+                          PageGroup::hasSideMenu(icon) ? (coord_t)PageGroup::PAGE_GROUP_TOP_BAR_H
+                                                       : PageGroup::PAGE_GROUP_TOP_BAR_H + PageGroup::PAGE_GROUP_ALT_TITLE_H,
+                          icon, parentTitle, menu, PageGroup::hasSideMenu(icon))
   {
   }
 
@@ -275,16 +490,18 @@ class PageGroupHeader : public PageGroupHeaderBase
 
 //-----------------------------------------------------------------------------
 
-PageGroupBase::PageGroupBase(coord_t bodyY, EdgeTxIcon icon) :
+PageGroupBase::PageGroupBase(const rect_t& bodyRect, EdgeTxIcon icon) :
     NavWindow(MainWindow::instance(), {0, 0, LCD_W, LCD_H}), icon(icon)
 {
   etx_solid_bg(lvobj);
 
   pushLayer(true);
 
-  body = new Window(this, {0, bodyY, LCD_W, LCD_H - bodyY});
+  body = new Window(this, bodyRect);
   body->setWindowFlag(NO_FOCUS);
-  lv_obj_set_style_max_height(body->getLvObj(), LCD_H - bodyY, LV_PART_MAIN);
+  lv_obj_set_style_max_height(body->getLvObj(), bodyRect.h, LV_PART_MAIN);
+  // Pages with a flex layout set their width to 100% of the screen
+  lv_obj_set_style_max_width(body->getLvObj(), bodyRect.w, LV_PART_MAIN);
   etx_scrollbar(body->getLvObj());
 
 #if defined(DEBUG)
@@ -420,8 +637,17 @@ void PageGroupBase::setScrollY(coord_t y)
 
 //-----------------------------------------------------------------------------
 
+rect_t PageGroup::bodyRect(EdgeTxIcon icon)
+{
+  if (hasSideMenu(icon))
+    return {EdgeTxStyles::PAGE_X, PAGE_GROUP_BODY_Y, EdgeTxStyles::PAGE_W, LCD_H - PAGE_GROUP_BODY_Y};
+
+  constexpr coord_t y = PAGE_GROUP_TOP_BAR_H + PAGE_GROUP_ALT_TITLE_H;
+  return {0, y, LCD_W, LCD_H - y};
+}
+
 PageGroup::PageGroup(EdgeTxIcon icon, const char* title, PageDef* pages) :
-    PageGroupBase(PAGE_GROUP_BODY_Y, icon)
+    PageGroupBase(bodyRect(icon), icon)
 {
   header = new PageGroupHeader(this, icon, title);
 
@@ -517,7 +743,7 @@ class TabsGroupHeader : public PageGroupHeaderBase
 //-----------------------------------------------------------------------------
 
 TabsGroup::TabsGroup(EdgeTxIcon icon, const char* parentLabel) :
-    PageGroupBase(TABS_GROUP_BODY_Y, icon)
+    PageGroupBase({0, TABS_GROUP_BODY_Y, LCD_W, LCD_H - TABS_GROUP_BODY_Y}, icon)
 {
   header = new TabsGroupHeader(this, icon, parentLabel);
 

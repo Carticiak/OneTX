@@ -163,7 +163,7 @@ void RadioHardwarePage::build(Window* window)
 {
   window->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_TINY);
 
-  SetupLine::showLines(window, 0, SubPage::EDT_X, padding, setupLines, DIM(setupLines));
+  SetupLine::showLines(window, 0, PageGroup::EDT_X, padding, setupLines, DIM(setupLines));
 
   FlexGridLayout grid(col_dsc, row_dsc, PAD_TINY);
 
@@ -186,7 +186,7 @@ void RadioHardwarePage::build(Window* window)
   new SerialConfigWindow(window, grid);
 
   // Calibration
-  new SetupButtonGroup(window, {0, 0, LCD_W - padding * 2, 0}, STR_INPUTS, BTN_COLS, PAD_ZERO, {
+  new SetupButtonGroup(window, {0, 0, EdgeTxStyles::PAGE_W - padding * 2, 0}, STR_INPUTS, BTN_COLS, PAD_ZERO, {
     {STR_DEF(STR_MENUCALIBRATION), []() { new RadioCalibrationPage(); }},
     {STR_DEF(STR_STICKS), []() { new HWInputDialog<HWSticks>(STR_STICKS); }},
     {STR_DEF(STR_POTS), []() { new HWInputDialog<HWPots>(STR_POTS, HWPots::POTS_WINDOW_WIDTH); }},
@@ -197,7 +197,7 @@ void RadioHardwarePage::build(Window* window)
   });
 
   // Debugs
-  new SetupButtonGroup(window, {0, 0, LCD_W - padding * 2, 0}, STR_DEBUG, FS_BTN_COLS, PAD_ZERO, {
+  new SetupButtonGroup(window, {0, 0, EdgeTxStyles::PAGE_W - padding * 2, 0}, STR_DEBUG, FS_BTN_COLS, PAD_ZERO, {
     {STR_DEF(STR_ANALOGS_BTN), [=]() { new RadioAnalogsDiagsViewPageGroup(qmPageId); }},
     {STR_DEF(STR_KEYS_BTN), []() { new RadioKeyDiagsPage(); }},
 #if defined(FUNCTION_SWITCHES)

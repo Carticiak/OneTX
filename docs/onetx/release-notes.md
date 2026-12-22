@@ -37,6 +37,7 @@ Black-and-white screen:
 - Header bars are dark and follow the theme, with a line separating them from the page.
 - Default widget text changes colour to stay readable on the theme behind it. Colours you chose yourself are kept.
 - The top bar, settings tabs and page headers use evenly spaced rounded tiles, with a back arrow on settings pages. Value and Timer widgets are centred in their tile, and Value's "Left" alignment shows as centred there.
+- TX16S MK3: settings pages are listed by name in a menu on the left instead of a row of icons.
 - Rounder corners, taller controls and centred text in fields and lists.
 
 ### Known issues

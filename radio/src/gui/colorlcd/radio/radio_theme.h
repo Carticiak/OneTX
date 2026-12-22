@@ -40,7 +40,7 @@ class ThemeSetupPage : public PageGroupItem
   void checkEvents() override;
 
   static LAYOUT_VAL_SCALED(COLOR_PREVIEW_SIZE, 18)
-  static LAYOUT_ORIENTATION(LIST_SIZE, (LCD_W - PAD_MEDIUM * 2) / 2 - COLOR_PREVIEW_SIZE, LCD_H / 2 - LAYOUT_SCALE(38));
+  static LAYOUT_ORIENTATION(LIST_SIZE, (EdgeTxStyles::PAGE_W - PAD_MEDIUM * 2) / 2 - COLOR_PREVIEW_SIZE, LCD_H / 2 - LAYOUT_SCALE(38));
 
  protected:
   Window *pageWindow = nullptr;

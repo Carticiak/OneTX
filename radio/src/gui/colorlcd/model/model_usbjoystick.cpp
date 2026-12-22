@@ -370,6 +370,7 @@ class USBChannelLineButton : public ListLineButton
     padTop(PAD_SMALL);
 #endif
 
+    setWidth(LCD_W - PAD_SMALL * 2);  // full width page
     lv_obj_set_layout(lvobj, LV_LAYOUT_GRID);
     lv_obj_set_grid_dsc_array(lvobj, b_col_dsc, b_row_dsc);
     lv_obj_set_style_pad_row(lvobj, 0, 0);

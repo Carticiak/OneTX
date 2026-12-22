@@ -317,16 +317,16 @@ class FlightModeBtn : public ListLineButton
   static LAYOUT_SIZE_SCALED(FMID_W, 36, 46)
   static constexpr coord_t NAME_X = FMID_X + FMID_W + PAD_TINY;
   static LAYOUT_SIZE_SCALED(NAME_Y, 6, 0)
-  static LAYOUT_SIZE_SCALED(NAME_W, 95, 160)
+  static LAYOUT_MENU_SCALED(NAME_W, 95, 160, 72)
   static constexpr coord_t SWTCH_X = NAME_X + NAME_W + PAD_TINY;
   static LAYOUT_SIZE_SCALED(SWTCH_Y, 6, 0)
   static LAYOUT_VAL_SCALED(SWTCH_W, 50)
   static LAYOUT_SIZE(TRIM_X, SWTCH_X + SWTCH_W + PAD_TINY, FMID_X + FMID_W + PAD_TINY)
   static LAYOUT_SIZE_SCALED(TRIM_Y, 0, 20)
-  static LAYOUT_SIZE_SCALED(TRIM_W, 30, 40)
+  static LAYOUT_MENU_SCALED(TRIM_W, 30, 40, 27)
   static LAYOUT_VAL_SCALED(TRIM_H, 16)
   static constexpr coord_t TRIMC_W = MAX_FMTRIMS * TRIM_W;
-  static LAYOUT_VAL_SCALED(FADE_W, 45)
+  static LAYOUT_MENU_SCALED(FADE_W, 45, 45, 38)
   static LAYOUT_SIZE_SCALED(FADE_Y, 6, 24)
   static constexpr coord_t FADE_X = ListLineButton::GRP_W - PAD_BORDER * 2 - FADE_W * 2 - PAD_TINY * 2;
 

@@ -154,27 +154,27 @@ class OutputLineButton : public ListLineButton
   }
 
   static LAYOUT_SIZE_SCALED(CH_LINE_H, 32, 50)
-  static LAYOUT_VAL_SCALED(CH_BAR_WIDTH, 100)
+  static LAYOUT_MENU_SCALED(CH_BAR_WIDTH, 100, 100, 86)
   static LAYOUT_VAL_SCALED(CH_BAR_HEIGHT, 16)
   static LAYOUT_VAL_SCALED(BAR_XO, 17)
-  static constexpr coord_t BAR_X = LCD_W - CH_BAR_WIDTH - BAR_XO;
+  static constexpr coord_t BAR_X = EdgeTxStyles::PAGE_W - CH_BAR_WIDTH - BAR_XO;
 
   static constexpr coord_t SRC_X = PAD_TINY;
   static constexpr coord_t SRC_Y = 1;
-  static LAYOUT_VAL_SCALED(SRC_W, 80)
+  static LAYOUT_MENU_SCALED(SRC_W, 80, 80, 72)
   static constexpr coord_t SRC_H = CH_LINE_H - PAD_MEDIUM;
   static constexpr coord_t MIN_X = SRC_X + SRC_W + PAD_TINY;
   static LAYOUT_SIZE_SCALED(MIN_Y, 4, 2)
-  static LAYOUT_VAL_SCALED(MIN_W, 52)
+  static LAYOUT_MENU_SCALED(MIN_W, 52, 52, 49)
   static constexpr coord_t MAX_X = MIN_X + MIN_W + PAD_TINY;
   static constexpr coord_t MAX_Y = MIN_Y;
-  static LAYOUT_SIZE_SCALED(MAX_W, 52, 60)
+  static LAYOUT_MENU_SCALED(MAX_W, 52, 60, 49)
   static LAYOUT_SIZE(OFF_X, MAX_X + MAX_W + PAD_TINY, SRC_X + SRC_W + PAD_TINY)
   static LAYOUT_SIZE_SCALED(OFF_Y, 4, 24)
   static LAYOUT_SIZE_SCALED(OFF_W, 44, 52)
   static constexpr coord_t CTR_X = OFF_X + OFF_W + PAD_TINY;
   static constexpr coord_t CTR_Y = OFF_Y;
-  static LAYOUT_VAL_SCALED(CTR_W, 60)
+  static LAYOUT_MENU_SCALED(CTR_W, 60, 60, 54)
   static constexpr coord_t REV_X = CTR_X + CTR_W + PAD_TINY;
   static constexpr coord_t REV_Y = CTR_Y;
   static LAYOUT_VAL_SCALED(REV_W, 16)

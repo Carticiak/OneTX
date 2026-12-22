@@ -59,8 +59,12 @@ class GVarButton : public ListLineButton
 
   static LAYOUT_VAL_SCALED(GVAR_NAME_SIZE, 44)
   static constexpr coord_t GVAR_VAL_H = EdgeTxStyles::STD_FONT_HEIGHT + 2;
-  static constexpr coord_t GVAR_VAL_SPACE = LCD_W - GVAR_NAME_SIZE - PAD_SMALL * 2 - PAD_BORDER * 2 - PAD_TINY * 2;
+  static constexpr coord_t GVAR_VAL_SPACE = EdgeTxStyles::PAGE_W - GVAR_NAME_SIZE - PAD_SMALL * 2 - PAD_BORDER * 2 - PAD_TINY * 2;
+#if SIDE_MENU
+  #define GVAR_VAL_MIN_W LAYOUT_SCALE(40)
+#else
   #define GVAR_VAL_MIN_W LAYOUT_SCALE(46)
+#endif
 #if GVAR_VAL_SPACE / GVAR_VAL_MIN_W <= MAX_FLIGHT_MODES
   static constexpr coord_t GVAR_COLS = GVAR_VAL_SPACE / GVAR_VAL_MIN_W;
 #else
@@ -220,7 +224,7 @@ class GVarHeader : public Window
 {
  public:
   GVarHeader(Window* parent) :
-      Window(parent, {0, 0, LCD_W, HDR_H})
+      Window(parent, {0, 0, EdgeTxStyles::PAGE_W, HDR_H})
   {
     padAll(PAD_ZERO);
     etx_solid_bg(lvobj, COLOR_THEME_SECONDARY3_INDEX);
@@ -534,7 +538,7 @@ void ModelGVarsPage::build(Window* window)
   if (modelFMEnabled()) {
     window->padTop(PAD_OUTLINE);
     hdr = new GVarHeader(window->getParent());
-    lv_obj_set_pos(hdr->getLvObj(), 0, PageGroup::PAGE_GROUP_BODY_Y);
+    lv_obj_set_pos(hdr->getLvObj(), EdgeTxStyles::PAGE_X, PageGroup::PAGE_GROUP_BODY_Y);
     yo = GVarHeader::HDR_H;
   }
 

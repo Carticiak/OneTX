@@ -74,7 +74,7 @@ class CurveButton : public Button
   void update() { preview->update(); }
 
   static LAYOUT_VAL_SCALED(INFO_H, 27)
-  static constexpr coord_t CURVE_BTN_W = (LCD_W - PAD_LARGE * (ModelCurvesPage::PER_ROW + 1)) / ModelCurvesPage::PER_ROW; 
+  static constexpr coord_t CURVE_BTN_W = (EdgeTxStyles::PAGE_W - PAD_LARGE * (ModelCurvesPage::PER_ROW + 1)) / ModelCurvesPage::PER_ROW; 
   static constexpr coord_t CURVE_BTH_H = CURVE_BTN_W + EdgeTxStyles::STD_FONT_HEIGHT * 2;
 
  protected:

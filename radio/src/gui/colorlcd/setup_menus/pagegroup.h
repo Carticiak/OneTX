@@ -29,6 +29,7 @@ class PageGroupItem;
 class PageGroupBase;
 #if VERSION_MAJOR == 2
 class PageGroupIconButton;
+class PageGroupSideMenu;
 #endif
 //-----------------------------------------------------------------------------
 
@@ -118,7 +119,7 @@ class PageGroupItem
 class PageGroupHeaderBase : public Window
 {
  public:
-  PageGroupHeaderBase(Window* parent, coord_t height, EdgeTxIcon icon, const char* parentTitle, PageGroupBase* menu);
+  PageGroupHeaderBase(Window* parent, coord_t height, EdgeTxIcon icon, const char* parentTitle, PageGroupBase* menu, bool sideMenu = false);
 
   void setTitle(const char* title);
   void setIcon(EdgeTxIcon newIcon);
@@ -160,6 +161,7 @@ class PageGroupHeaderBase : public Window
 #if VERSION_MAJOR ==2
   Window* carousel = nullptr;
   std::vector<PageGroupIconButton*> buttons;
+  PageGroupSideMenu* sideMenu = nullptr;
 
   coord_t getX(uint8_t idx);
   void checkEvents() override;
@@ -171,7 +173,7 @@ class PageGroupHeaderBase : public Window
 class PageGroupBase : public NavWindow
 {
  public:
-  PageGroupBase(coord_t bodyY, EdgeTxIcon icon);
+  PageGroupBase(const rect_t& bodyRect, EdgeTxIcon icon);
 
   void setCurrentTab(unsigned index);
 
@@ -242,7 +244,18 @@ class PageGroup : public PageGroupBase
   static constexpr coord_t PAGE_GROUP_BACK_BTN_W = PAGE_GROUP_TOP_BAR_H;
   static constexpr coord_t PAGE_GROUP_BACK_BTN_XO = PAGE_GROUP_TOP_BAR_H;
 #endif
+#if SIDE_MENU
+  static constexpr coord_t PAGE_GROUP_BODY_Y = PAGE_GROUP_TOP_BAR_H + PAD_SMALL;
+#else
   static constexpr coord_t PAGE_GROUP_BODY_Y = PAGE_GROUP_TOP_BAR_H + PAGE_GROUP_ALT_TITLE_H;
+#endif
+
+  // Where setting values start on pages that list label and value
+  static constexpr coord_t EDT_X = EdgeTxStyles::PAGE_W * 9 / 20;
+
+  // The statistics graph needs the full width
+  static bool hasSideMenu(EdgeTxIcon icon) { return SIDE_MENU && icon != ICON_STATS; }
+  static rect_t bodyRect(EdgeTxIcon icon);
 
  protected:
 

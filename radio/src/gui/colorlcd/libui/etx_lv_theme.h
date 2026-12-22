@@ -70,6 +70,22 @@ class Window;
     #define LUA_LCD_SCALE 1.0
 #endif
 
+// Wide screens list the pages of a settings group in a menu on the left.
+#if WIDE_LAYOUT
+  #define SIDE_MENU true
+#else
+  #define SIDE_MENU false
+#endif
+
+// Layout value that depends on whether the side menu takes space from the page
+#if SIDE_MENU
+  #define LAYOUT_MENU_SCALED(name, standard, narrow, menu) \
+    constexpr coord_t name = LAYOUT_SCALE(menu);
+#else
+  #define LAYOUT_MENU_SCALED(name, standard, narrow, menu) \
+    LAYOUT_SIZE_SCALED(name, standard, narrow)
+#endif
+
 // Macros for setting up layout values
 #if NARROW_LAYOUT
   #define LV(standard, narrow) LAYOUT_SCALE(narrow)
@@ -294,6 +310,16 @@ class EdgeTxStyles
   static LAYOUT_VAL_SCALED(HEADER_TILE, 38)
   static constexpr coord_t HEADER_GAP = (MENU_HEADER_HEIGHT - HEADER_TILE) / 2;
   static constexpr coord_t HEADER_TILES_LEFT = HEADER_TILE + HEADER_GAP * 2;
+  // Position and width of the page body in a settings group
+#if SIDE_MENU
+  static constexpr coord_t SIDE_MENU_X = PAD_LARGE;
+  static LAYOUT_VAL_SCALED(SIDE_MENU_W, 136)
+  static constexpr coord_t PAGE_X = SIDE_MENU_X + SIDE_MENU_W + PAD_SMALL;
+  static constexpr coord_t PAGE_W = LCD_W - PAGE_X - PAD_SMALL;
+#else
+  static constexpr coord_t PAGE_X = 0;
+  static constexpr coord_t PAGE_W = LCD_W;
+#endif
   static LAYOUT_VAL_SCALED(EDIT_FLD_WIDTH_NARROW, 70)
   static LAYOUT_VAL_SCALED(EDIT_FLD_WIDTH, 100)
 
