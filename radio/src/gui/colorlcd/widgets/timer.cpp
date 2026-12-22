@@ -103,6 +103,14 @@ class TimerWidget : public Widget
     etx_arc_color(timerArc, COLOR_THEME_SECONDARY1_INDEX, LV_PART_INDICATOR);
     lv_obj_add_flag(timerArc, LV_OBJ_FLAG_HIDDEN);
 
+    if (parent->isTopBar()) {
+      etx_font(valLabel, FONT_BOLD_INDEX);
+      lv_obj_set_style_text_opa(nameLabel, LV_OPA_90, LV_PART_MAIN);
+      etx_obj_add_style(nameLabel, styles->text_align_center, LV_PART_MAIN);
+      etx_obj_add_style(valLabel, styles->text_align_center, LV_PART_MAIN);
+      lv_obj_set_pos(valLabel, 0, height() - EdgeTxStyles::STD_FONT_HEIGHT);
+    }
+
     update();
     checkEvents();
   }
@@ -291,7 +299,10 @@ class TimerWidget : public Widget
       timerBg->show();
     } else {
       isLarge = false;
-      lv_obj_set_pos(nameLabel, PAD_TINY, 0);
+      if (parent->isTopBar())
+        lv_obj_set_pos(nameLabel, 0, PAD_TINY);
+      else
+        lv_obj_set_pos(nameLabel, PAD_TINY, 0);
       lv_obj_set_width(nameLabel, lv_pct(100));
       lv_obj_add_state(nameLabel, ETX_NAME_COLOR_WHITE);
 

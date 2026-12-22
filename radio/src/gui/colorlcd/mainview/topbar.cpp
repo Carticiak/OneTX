@@ -149,16 +149,20 @@ unsigned int TopBar::getZonesCount() const
 
 rect_t TopBar::getZone(unsigned int index) const
 {
-  coord_t x = MENU_HEADER_BUTTONS_LEFT + 1;
+  // Share the bar evenly between the slots, with the same gap everywhere
+  constexpr coord_t left = EdgeTxStyles::HEADER_TILES_LEFT;
+  auto slotX = [](int slot) -> coord_t {
+    return left + (LCD_W - left) * min(slot, MAX_TOPBAR_ZONES) / MAX_TOPBAR_ZONES;
+  };
 
+  int slot = 0;
   for (unsigned int i = 0; i < index; i += 1)
-    x += (g_model.topbarWidgetWidth[i] * (TOPBAR_ZONE_WIDTH + PAD_TINY));
+    slot += g_model.topbarWidgetWidth[i];
 
-  coord_t size = ((g_model.topbarWidgetWidth[index] - 1) * (TOPBAR_ZONE_WIDTH + PAD_TINY) + TOPBAR_ZONE_WIDTH);
+  coord_t x = slotX(slot);
+  coord_t w = slotX(slot + g_model.topbarWidgetWidth[index]) - x - EdgeTxStyles::HEADER_GAP;
 
-  if ((x + size) > LCD_W) size = LCD_W - x;
-
-  return {x, PAD_THREE, size, TOPBAR_ZONE_HEIGHT};
+  return {x, EdgeTxStyles::HEADER_GAP, w, EdgeTxStyles::HEADER_TILE};
 }
 
 void TopBar::setVisible(float visible) // 0.0 -> 1.0

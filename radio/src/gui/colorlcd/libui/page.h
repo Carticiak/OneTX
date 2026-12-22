@@ -35,7 +35,8 @@ class PageHeader : public Window
   StaticText* setTitle2(std::string txt);
 
   static LAYOUT_VAL_SCALED(PAGE_TITLE_LEFT, 50)
-  static constexpr coord_t PAGE_TITLE_TOP = PAD_TINY;
+  static constexpr coord_t PAGE_TITLE_TOP = PAD_SMALL;
+  static constexpr coord_t PAGE_TITLE2_TOP = EdgeTxStyles::MENU_HEADER_HEIGHT - EdgeTxStyles::STD_FONT_HEIGHT - PAD_TINY;
 
  protected:
   StaticText* title;

@@ -37,6 +37,7 @@ extern lv_color_t makeLvColor(uint32_t colorFlags);
 // Opacity
 LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::bg_opacity_transparent,
                            LV_STYLE_BG_OPA, LV_OPA_TRANSP);
+LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::bg_opacity_13, LV_STYLE_BG_OPA, 33);
 LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::bg_opacity_20, LV_STYLE_BG_OPA,
                            LV_OPA_20);
 LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::bg_opacity_50, LV_STYLE_BG_OPA,
@@ -51,7 +52,7 @@ LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::fg_opacity_cover, LV_STYLE_OPA,
                            LV_OPA_COVER);
 
 // Corner rounding (button, edit box, etc)
-LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::rounded, LV_STYLE_RADIUS, LAYOUT_SCALE(9));
+LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::rounded, LV_STYLE_RADIUS, LAYOUT_SCALE(7));
 
 // Toggle switch and slider knob rounding
 LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::circle, LV_STYLE_RADIUS,
@@ -416,6 +417,14 @@ void etx_solid_bg(lv_obj_t* obj, LcdColorIndex bg_color,
 {
   etx_bg_color(obj, bg_color, selector);
   etx_obj_add_style(obj, styles->bg_opacity_cover, selector);
+}
+
+void etx_header_tile(lv_obj_t* obj)
+{
+  etx_obj_add_style(obj, styles->rounded, LV_PART_MAIN);
+  etx_bg_color(obj, COLOR_THEME_QM_FG_INDEX);
+  etx_obj_add_style(obj, styles->bg_opacity_13, LV_PART_MAIN);
+  etx_solid_bg(obj, COLOR_THEME_FOCUS_INDEX, LV_STATE_CHECKED);
 }
 
 void etx_header_bar(lv_obj_t* obj, coord_t height)

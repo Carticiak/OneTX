@@ -28,7 +28,6 @@ class HeaderIcon;
 class PageGroupItem;
 class PageGroupBase;
 #if VERSION_MAJOR == 2
-class SelectedTabIcon;
 class PageGroupIconButton;
 #endif
 //-----------------------------------------------------------------------------
@@ -142,8 +141,13 @@ class PageGroupHeaderBase : public Window
   void deleteLater(bool detach = true, bool trash = true) override;
 
 #if VERSION_MAJOR == 2
-  static LAYOUT_VAL_SCALED(ICON_EXTRA_H, 10)
-  static LAYOUT_VAL_SCALED(MENU_HEADER_BUTTON_WIDTH, 33)
+#if WIDE_LAYOUT
+  static constexpr coord_t TAB_WIDTH = EdgeTxStyles::HEADER_TILE;
+#else
+  // Narrower than the other tiles, so the model tabs fit across the screen.
+  // 320 wide portrait screens still scroll.
+  static LAYOUT_SIZE_SCALED(TAB_WIDTH, 36, 31)
+#endif
 #endif
 
  protected:
@@ -154,7 +158,6 @@ class PageGroupHeaderBase : public Window
   std::vector<PageGroupItem*> pages;
   PageGroupBase* menu;
 #if VERSION_MAJOR ==2
-  SelectedTabIcon* selectedIcon = nullptr;
   Window* carousel = nullptr;
   std::vector<PageGroupIconButton*> buttons;
 
@@ -229,7 +232,7 @@ class PageGroup : public PageGroupBase
   bool isPageGroup() override { return true; }
 
 #if VERSION_MAJOR == 2
-  static LAYOUT_VAL_SCALED(PAGE_GROUP_TOP_BAR_H, 48)
+  static constexpr coord_t PAGE_GROUP_TOP_BAR_H = EdgeTxStyles::MENU_HEADER_HEIGHT;
   static constexpr coord_t PAGE_GROUP_ALT_TITLE_H = EdgeTxStyles::STD_FONT_HEIGHT;
   static constexpr coord_t PAGE_GROUP_BACK_BTN_W = 0;
   static LAYOUT_VAL_SCALED(PAGE_GROUP_BACK_BTN_XO, 45)
@@ -260,7 +263,7 @@ class TabsGroup : public PageGroupBase
   void hidePageButtons();
 
 #if VERSION_MAJOR == 2
-  static LAYOUT_VAL_SCALED(TABS_GROUP_TOP_BAR_H, 48)
+  static constexpr coord_t TABS_GROUP_TOP_BAR_H = EdgeTxStyles::MENU_HEADER_HEIGHT;
   static constexpr coord_t TABS_GROUP_ALT_TITLE_H = EdgeTxStyles::STD_FONT_HEIGHT;
 #else
   static LAYOUT_ORIENTATION_SCALED(TABS_GROUP_TOP_BAR_H, 45, 48)

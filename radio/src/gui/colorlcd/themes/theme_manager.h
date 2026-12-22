@@ -169,7 +169,7 @@ class HeaderDateTime : public Window
 
   static LAYOUT_VAL_SCALED(HDR_DATE_WIDTH, 45)
   static LAYOUT_VAL_SCALED(HDR_DATE_HEIGHT, 12)
-  static LAYOUT_VAL_SCALED(HDR_DATE_LINE2, 15)
+  static LAYOUT_VAL_SCALED(HDR_DATE_LINE2, 20)
 
  protected:
   lv_obj_t *date = nullptr;
@@ -179,7 +179,9 @@ class HeaderDateTime : public Window
   void checkEvents() override;
 };
 
-class HeaderIcon : public StaticIcon
+// Tile in the top left corner. The window covers the whole corner, so the
+// touch target is larger than the tile.
+class HeaderIcon : public Window
 {
  public:
   HeaderIcon(Window *parent, EdgeTxIcon icon, std::function<void()> action = nullptr);
@@ -189,12 +191,22 @@ class HeaderIcon : public StaticIcon
 
  protected:
   std::function<void()> action;
+  Window* tile = nullptr;
   StaticIcon* icon = nullptr;
+
+  void init();
 
   void onClicked() override
   {
     if (action) action();
   }
+};
+
+// Back arrow tile. Only drawn: the page handles the touch.
+class HeaderBackTile : public Window
+{
+ public:
+  HeaderBackTile(Window *parent);
 };
 
 class HeaderBackIcon : public StaticIcon

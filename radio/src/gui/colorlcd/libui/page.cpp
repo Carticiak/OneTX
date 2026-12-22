@@ -35,12 +35,16 @@ PageHeader::PageHeader(Window* parent, EdgeTxIcon icon) :
 
   etx_header_bar(lvobj, EdgeTxStyles::MENU_HEADER_HEIGHT);
 
+#if VERSION_MAJOR == 2
+  new HeaderBackTile(this);
+#else
   new HeaderIcon(this, icon);
+#endif
 
   title = new StaticText(this,
-                         {PAGE_TITLE_LEFT, PAGE_TITLE_TOP,
+                         {PAGE_TITLE_LEFT, (EdgeTxStyles::MENU_HEADER_HEIGHT - EdgeTxStyles::STD_FONT_HEIGHT) / 2,
                           LCD_W - PAGE_TITLE_LEFT, EdgeTxStyles::STD_FONT_HEIGHT},
-                         "", COLOR_THEME_QM_FG_INDEX);
+                         "", COLOR_THEME_QM_FG_INDEX, FONT(BOLD));
 }
 
 PageHeader::PageHeader(Window* parent, const char* iconFile) :
@@ -53,18 +57,21 @@ PageHeader::PageHeader(Window* parent, const char* iconFile) :
   new HeaderIcon(this, iconFile);
 
   title = new StaticText(this,
-                         {PAGE_TITLE_LEFT, PAGE_TITLE_TOP,
+                         {PAGE_TITLE_LEFT, (EdgeTxStyles::MENU_HEADER_HEIGHT - EdgeTxStyles::STD_FONT_HEIGHT) / 2,
                           LCD_W - PAGE_TITLE_LEFT, EdgeTxStyles::STD_FONT_HEIGHT},
-                         "", COLOR_THEME_QM_FG_INDEX);
+                         "", COLOR_THEME_QM_FG_INDEX, FONT(BOLD));
 }
 
 StaticText* PageHeader::setTitle2(std::string txt)
 {
   if (title2 == nullptr) {
+    // Small group name above the page name
+    title->setTop(PAGE_TITLE_TOP);
+    etx_font(title->getLvObj(), FONT_XS_INDEX);
     title2 = new StaticText(this,
-                            {PAGE_TITLE_LEFT, PAGE_TITLE_TOP + EdgeTxStyles::STD_FONT_HEIGHT,
+                            {PAGE_TITLE_LEFT, PAGE_TITLE2_TOP,
                              LCD_W - PAGE_TITLE_LEFT, EdgeTxStyles::STD_FONT_HEIGHT},
-                            "", COLOR_THEME_QM_FG_INDEX);
+                            "", COLOR_THEME_QM_FG_INDEX, FONT(BOLD));
   }
   title2->setText(std::move(txt));
   return title2;

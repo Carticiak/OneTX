@@ -73,8 +73,35 @@ class ValueWidget : public Widget
     etx_font(value, FONT_XL_INDEX, ETX_STATE_XL_FONT);
     lv_label_set_text(value, "");
 
+    if (parent->isTopBar()) {
+      // Small label over a bold value, smaller again if it doesn't fit
+      etx_font(label, FONT_XS_INDEX);
+      lv_obj_set_style_text_opa(label, LV_OPA_90, LV_PART_MAIN);
+      etx_font(labelShadow, FONT_XS_INDEX);
+      for (auto obj : {value, valueShadow}) {
+        etx_font(obj, FONT_BOLD_INDEX);
+        etx_font(obj, FONT_XS_INDEX, ETX_STATE_L_FONT);
+      }
+      lv_obj_set_style_pad_hor(lvobj, PAD_TINY, LV_PART_MAIN);
+    }
+
     update();
     checkEvents();
+  }
+
+  void setTopBarValueText(std::string& text)
+  {
+    bool small = getTextWidth(text.c_str(), 0, FONT(BOLD)) > width() - PAD_TINY * 2;
+    coord_t y = valueY + (small ? PAD_TINY : 0);
+    for (auto obj : {value, valueShadow}) {
+      if (small)
+        lv_obj_add_state(obj, ETX_STATE_L_FONT);
+      else
+        lv_obj_clear_state(obj, ETX_STATE_L_FONT);
+      lv_label_set_text(obj, text.c_str());
+    }
+    lv_obj_set_pos(value, 0, y);
+    lv_obj_set_pos(valueShadow, 1, y + 1);
   }
 
   void setValueText(std::string& text)
@@ -195,7 +222,10 @@ class ValueWidget : public Widget
             getSourceCustomValueString(field, getValue(field), valueFlags);
       }
 
-      setValueText(valueTxt);
+      if (parent->isTopBar())
+        setTopBarValueText(valueTxt);
+      else
+        setValueText(valueTxt);
     }
   }
 
@@ -253,6 +283,14 @@ class ValueWidget : public Widget
                : (valAlign == ALIGN_CENTER) ? 1
                                             : -PAD_SMALL;
       valueY = VAL_Y2;
+    }
+
+    if (parent->isTopBar()) {
+      labelY = PAD_TINY;
+      valueY = height() - EdgeTxStyles::STD_FONT_HEIGHT;
+      // Tiles are centered unless aligned right
+      if (lblAlign == ALIGN_LEFT) lblAlign = ALIGN_CENTER;
+      if (valAlign == ALIGN_LEFT) valAlign = ALIGN_CENTER;
     }
 
     // Set text alignment

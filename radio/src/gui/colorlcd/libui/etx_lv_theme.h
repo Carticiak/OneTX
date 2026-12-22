@@ -160,6 +160,10 @@ void etx_solid_bg(lv_obj_t* obj,
 // Anything drawn on it should use COLOR_THEME_QM_FG_INDEX.
 void etx_header_bar(lv_obj_t* obj, coord_t height);
 
+// Rounded tile on a header bar, tinted slightly lighter than the bar.
+// Filled with COLOR_THEME_FOCUS_INDEX while LV_STATE_CHECKED is set.
+void etx_header_tile(lv_obj_t* obj);
+
 void etx_font(lv_obj_t* obj, FontIndex fontIdx,
               lv_style_selector_t selector = LV_PART_MAIN);
 
@@ -258,6 +262,7 @@ class EdgeTxStyles
   static const lv_style_t text_align_right;
   static const lv_style_t text_align_center;
   static const lv_style_t bg_opacity_transparent;
+  static const lv_style_t bg_opacity_13;
   static const lv_style_t bg_opacity_20;
   static const lv_style_t bg_opacity_50;
   static const lv_style_t bg_opacity_75;
@@ -285,6 +290,10 @@ class EdgeTxStyles
   static LAYOUT_VAL_SCALED(STD_FONT_HEIGHT, 21)
   static LAYOUT_VAL_SCALED(UI_ELEMENT_HEIGHT, 36)
   static LAYOUT_VAL_SCALED(MENU_HEADER_HEIGHT, 45)
+  // Header tiles: same gap above, below and between
+  static LAYOUT_VAL_SCALED(HEADER_TILE, 38)
+  static constexpr coord_t HEADER_GAP = (MENU_HEADER_HEIGHT - HEADER_TILE) / 2;
+  static constexpr coord_t HEADER_TILES_LEFT = HEADER_TILE + HEADER_GAP * 2;
   static LAYOUT_VAL_SCALED(EDIT_FLD_WIDTH_NARROW, 70)
   static LAYOUT_VAL_SCALED(EDIT_FLD_WIDTH, 100)
 

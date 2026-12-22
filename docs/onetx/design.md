@@ -32,7 +32,7 @@ Stock uses SECONDARY1 for headers. OneTX uses the quick-menu pair on purpose, so
 
 ## Shape
 
-Corners: cards 18, buttons and menu items 16, small chips 12 to 14, trim thumbs 7. The mockups show squircles; LVGL 8.2 only draws circular corners, so start with those. Custom squircles are optional and last. No shadows, blur, gradients or transparency on pages that update constantly.
+Corners: cards 18, buttons and menu items 16, small chips 12 to 14, trim thumbs 7. The mockups show squircles; LVGL 8.2 only draws circular corners, so start with those. Custom squircles are optional and last. No shadows, blur or gradients. **No animations or motion effects of any kind.**
 
 ## Main screen
 
@@ -58,6 +58,8 @@ BurntKermit, after Mission Planner. It's built into the firmware (`burntKermitCo
 Screens are RGB565, so greys must be multiples of 8 or they pick up a blue or green tint.
 
 Header bars use QM_BG with a SECONDARY2 line under them (`etx_header_bar()`), and their text and icons use QM_FG. The selected tab and EdgeTX button are FOCUS with a QM_BG icon.
+
+Everything on a header bar is a tile (`etx_header_tile()`): QM_FG at 13% over the bar, sized by `HEADER_TILE` with `HEADER_GAP` on every side (52 and 5 on the MK3).
 
 Widget text left at the default PRIMARY2 is swapped for a readable color: QM_FG in the top bar, PRIMARY1 on the main screen, or PRIMARY2 when the theme has a background picture. Colors the user picked themselves are kept. Lua widgets get the same swap in the top bar only.
 

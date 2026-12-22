@@ -77,8 +77,6 @@ class TopBar: public WidgetsContainer
 
   static LAYOUT_VAL_SCALED(HDR_DATE_XO, 48)
 
-  static constexpr coord_t TOPBAR_ZONE_HEIGHT = EdgeTxStyles::MENU_HEADER_HEIGHT - 2 * PAD_THREE;
-
  protected:
   uint32_t lastRefresh = 0;
   HeaderIcon* headerIcon = nullptr;

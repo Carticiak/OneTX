@@ -160,7 +160,10 @@ Widget::Widget(const WidgetFactory* factory, Window* parent, const rect_t& rect,
   lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_CLICK_FOCUSABLE);
 
-  if (parent->isTopBar()) fsAllowed = false;
+  if (parent->isTopBar()) {
+    fsAllowed = false;
+    etx_header_tile(lvobj);
+  }
 
   setPressHandler([&]() -> uint8_t {
     // When ViewMain is in "widget select mode",

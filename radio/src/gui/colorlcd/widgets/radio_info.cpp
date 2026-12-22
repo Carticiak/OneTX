@@ -42,6 +42,9 @@ class RadioInfoWidget : public TopBarWidget
                   int screenNum, int zoneNum) :
       TopBarWidget(factory, parent, rect, screenNum, zoneNum)
   {
+    // Center the icons in the tile
+    lv_obj_set_style_pad_left(lvobj, (rect.w - CONTENT_W) / 2, LV_PART_MAIN);
+
     // Logs
     logsIcon = new StaticIcon(this, W_LOG_X, PAD_THREE, ICON_DOT,
                               COLOR_THEME_QM_FG_INDEX);
@@ -53,13 +56,13 @@ class RadioInfoWidget : public TopBarWidget
     usbIcon->hide();
 
 #if defined(AUDIO)
-    audioScale = new StaticIcon(this, W_AUDIO_SCALE_X, PAD_TINY,
+    audioScale = new StaticIcon(this, W_AUDIO_SCALE_X, PAD_SMALL,
                                 ICON_TOPMENU_VOLUME_SCALE,
                                 COLOR_THEME_DISABLED_INDEX);
 
     for (int i = 0; i < 5; i += 1) {
       audioVol[i] = new StaticIcon(
-          this, W_AUDIO_X, PAD_TINY,
+          this, W_AUDIO_X, PAD_SMALL,
          (EdgeTxIcon)(ICON_TOPMENU_VOLUME_0 + i),
           COLOR_THEME_QM_FG_INDEX);
       audioVol[i]->hide();
@@ -91,7 +94,7 @@ class RadioInfoWidget : public TopBarWidget
     update();
 
     // RSSI bars
-    LAYOUT_VAL_SCALED(RSSI_BH, 31)
+    LAYOUT_VAL_SCALED(RSSI_BH, 24)
     const uint8_t rssiBarsHeight[] = {
       (RSSI_BH * 5 + 15) / 31,
       (RSSI_BH * 10 + 15) / 31,
@@ -198,16 +201,17 @@ class RadioInfoWidget : public TopBarWidget
   static LAYOUT_VAL_SCALED(W_USB_Y, 5)
   static constexpr coord_t W_LOG_X = W_USB_X;
   static LAYOUT_VAL_SCALED(W_RSSI_X, 40)
-  static LAYOUT_VAL_SCALED(W_RSSI_BAR_W, 4)
-  static LAYOUT_VAL_SCALED(W_RSSI_BAR_H, 35)
-  static LAYOUT_VAL_SCALED(W_RSSI_BAR_SZ, 6)
-  static LAYOUT_VAL_SCALED(W_BATT_Y, 25)
+  static LAYOUT_VAL_SCALED(W_RSSI_BAR_W, 3)
+  static LAYOUT_VAL_SCALED(W_RSSI_BAR_H, 34)
+  static LAYOUT_VAL_SCALED(W_RSSI_BAR_SZ, 5)
+  static constexpr coord_t CONTENT_W = W_RSSI_X + W_RSSI_BAR_SZ * 4 + W_RSSI_BAR_W;
+  static LAYOUT_VAL_SCALED(W_BATT_Y, 23)
   static LAYOUT_VAL_SCALED(W_BATT_FILL_W, 20)
   static LAYOUT_VAL_SCALED(W_BATT_FILL_H, 10)
   static LAYOUT_VAL_SCALED(W_BATT_FILL_GRN, 12)
   static LAYOUT_VAL_SCALED(W_BATT_FILL_ORA, 5)
   static LAYOUT_VAL_SCALED(W_BATT_CHG_X, 25)
-  static LAYOUT_VAL_SCALED(W_BATT_CHG_Y, 23)
+  static LAYOUT_VAL_SCALED(W_BATT_CHG_Y, 21)
 
  protected:
   uint8_t lastVol = 0;
@@ -246,8 +250,7 @@ class DateTimeWidget : public TopBarWidget
                  int screenNum, int zoneNum) :
       TopBarWidget(factory, parent, rect, screenNum, zoneNum)
   {
-    coord_t x = rect.w - HeaderDateTime::HDR_DATE_WIDTH - DT_XO;
-    dateTime = new HeaderDateTime(this, x, PAD_THREE);
+    dateTime = new HeaderDateTime(this, 0, 0);
     update();
   }
 
@@ -259,17 +262,13 @@ class DateTimeWidget : public TopBarWidget
     uint32_t color;
     memcpy(&color, &widgetData->options[0].value.unsignedValue, sizeof(color));
     dateTime->setColor(textColor(color));
-    coord_t x = width() - HeaderDateTime::HDR_DATE_WIDTH - DT_XO;
-    dateTime->setPos(x, PAD_THREE);
+    dateTime->setPos((width() - HeaderDateTime::HDR_DATE_WIDTH) / 2, (height() - dateTime->height()) / 2);
   }
 
   HeaderDateTime* dateTime = nullptr;
   int8_t lastMinute = -1;
 
   static const WidgetOption options[];
-
-  // Adjustment to make main view date/time align with model/radio settings views
-  static LAYOUT_VAL_SCALED(DT_XO, 1)
 };
 
 const WidgetOption DateTimeWidget::options[] = {
@@ -306,6 +305,12 @@ class InternalGPSWidget : public TopBarWidget
 
     numSats->show(hasGPS && (gpsData.numSat > 0));
     icon->show(hasGPS);
+
+    // No empty tile when there is nothing to show
+    if (hasGPS)
+      lv_obj_remove_local_style_prop(lvobj, LV_STYLE_BG_OPA, LV_PART_MAIN);
+    else
+      lv_obj_set_style_bg_opa(lvobj, LV_OPA_TRANSP, LV_PART_MAIN);
 
     if (gpsData.fix)
       icon->setColor(COLOR_THEME_QM_FG_INDEX);

@@ -190,6 +190,42 @@ void StaticIcon::deleteLater(bool detach, bool trash)
   Window::deleteLater(detach, trash);
 }
 
+void StaticIcon::shrink(int percent)
+{
+  auto img = lv_canvas_get_img(lvobj);
+  int sw = img->header.w, sh = img->header.h;
+  int dw = sw * percent / 100, dh = sh * percent / 100;
+  if (dw <= 0 || dh <= 0 || dw >= sw || dh >= sh) return;
+
+  auto small = (MaskBitmap*)malloc(sizeof(MaskBitmap) + dw * dh);
+  if (!small) return;
+  small->width = dw;
+  small->height = dh;
+
+  // Average the source area covered by each new pixel
+  const uint8_t* src = img->data;
+  for (int y = 0; y < dh; y += 1) {
+    int y0 = y * sh, y1 = y0 + sh;  // in 1/dh source rows
+    for (int x = 0; x < dw; x += 1) {
+      int x0 = x * sw, x1 = x0 + sw;  // in 1/dw source columns
+      uint32_t sum = 0;
+      for (int sy = y0 / dh; sy * dh < y1; sy += 1) {
+        int hy = min(y1, (sy + 1) * dh) - max(y0, sy * dh);
+        for (int sx = x0 / dw; sx * dw < x1; sx += 1) {
+          int hx = min(x1, (sx + 1) * dw) - max(x0, sx * dw);
+          sum += src[sy * sw + sx] * hx * hy;
+        }
+      }
+      small->data[y * dw + x] = sum / (sw * sh);
+    }
+  }
+
+  setSize(dw, dh);
+  lv_canvas_set_buffer(lvobj, (void*)small->data, dw, dh, LV_IMG_CF_ALPHA_8BIT);
+  if (mask) free(mask);
+  mask = small;
+}
+
 void StaticIcon::setColor(LcdColorIndex color)
 {
   if (currentColor != color) {

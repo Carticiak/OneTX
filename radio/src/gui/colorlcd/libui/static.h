@@ -133,6 +133,9 @@ class StaticIcon : public Window
 #endif
 
   void setColor(LcdColorIndex color);
+
+  // Redraw the icon at a percentage (below 100) of its size
+  void shrink(int percent);
   void setIcon(EdgeTxIcon icon);
   void center(coord_t w, coord_t h);
 

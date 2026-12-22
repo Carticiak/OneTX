@@ -48,6 +48,8 @@ class TextWidget : public Widget
     label = etx_label_create(lvobj);
     lv_obj_add_style(label, &style, LV_PART_MAIN);
 
+    if (parent->isTopBar()) lv_obj_set_style_pad_all(lvobj, PAD_SMALL, LV_PART_MAIN);
+
     update();
   }
 

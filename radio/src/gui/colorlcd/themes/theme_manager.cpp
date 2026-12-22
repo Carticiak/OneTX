@@ -538,17 +538,18 @@ void ThemePersistance::insertDefaultTheme()
 HeaderDateTime::HeaderDateTime(Window* parent, coord_t x, coord_t y) :
   Window(parent, {x, y, HDR_DATE_WIDTH, HDR_DATE_LINE2 + HDR_DATE_HEIGHT + 2})
 {
+  time = etx_label_create(lvobj, FONT_BOLD_INDEX);
+  lv_obj_set_pos(time, 0, 0);
+  lv_obj_set_size(time, HDR_DATE_WIDTH, EdgeTxStyles::STD_FONT_HEIGHT);
+  lv_obj_set_style_text_align(time, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+  etx_txt_color(time, COLOR_THEME_QM_FG_INDEX);
+
   date = etx_label_create(lvobj, FONT_XS_INDEX);
-  lv_obj_set_pos(date, 0, 0);
+  lv_obj_set_pos(date, 0, HDR_DATE_LINE2);
   lv_obj_set_size(date, HDR_DATE_WIDTH, HDR_DATE_HEIGHT);
   lv_obj_set_style_text_align(date, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
   etx_txt_color(date, COLOR_THEME_QM_FG_INDEX);
-
-  time = etx_label_create(lvobj, FONT_XS_INDEX);
-  lv_obj_set_pos(time, 0, HDR_DATE_LINE2);
-  lv_obj_set_size(time, HDR_DATE_WIDTH, HDR_DATE_HEIGHT);
-  lv_obj_set_style_text_align(time, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-  etx_txt_color(time, COLOR_THEME_QM_FG_INDEX);
+  lv_obj_set_style_text_opa(date, LV_OPA_90, LV_PART_MAIN);
 
   lv_obj_add_flag(lvobj, LV_OBJ_FLAG_EVENT_BUBBLE);
   lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_CLICKABLE);
@@ -586,31 +587,55 @@ void HeaderDateTime::setColor(LcdFlags color)
 }
 
 HeaderIcon::HeaderIcon(Window* parent, EdgeTxIcon icon, std::function<void()> action) :
-  StaticIcon(parent, 0, 0, ICON_TOPLEFT_BG, COLOR_THEME_FOCUS_INDEX),
+  Window(parent, {0, 0, EdgeTxStyles::MENU_HEADER_HEIGHT, EdgeTxStyles::MENU_HEADER_HEIGHT}),
   action(std::move(action))
 {
-  this->icon = new StaticIcon(this, 0, 0, icon, COLOR_THEME_QM_BG_INDEX);
-  this->icon->center(width() - PAD_SMALL, height());
+  init();
+  this->icon = new StaticIcon(tile, 0, 0, icon, COLOR_THEME_QM_BG_INDEX);
+  this->icon->center(tile->width(), tile->height());
+}
+
+HeaderIcon::HeaderIcon(Window* parent, const char* iconFile, std::function<void()> action) :
+  Window(parent, {0, 0, EdgeTxStyles::MENU_HEADER_HEIGHT, EdgeTxStyles::MENU_HEADER_HEIGHT}),
+  action(std::move(action))
+{
+  init();
+  this->icon = new StaticIcon(tile, 0, 0, iconFile, COLOR_THEME_QM_BG_INDEX);
+  this->icon->center(tile->width(), tile->height());
+}
+
+void HeaderIcon::init()
+{
+  setWindowFlag(NO_FOCUS);
+  lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_CLICKABLE);
+
+  tile = new Window(this, {EdgeTxStyles::HEADER_GAP, EdgeTxStyles::HEADER_GAP,
+                           EdgeTxStyles::HEADER_TILE, EdgeTxStyles::HEADER_TILE});
+  tile->setWindowFlag(NO_FOCUS);
+  lv_obj_clear_flag(tile->getLvObj(), LV_OBJ_FLAG_CLICKABLE);
+  etx_solid_bg(tile->getLvObj(), COLOR_THEME_FOCUS_INDEX);
+  etx_obj_add_style(tile->getLvObj(), styles->rounded, LV_PART_MAIN);
+
 #if defined(HARDWARE_TOUCH)
-  if (this->action) {
+  if (action) {
     lv_obj_add_flag(lvobj, LV_OBJ_FLAG_CLICKABLE);
-    addCustomButton(0, 0, [=]() { this->action(); });
+    addCustomButton(0, 0, [=]() { action(); });
   }
 #endif
 }
 
-HeaderIcon::HeaderIcon(Window* parent, const char* iconFile, std::function<void()> action) :
-  StaticIcon(parent, 0, 0, ICON_TOPLEFT_BG, COLOR_THEME_FOCUS_INDEX),
-  action(std::move(action))
+HeaderBackTile::HeaderBackTile(Window* parent) :
+  Window(parent, {EdgeTxStyles::HEADER_GAP, EdgeTxStyles::HEADER_GAP,
+                  EdgeTxStyles::HEADER_TILE, EdgeTxStyles::HEADER_TILE})
 {
-  this->icon = new StaticIcon(this, 0, 0, iconFile, COLOR_THEME_QM_BG_INDEX);
-  this->icon->center(width(), height());
-#if defined(HARDWARE_TOUCH)
-  if (this->action) {
-    lv_obj_add_flag(lvobj, LV_OBJ_FLAG_CLICKABLE);
-    addCustomButton(0, 0, [=]() { this->action(); });
-  }
-#endif
+  setWindowFlag(NO_FOCUS);
+  lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_CLICKABLE);
+  etx_header_tile(lvobj);
+
+  auto arrow = etx_label_create(lvobj);
+  etx_txt_color(arrow, COLOR_THEME_QM_FG_INDEX);
+  lv_label_set_text(arrow, LV_SYMBOL_LEFT);
+  lv_obj_center(arrow);
 }
 
 HeaderBackIcon::HeaderBackIcon(Window* parent, std::function<void()> action) :
