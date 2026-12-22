@@ -99,7 +99,7 @@ InputEditWindow::InputEditWindow(int8_t input, uint8_t index) :
   header->setTitle(STR_MENUINPUTS);
   headerSwitchName = header->setTitle2("");
 
-  etx_txt_color(headerSwitchName->getLvObj(), COLOR_THEME_ACTIVE_INDEX,
+  etx_txt_color(headerSwitchName->getLvObj(), COLOR_THEME_FOCUS_INDEX,
                 LV_STATE_USER_1);
   etx_font(headerSwitchName->getLvObj(), FONT_BOLD_INDEX, LV_STATE_USER_1);
 

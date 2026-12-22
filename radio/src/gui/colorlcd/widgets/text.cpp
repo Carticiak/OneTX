@@ -69,7 +69,7 @@ class TextWidget : public Widget
     lv_label_set_text(label, widgetData->options[0].value.stringValue.c_str());
 
     // get font color from options[1]
-    etx_txt_color_from_flags(label, widgetData->options[1].value.unsignedValue);
+    etx_txt_color_from_flags(label, textColor(widgetData->options[1].value.unsignedValue));
     // get font size from options[2]
     lv_style_set_text_font(
         &style, getFont(widgetData->options[2].value.unsignedValue << 8));

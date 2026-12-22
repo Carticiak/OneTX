@@ -320,7 +320,7 @@ void FunctionEditPage::buildHeader(Window *window, const char *title,
   header->setTitle(title);
   headerSF = header->setTitle2(prefix + std::to_string(index + 1));
 
-  etx_txt_color(headerSF->getLvObj(), COLOR_THEME_ACTIVE_INDEX,
+  etx_txt_color(headerSF->getLvObj(), COLOR_THEME_FOCUS_INDEX,
                 ETX_STATE_SF_ACTIVE);
   etx_font(headerSF->getLvObj(), FONT_BOLD_INDEX, ETX_STATE_SF_ACTIVE);
 }

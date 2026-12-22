@@ -170,6 +170,21 @@ Widget::Widget(const WidgetFactory* factory, Window* parent, const rect_t& rect,
   });
 }
 
+LcdColorIndex Widget::defaultTextColor() const
+{
+  if (parent->isTopBar()) return COLOR_THEME_QM_FG_INDEX;
+  if (MainWindow::instance()->hasBackgroundImage())
+    return COLOR_THEME_PRIMARY2_INDEX;
+  return COLOR_THEME_PRIMARY1_INDEX;
+}
+
+LcdFlags Widget::textColor(LcdFlags color) const
+{
+  if (!(color & RGB_FLAG) && COLOR_VAL(color) == COLOR_THEME_PRIMARY2_INDEX)
+    return COLOR2FLAGS(defaultTextColor());
+  return color;
+}
+
 void Widget::openMenu()
 {
   if (fsAllowed && ViewMain::instance()->isAppMode())

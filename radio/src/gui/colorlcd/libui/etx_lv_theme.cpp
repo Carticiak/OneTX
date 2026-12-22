@@ -418,6 +418,16 @@ void etx_solid_bg(lv_obj_t* obj, LcdColorIndex bg_color,
   etx_obj_add_style(obj, styles->bg_opacity_cover, selector);
 }
 
+void etx_header_bar(lv_obj_t* obj, coord_t height)
+{
+  etx_solid_bg(obj, COLOR_THEME_QM_BG_INDEX);
+  auto line = lv_obj_create(obj);
+  lv_obj_clear_flag(line, LV_OBJ_FLAG_CLICKABLE);
+  etx_solid_bg(line, COLOR_THEME_SECONDARY2_INDEX);
+  lv_obj_set_pos(line, 0, height - 1);
+  lv_obj_set_size(line, LCD_W, 1);
+}
+
 void etx_font(lv_obj_t* obj, FontIndex fontIdx, lv_style_selector_t selector)
 {
   // Remove old style first

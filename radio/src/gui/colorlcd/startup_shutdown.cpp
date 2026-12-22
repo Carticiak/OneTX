@@ -168,9 +168,9 @@ void drawSleepBitmap()
 
   shutdownWindow = new Window(MainWindow::instance(), {0, 0, LCD_W, LCD_H});
   shutdownWindow->setWindowFlag(OPAQUE);
-  etx_solid_bg(shutdownWindow->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
+  etx_solid_bg(shutdownWindow->getLvObj(), COLOR_THEME_QM_BG_INDEX);
 
-  (new StaticIcon(shutdownWindow, 0, 0, ICON_SHUTDOWN, COLOR_THEME_PRIMARY2_INDEX))
+  (new StaticIcon(shutdownWindow, 0, 0, ICON_SHUTDOWN, COLOR_THEME_QM_FG_INDEX))
       ->center(LCD_W, LCD_H);
 
   LvglWrapper::instance()->run();
@@ -196,7 +196,7 @@ void drawShutdownAnimation(uint32_t duration, uint32_t totalDuration,
     shutdownWindow =
         new Window(MainWindow::instance(), {0, 0, LCD_W, LCD_H});
     shutdownWindow->setWindowFlag(OPAQUE);
-    etx_solid_bg(shutdownWindow->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
+    etx_solid_bg(shutdownWindow->getLvObj(), COLOR_THEME_QM_BG_INDEX);
 
     if (sdMounted() && !shutdownSplashImg)
       shutdownSplashImg = BitmapBuffer::loadBitmap(
@@ -204,14 +204,14 @@ void drawShutdownAnimation(uint32_t duration, uint32_t totalDuration,
     if (shutdownSplashImg)
       shutdownSplashImg->addCanvas(shutdownWindow);
 
-    (new StaticIcon(shutdownWindow, 0, 0, ICON_SHUTDOWN, COLOR_THEME_PRIMARY2_INDEX))
+    (new StaticIcon(shutdownWindow, 0, 0, ICON_SHUTDOWN, COLOR_THEME_QM_FG_INDEX))
         ->center(LCD_W, LCD_H);
 
     for (int i = 0; i < 4; i += 1) {
       shutdownAnim[i] = new StaticIcon(
           shutdownWindow, LCD_W / 2 + bmp_shutdown_xo[i],
           LCD_H / 2 + bmp_shutdown_yo[i],
-          (EdgeTxIcon)(ICON_SHUTDOWN_CIRCLE0 + i), COLOR_THEME_PRIMARY2_INDEX);
+          (EdgeTxIcon)(ICON_SHUTDOWN_CIRCLE0 + i), COLOR_THEME_QM_FG_INDEX);
     }
   }
 

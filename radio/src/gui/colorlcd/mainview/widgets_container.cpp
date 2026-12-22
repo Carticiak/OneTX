@@ -96,3 +96,10 @@ void WidgetsContainer::refreshWidgets(bool inForeground)
     }
   }
 }
+
+void WidgetsContainer::updateWidgets()
+{
+  for (int i = 0; i < zoneCount; i++) {
+    if (widgets[i]) widgets[i]->update();
+  }
+}

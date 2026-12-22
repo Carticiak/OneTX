@@ -33,7 +33,8 @@ case "$CMD" in
     fi
     SHOTS="$ROOT/output/shots/$T"; mkdir -p "$SHOTS"
     WW=$((W + 200)); [ $WW -lt 900 ] && WW=900
-    export W H SHOTS B SD WW WH=$((H + 144)) SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1
+    WH=$((H + 144)); [ $WH -lt 400 ] && WH=400
+    export W H SHOTS B SD WW WH SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1
     exec xvfb-run -a -s "-screen 0 ${WW}x${WH}x24" "$ROOT/tools/onetx/sim-drive.sh" "$@" ;;
   *) echo "Unknown command: $CMD"; exit 1 ;;
 esac

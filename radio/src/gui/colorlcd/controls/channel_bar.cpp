@@ -222,7 +222,7 @@ ComboChannelBar::ComboChannelBar(Window* parent, const rect_t& rect,
                                  uint8_t _channel, bool isInHeader) :
     Window(parent, rect), channel(_channel)
 {
-  LcdColorIndex txtColIdx = isInHeader ? COLOR_THEME_PRIMARY2_INDEX : COLOR_THEME_SECONDARY1_INDEX;
+  LcdColorIndex txtColIdx = isInHeader ? COLOR_THEME_QM_FG_INDEX : COLOR_THEME_SECONDARY1_INDEX;
 
   auto invMask = getBuiltinIcon(ICON_CHAN_MONITOR_INVERTED);
 

@@ -402,6 +402,15 @@ void ViewMain::_refreshWidgets()
   }
 }
 
+void ViewMain::updateWidgets()
+{
+  if (!_instance) return;
+  _instance->topbar->updateWidgets();
+  for (int i = 0; i < MAX_CUSTOM_SCREENS; i += 1) {
+    if (customScreens[i]) customScreens[i]->updateWidgets();
+  }
+}
+
 void ViewMain::refreshWidgets()
 {
   if (_instance) _instance->_refreshWidgets();

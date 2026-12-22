@@ -96,7 +96,7 @@ class LogicalSwitchEditPage : public Page
     headerSwitchName = header->setTitle2(
         getSwitchPositionName(SWSRC_FIRST_LOGICAL_SWITCH + index));
 
-    etx_txt_color(headerSwitchName->getLvObj(), COLOR_THEME_ACTIVE_INDEX,
+    etx_txt_color(headerSwitchName->getLvObj(), COLOR_THEME_FOCUS_INDEX,
                   ETX_STATE_LS_ACTIVE);
     etx_font(headerSwitchName->getLvObj(), FONT_BOLD_INDEX, ETX_STATE_LS_ACTIVE);
   }

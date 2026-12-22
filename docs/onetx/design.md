@@ -57,4 +57,10 @@ BurntKermit, after Mission Planner. It's built into the firmware (`burntKermitCo
 
 Screens are RGB565, so greys must be multiples of 8 or they pick up a blue or green tint.
 
-Known gap: stock headers use SECONDARY1, so they're bright green until the QM_BG/QM_FG change in roadmap stage 1. That change also has to handle text drawn on the bar: built-in and Lua top-bar widgets use PRIMARY2, which is dark in this theme.
+Header bars use QM_BG with a SECONDARY2 line under them (`etx_header_bar()`), and their text and icons use QM_FG. The selected tab and EdgeTX button are FOCUS with a QM_BG icon.
+
+Widget text left at the default PRIMARY2 is swapped for a readable color: QM_FG in the top bar, PRIMARY1 on the main screen, or PRIMARY2 when the theme has a background picture. Colors the user picked themselves are kept. Lua widgets get the same swap in the top bar only.
+
+Known gaps:
+- Lua widgets on the main screen that draw in PRIMARY2 are dark on dark in BurntKermit.
+- At startup some widgets can stay partly undrawn until a page is opened. Seen in the simulator with the header code unmodified too; not checked on a radio.

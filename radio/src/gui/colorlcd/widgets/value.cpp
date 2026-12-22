@@ -229,8 +229,8 @@ class ValueWidget : public Widget
     mixsrc_t field = widgetData->options[0].value.unsignedValue;
 
     // get color from options[1]
-    etx_txt_color_from_flags(label, widgetData->options[1].value.unsignedValue);
-    etx_txt_color_from_flags(value, widgetData->options[1].value.unsignedValue);
+    etx_txt_color_from_flags(label, textColor(widgetData->options[1].value.unsignedValue));
+    etx_txt_color_from_flags(value, textColor(widgetData->options[1].value.unsignedValue));
 
     // get label alignment from options[3]
     LcdFlags lblAlign = widgetData->options[3].value.unsignedValue;

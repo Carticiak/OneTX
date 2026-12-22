@@ -277,6 +277,8 @@ void ThemeFile::applyTheme()
   applyColors();
   applyBackground();
   styles->applyColors();
+  // Widgets choose their text color to suit the background
+  ViewMain::updateWidgets();
 }
 
 // avoid leaking memory
@@ -540,13 +542,13 @@ HeaderDateTime::HeaderDateTime(Window* parent, coord_t x, coord_t y) :
   lv_obj_set_pos(date, 0, 0);
   lv_obj_set_size(date, HDR_DATE_WIDTH, HDR_DATE_HEIGHT);
   lv_obj_set_style_text_align(date, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-  etx_txt_color(date, COLOR_THEME_PRIMARY2_INDEX);
+  etx_txt_color(date, COLOR_THEME_QM_FG_INDEX);
 
   time = etx_label_create(lvobj, FONT_XS_INDEX);
   lv_obj_set_pos(time, 0, HDR_DATE_LINE2);
   lv_obj_set_size(time, HDR_DATE_WIDTH, HDR_DATE_HEIGHT);
   lv_obj_set_style_text_align(time, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-  etx_txt_color(time, COLOR_THEME_PRIMARY2_INDEX);
+  etx_txt_color(time, COLOR_THEME_QM_FG_INDEX);
 
   lv_obj_add_flag(lvobj, LV_OBJ_FLAG_EVENT_BUBBLE);
   lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_CLICKABLE);
@@ -587,7 +589,7 @@ HeaderIcon::HeaderIcon(Window* parent, EdgeTxIcon icon, std::function<void()> ac
   StaticIcon(parent, 0, 0, ICON_TOPLEFT_BG, COLOR_THEME_FOCUS_INDEX),
   action(std::move(action))
 {
-  this->icon = new StaticIcon(this, 0, 0, icon, COLOR_THEME_PRIMARY2_INDEX);
+  this->icon = new StaticIcon(this, 0, 0, icon, COLOR_THEME_QM_BG_INDEX);
   this->icon->center(width() - PAD_SMALL, height());
 #if defined(HARDWARE_TOUCH)
   if (this->action) {
@@ -601,7 +603,7 @@ HeaderIcon::HeaderIcon(Window* parent, const char* iconFile, std::function<void(
   StaticIcon(parent, 0, 0, ICON_TOPLEFT_BG, COLOR_THEME_FOCUS_INDEX),
   action(std::move(action))
 {
-  this->icon = new StaticIcon(this, 0, 0, iconFile, COLOR_THEME_PRIMARY2_INDEX);
+  this->icon = new StaticIcon(this, 0, 0, iconFile, COLOR_THEME_QM_BG_INDEX);
   this->icon->center(width(), height());
 #if defined(HARDWARE_TOUCH)
   if (this->action) {
@@ -615,7 +617,7 @@ HeaderBackIcon::HeaderBackIcon(Window* parent, std::function<void()> action) :
   StaticIcon(parent, LCD_W - PageGroup::PAGE_GROUP_BACK_BTN_XO, 0, ICON_TOPRIGHT_BG, COLOR_THEME_FOCUS_INDEX),
   action(std::move(action))
 {
-  (new StaticIcon(this, 0, 0, ICON_BTN_CLOSE, COLOR_THEME_PRIMARY2_INDEX))->center(width() + PAD_MEDIUM, height());
+  (new StaticIcon(this, 0, 0, ICON_BTN_CLOSE, COLOR_THEME_QM_BG_INDEX))->center(width() + PAD_MEDIUM, height());
 #if defined(HARDWARE_TOUCH)
   if (this->action) {
     lv_obj_add_flag(lvobj, LV_OBJ_FLAG_CLICKABLE);
@@ -629,9 +631,9 @@ UsbSDConnected::UsbSDConnected() :
 {
   setWindowFlag(OPAQUE);
 
-  etx_solid_bg(lvobj, COLOR_THEME_PRIMARY1_INDEX);
+  etx_solid_bg(lvobj, COLOR_THEME_QM_BG_INDEX);
   new HeaderDateTime(this, LCD_W - TopBar::HDR_DATE_XO, PAD_MEDIUM);
 
-  auto icon = new StaticIcon(this, 0, 0, ICON_USB_PLUGGED, COLOR_THEME_PRIMARY2_INDEX);
+  auto icon = new StaticIcon(this, 0, 0, ICON_USB_PLUGGED, COLOR_THEME_QM_FG_INDEX);
   lv_obj_center(icon->getLvObj());
 }

@@ -57,10 +57,10 @@ class SelectedTabIcon : public StaticIcon
 {
  public:
   SelectedTabIcon(Window* parent) :
-      StaticIcon(parent, 0, 0, ICON_CURRENTMENU_SHADOW, COLOR_THEME_PRIMARY1_INDEX)
+      StaticIcon(parent, 0, 0, ICON_CURRENTMENU_SHADOW, COLOR_THEME_QM_BG_INDEX)
   {
     new StaticIcon(this, 0, 0, ICON_CURRENTMENU_BG, COLOR_THEME_FOCUS_INDEX);
-    new StaticIcon(this, SEL_DOT_X, SEL_DOT_Y, ICON_CURRENTMENU_DOT, COLOR_THEME_PRIMARY2_INDEX);
+    new StaticIcon(this, SEL_DOT_X, SEL_DOT_Y, ICON_CURRENTMENU_DOT, COLOR_THEME_QM_FG_INDEX);
   }
 
 #if defined(DEBUG_WINDOWS)
@@ -77,7 +77,7 @@ class PageGroupIconButton : public ButtonBase
   PageGroupIconButton(Window* parent, const rect_t& rect, PageGroupItem* page, int idx) :
       ButtonBase(parent, rect, nullptr, window_create), pageTab(page), index(idx)
   {
-    new StaticIcon(this, 2, ICON_Y, pageTab->getIcon(), COLOR_THEME_PRIMARY2_INDEX);
+    icon = new StaticIcon(this, 2, ICON_Y, pageTab->getIcon(), COLOR_THEME_QM_FG_INDEX);
     show(isVisible());
   }
 
@@ -95,10 +95,13 @@ class PageGroupIconButton : public ButtonBase
  protected:
   PageGroupItem* pageTab;
   int index;
+  StaticIcon* icon = nullptr;
 
   void checkEvents() override
   {
     show(isVisible());
+    // The selected tab sits on the focus color
+    icon->setColor(checked() ? COLOR_THEME_QM_BG_INDEX : COLOR_THEME_QM_FG_INDEX);
     ButtonBase::checkEvents();
   }
 };
@@ -109,7 +112,7 @@ class PageGroupIconButton : public ButtonBase
 PageGroupHeaderBase::PageGroupHeaderBase(Window* parent, coord_t height, EdgeTxIcon icon, const char* parentTitle, PageGroupBase* menu) :
     Window(parent, {0, 0, LCD_W, height}), menu(menu)
 {
-    etx_solid_bg(lvobj, COLOR_THEME_SECONDARY1_INDEX);
+    etx_header_bar(lvobj, height);
 
     hdrIcon = new HeaderIcon(this, icon);
 
@@ -117,18 +120,18 @@ PageGroupHeaderBase::PageGroupHeaderBase(Window* parent, coord_t height, EdgeTxI
     new HeaderBackIcon(this);
 
     parentLabel = etx_label_create(lvobj);
-    etx_txt_color(parentLabel, COLOR_THEME_PRIMARY2_INDEX);
+    etx_txt_color(parentLabel, COLOR_THEME_QM_FG_INDEX);
     lv_obj_set_pos(parentLabel, PageHeader::PAGE_TITLE_LEFT, PageHeader::PAGE_TITLE_TOP);
     lv_obj_set_size(parentLabel, LCD_W - PageHeader::PAGE_TITLE_LEFT - PageGroup::PAGE_GROUP_BACK_BTN_W * 2 - PAD_LARGE * 2, EdgeTxStyles::STD_FONT_HEIGHT);
     lv_label_set_text(parentLabel, parentTitle);
 #endif
 
     titleLabel = etx_label_create(lvobj);
-    etx_txt_color(titleLabel, COLOR_THEME_PRIMARY2_INDEX);
+    etx_txt_color(titleLabel, COLOR_THEME_QM_FG_INDEX);
 
 #if VERSION_MAJOR == 2
     auto sep = lv_obj_create(lvobj);
-    etx_solid_bg(sep);
+    etx_solid_bg(sep, COLOR_THEME_SECONDARY2_INDEX);
     lv_obj_set_pos(sep, 0, EdgeTxStyles::MENU_HEADER_HEIGHT);
     lv_obj_set_size(sep, LCD_W, PageGroup::PAGE_GROUP_TOP_BAR_H - EdgeTxStyles::MENU_HEADER_HEIGHT);
 
@@ -168,10 +171,9 @@ coord_t PageGroupHeaderBase::getX(uint8_t idx)
 void PageGroupHeaderBase::setCurrentIndex(uint8_t index)
 {
   if (index < pages.size()) {
-    currentIndex = index;
 #if VERSION_MAJOR == 2
     if (index < buttons.size()) {
-      buttons[currentIndex]->check(false);
+      if (currentIndex < buttons.size()) buttons[currentIndex]->check(false);
       currentIndex = index;
       buttons[currentIndex]->check(true);
       coord_t x = getX(currentIndex);
@@ -184,6 +186,7 @@ void PageGroupHeaderBase::setCurrentIndex(uint8_t index)
       }
     }
 #endif
+    currentIndex = index;
   }
 }
 
@@ -486,7 +489,7 @@ class TabsGroupHeader : public PageGroupHeaderBase
     lv_obj_set_size(parentLabel, LCD_W - PageGroup::PAGE_GROUP_TOP_BAR_H * 2 - PAD_LARGE * 2, PageGroup::PAGE_GROUP_TOP_BAR_H - PAD_MEDIUM * 2);
 
     auto sep = lv_obj_create(lvobj);
-    etx_solid_bg(sep);
+    etx_solid_bg(sep, COLOR_THEME_SECONDARY2_INDEX);
     lv_obj_set_pos(sep, 0, EdgeTxStyles::MENU_HEADER_HEIGHT);
     lv_obj_set_size(sep, LCD_W, TabsGroup::TABS_GROUP_TOP_BAR_H - EdgeTxStyles::MENU_HEADER_HEIGHT);
 

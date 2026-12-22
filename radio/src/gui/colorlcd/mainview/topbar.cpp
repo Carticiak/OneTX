@@ -133,7 +133,7 @@ TopBar::TopBar(Window * parent) :
   WidgetsContainer(parent, {0, 0, LCD_W, EdgeTxStyles::MENU_HEADER_HEIGHT}, MAX_TOPBAR_ZONES)
 {
   setWindowFlag(NO_FOCUS);
-  etx_solid_bg(lvobj, COLOR_THEME_SECONDARY1_INDEX);
+  etx_header_bar(lvobj, EdgeTxStyles::MENU_HEADER_HEIGHT);
 
   headerIcon = new HeaderIcon(parent, ICON_EDGETX, [=]() { ViewMain::instance()->openMenu(); });
 }

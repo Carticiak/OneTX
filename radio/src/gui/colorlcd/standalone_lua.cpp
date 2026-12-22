@@ -142,8 +142,8 @@ StandaloneLuaWindow::StandaloneLuaWindow(bool useLvgl, int initFn, int runFn) :
     lv_obj_t* lbl = etx_label_create(lvobj, FONT_XL_INDEX);
     lv_obj_set_pos(lbl, 0, 0);
     lv_obj_set_size(lbl, LCD_W, LCD_H);
-    etx_solid_bg(lbl, COLOR_THEME_PRIMARY1_INDEX);
-    etx_txt_color(lbl, COLOR_THEME_PRIMARY2_INDEX);
+    etx_solid_bg(lbl, COLOR_THEME_QM_BG_INDEX);
+    etx_txt_color(lbl, COLOR_THEME_QM_FG_INDEX);
     lv_obj_set_style_text_align(lbl, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
     lv_obj_set_style_pad_top(lbl, (LCD_H - EdgeTxStyles::STD_FONT_HEIGHT) / 2, LV_PART_MAIN);
     lv_label_set_text(lbl, STR_LOADING);
@@ -153,7 +153,7 @@ StandaloneLuaWindow::StandaloneLuaWindow(bool useLvgl, int initFn, int runFn) :
 
     lcdBuffer->clear();
     lcdBuffer->drawText(LCD_W / 2, LCD_H / 2 - EdgeTxStyles::STD_FONT_HEIGHT, STR_LOADING,
-                      FONT(L) | COLOR_THEME_PRIMARY2 | CENTERED);
+                      FONT(L) | COLOR_WHITE | CENTERED);
     lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_CLICK_FOCUSABLE);
   }
@@ -396,8 +396,8 @@ void StandaloneLuaWindow::showError(bool firstCall, const char* title, const cha
     errorTitle = etx_label_create(errorModal, FONT_L_INDEX);
     lv_obj_set_pos(errorTitle, ERR_TTL_X, ERR_TTL_Y);
     lv_obj_set_size(errorTitle, LCD_W - ERR_TTL_X * 2, EdgeTxStyles::UI_ELEMENT_HEIGHT);
-    etx_txt_color(errorTitle, COLOR_THEME_PRIMARY2_INDEX);
-    etx_solid_bg(errorTitle, COLOR_THEME_SECONDARY1_INDEX);
+    etx_txt_color(errorTitle, COLOR_THEME_QM_FG_INDEX);
+    etx_solid_bg(errorTitle, COLOR_THEME_QM_BG_INDEX);
     etx_obj_add_style(errorTitle, styles->text_align_center, LV_PART_MAIN);
     errorMsg = etx_label_create(errorModal);
     lv_obj_set_pos(errorMsg, ERR_TTL_X, ERR_MSG_Y);

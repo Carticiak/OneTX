@@ -93,6 +93,8 @@ class GaugeWidget : public Widget
       lv_obj_clear_state(valueText->getLvObj(), LV_STATE_USER_1);
 
     etx_bg_color_from_flags(bar, widgetData->options[3].value.unsignedValue);
+    etx_txt_color(sourceText->getLvObj(), defaultTextColor());
+    etx_txt_color(valueText->getLvObj(), defaultTextColor());
   }
 
   static const WidgetOption options[];

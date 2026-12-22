@@ -120,6 +120,12 @@ class Widget : public ButtonBase
 
   void enableFocus(bool enable);
 
+  // PRIMARY2 is the default widget text color, chosen by EdgeTX to suit its
+  // header bar and background picture. Swap it for one that is readable on
+  // what is actually behind the widget; other colors are left alone.
+  LcdColorIndex defaultTextColor() const;
+  LcdFlags textColor(LcdFlags color) const;
+
  protected:
   const WidgetFactory* factory;
   int screenNum;

@@ -61,14 +61,11 @@ class TimerWidget : public Widget
     etx_txt_color(nameLabel, COLOR_THEME_SECONDARY1_INDEX);
     etx_txt_color(nameLabel, COLOR_THEME_SECONDARY2_INDEX,
                   LV_PART_MAIN | ETX_NAME_TXT_WARNING);
-    etx_txt_color(nameLabel, COLOR_THEME_PRIMARY2_INDEX,
-                  LV_PART_MAIN | ETX_NAME_COLOR_WHITE);
 
     // Timer value - on small size widgets
     valLabel = etx_label_create(lvobj);
     lv_label_set_text(valLabel, "");
     lv_obj_add_style(valLabel, &style, LV_PART_MAIN);
-    etx_txt_color(valLabel, COLOR_THEME_PRIMARY2_INDEX);
     etx_font(valLabel, FONT_XS_INDEX, LV_PART_MAIN | ETX_VALUE_SMALL_FONT);
     lv_obj_set_pos(valLabel, PAD_THREE, VAL_LBL_Y);
 
@@ -267,6 +264,10 @@ class TimerWidget : public Widget
     TimerData& timerData = g_model.timers[index];
 
     bool hasName = ZLEN(timerData.name) > 0;
+
+    etx_txt_color(nameLabel, defaultTextColor(),
+                  LV_PART_MAIN | ETX_NAME_COLOR_WHITE);
+    etx_txt_color(valLabel, defaultTextColor());
 
     // Force value and color refresh
     lastStartValue = -1;

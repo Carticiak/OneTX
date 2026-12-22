@@ -42,6 +42,7 @@ class WidgetsContainer: public Window
   void showWidgets(bool visible = true);
   void hideWidgets() { showWidgets(false); }
   void refreshWidgets(bool inForeground);
+  void updateWidgets();
 
   virtual bool isLayout() { return false; }
   virtual bool isAppMode() const { return false; }

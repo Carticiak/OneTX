@@ -156,6 +156,10 @@ void etx_solid_bg(lv_obj_t* obj,
                   LcdColorIndex bg_color = COLOR_THEME_SECONDARY3_INDEX,
                   lv_style_selector_t selector = LV_PART_MAIN);
 
+// Header bar: quick menu colors with a thin line along the bottom edge.
+// Anything drawn on it should use COLOR_THEME_QM_FG_INDEX.
+void etx_header_bar(lv_obj_t* obj, coord_t height);
+
 void etx_font(lv_obj_t* obj, FontIndex fontIdx,
               lv_style_selector_t selector = LV_PART_MAIN);
 

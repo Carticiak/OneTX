@@ -76,6 +76,7 @@ class ViewMain : public NavWindow
   void refreshWidgetSelectTimer();
 
   static void refreshWidgets();
+  static void updateWidgets();
 
  protected:
   static ViewMain* _instance;

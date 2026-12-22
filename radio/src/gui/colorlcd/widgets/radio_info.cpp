@@ -44,24 +44,24 @@ class RadioInfoWidget : public TopBarWidget
   {
     // Logs
     logsIcon = new StaticIcon(this, W_LOG_X, PAD_THREE, ICON_DOT,
-                              COLOR_THEME_PRIMARY2_INDEX);
+                              COLOR_THEME_QM_FG_INDEX);
     logsIcon->hide();
 
     usbIcon =
         new StaticIcon(this, W_USB_X, W_USB_Y, ICON_TOPMENU_USB,
-                       COLOR_THEME_PRIMARY2_INDEX);
+                       COLOR_THEME_QM_FG_INDEX);
     usbIcon->hide();
 
 #if defined(AUDIO)
     audioScale = new StaticIcon(this, W_AUDIO_SCALE_X, PAD_TINY,
                                 ICON_TOPMENU_VOLUME_SCALE,
-                                COLOR_THEME_PRIMARY3_INDEX);
+                                COLOR_THEME_DISABLED_INDEX);
 
     for (int i = 0; i < 5; i += 1) {
       audioVol[i] = new StaticIcon(
           this, W_AUDIO_X, PAD_TINY,
          (EdgeTxIcon)(ICON_TOPMENU_VOLUME_0 + i),
-          COLOR_THEME_PRIMARY2_INDEX);
+          COLOR_THEME_QM_FG_INDEX);
       audioVol[i]->hide();
     }
     audioVol[0]->show();
@@ -69,18 +69,18 @@ class RadioInfoWidget : public TopBarWidget
 
     batteryIcon = new StaticIcon(this, W_AUDIO_X, W_BATT_Y,
                                  ICON_TOPMENU_TXBATT,
-                                 COLOR_THEME_PRIMARY2_INDEX);
+                                 COLOR_THEME_QM_FG_INDEX);
 #if defined(USB_CHARGER)
     batteryChargeIcon = new StaticIcon(
         this, W_BATT_CHG_X, W_BATT_CHG_Y,
-        ICON_TOPMENU_TXBATT_CHARGE, COLOR_THEME_PRIMARY2_INDEX);
+        ICON_TOPMENU_TXBATT_CHARGE, COLOR_THEME_QM_FG_INDEX);
     batteryChargeIcon->hide();
 #endif
 
 #if defined(EXTERNAL_ANTENNA)
     extAntenna = new StaticIcon(this, W_RSSI_X - PAD_SMALL, 1,
                                 ICON_TOPMENU_ANTENNA,
-                                COLOR_THEME_PRIMARY2_INDEX);
+                                COLOR_THEME_QM_FG_INDEX);
     extAntenna->hide();
 #endif
 
@@ -104,8 +104,8 @@ class RadioInfoWidget : public TopBarWidget
       lv_obj_set_pos(rssiBars[i], W_RSSI_X + i * W_RSSI_BAR_SZ,
                      W_RSSI_BAR_H - height);
       lv_obj_set_size(rssiBars[i], W_RSSI_BAR_W, height);
-      etx_solid_bg(rssiBars[i], COLOR_THEME_PRIMARY3_INDEX);
-      etx_bg_color(rssiBars[i], COLOR_THEME_PRIMARY2_INDEX, LV_STATE_USER_1);
+      etx_solid_bg(rssiBars[i], COLOR_THEME_DISABLED_INDEX);
+      etx_bg_color(rssiBars[i], COLOR_THEME_QM_FG_INDEX, LV_STATE_USER_1);
     }
 
     checkEvents();
@@ -127,9 +127,9 @@ class RadioInfoWidget : public TopBarWidget
 
     usbIcon->show(usbPlugged());
     if (getSelectedUsbMode() == USB_UNSELECTED_MODE)
-      usbIcon->setColor(COLOR_THEME_PRIMARY3_INDEX);
+      usbIcon->setColor(COLOR_THEME_DISABLED_INDEX);
     else
-      usbIcon->setColor(COLOR_THEME_PRIMARY2_INDEX);
+      usbIcon->setColor(COLOR_THEME_QM_FG_INDEX);
 
     logsIcon->show(!usbPlugged() && isFunctionActive(FUNCTION_LOGS) &&
                    BLINK_ON_PHASE);
@@ -258,7 +258,7 @@ class DateTimeWidget : public TopBarWidget
     // get color from options
     uint32_t color;
     memcpy(&color, &widgetData->options[0].value.unsignedValue, sizeof(color));
-    dateTime->setColor(color);
+    dateTime->setColor(textColor(color));
     coord_t x = width() - HeaderDateTime::HDR_DATE_WIDTH - DT_XO;
     dateTime->setPos(x, PAD_THREE);
   }
@@ -291,11 +291,11 @@ class InternalGPSWidget : public TopBarWidget
   {
     icon =
         new StaticIcon(this, width() / 2 - PAD_LARGE - PAD_TINY, ICON_H,
-                       ICON_TOPMENU_GPS, COLOR_THEME_PRIMARY3_INDEX);
+                       ICON_TOPMENU_GPS, COLOR_THEME_DISABLED_INDEX);
 
     numSats = new DynamicNumber<uint16_t>(
         this, {0, 1, width(), SATS_H}, [=] { return gpsData.numSat; },
-        COLOR_THEME_PRIMARY2_INDEX, CENTERED | FONT(XS));
+        COLOR_THEME_QM_FG_INDEX, CENTERED | FONT(XS));
   }
 
   void checkEvents() override
@@ -308,9 +308,9 @@ class InternalGPSWidget : public TopBarWidget
     icon->show(hasGPS);
 
     if (gpsData.fix)
-      icon->setColor(COLOR_THEME_PRIMARY2_INDEX);
+      icon->setColor(COLOR_THEME_QM_FG_INDEX);
     else
-      icon->setColor(COLOR_THEME_PRIMARY3_INDEX);
+      icon->setColor(COLOR_THEME_DISABLED_INDEX);
   }
 
  protected:
