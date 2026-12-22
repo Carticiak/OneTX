@@ -25,6 +25,7 @@
 #include "quick_menu.h"
 
 class HeaderIcon;
+class ScrollHint;
 class PageGroupItem;
 class PageGroupBase;
 #if VERSION_MAJOR == 2
@@ -103,6 +104,9 @@ class PageGroupItem
 
   virtual void update(uint8_t index) {}
   virtual void cleanup() {}
+
+  // Height of anything fixed over the top of the page
+  virtual coord_t topInset() const { return 0; }
 
   QMPage pageId() const { return qmPageId; }
 
@@ -194,6 +198,7 @@ class PageGroupBase : public NavWindow
  protected:
   PageGroupHeaderBase* header = nullptr;
   Window* body = nullptr;
+  ScrollHint* scrollHint = nullptr;
   PageGroupItem* currentTab = nullptr;
   QuickMenu* quickMenu = nullptr;
   EdgeTxIcon icon;

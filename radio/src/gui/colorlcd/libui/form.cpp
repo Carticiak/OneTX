@@ -89,6 +89,11 @@ FormLine::FormLine(Window* parent, FlexGridLayout& layout) :
 
   lv_obj_set_width(lvobj, lv_pct(100));
   lv_obj_set_height(lvobj, LV_SIZE_CONTENT);
+
+  // Each line is a tile, like the rows of a SetupCard
+  etx_solid_bg(lvobj, COLOR_THEME_PRIMARY2_INDEX);
+  etx_obj_add_style(lvobj, styles->rounded, LV_PART_MAIN);
+  lv_obj_set_style_pad_hor(lvobj, PAD_LARGE, LV_PART_MAIN);
 }
 
 void FormLine::addChild(Window* window)

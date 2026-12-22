@@ -26,37 +26,36 @@
 #include "edgetx.h"
 #include "switches.h"
 
-bool SliderIcon::maskCreated = false;
-uint8_t SliderIcon::maskBuffer[];
-
-SliderIcon::SliderIcon(Window* parent) :
+SliderIcon::SliderIcon(Window* parent, coord_t size) :
     Window(parent, rect_t{0, 0, SLIDER_ICON_SIZE, SLIDER_ICON_SIZE})
 {
   setWindowFlag(NO_FOCUS);
 
-  shadow = lv_canvas_create(lvobj);
-  lv_canvas_set_buffer(shadow, maskBuffer, SLIDER_MASK_SIZE, SLIDER_MASK_SIZE, LV_IMG_CF_ALPHA_8BIT);
-  etx_img_color(shadow, COLOR_THEME_PRIMARY1_INDEX);
-  lv_obj_set_style_img_opa(shadow, LV_OPA_40, LV_PART_MAIN);
-  lv_obj_set_pos(shadow, 2, 2);
-
-  mask = lv_canvas_create(lvobj);
-  lv_canvas_set_buffer(mask, maskBuffer, SLIDER_MASK_SIZE, SLIDER_MASK_SIZE, LV_IMG_CF_ALPHA_8BIT);
-  etx_img_color(mask, COLOR_THEME_FOCUS_INDEX);
-  lv_obj_set_pos(mask, 1, 1);
-
-  if (!maskCreated) {
-    maskCreated = true;
-    lv_canvas_fill_bg(mask, lv_color_black(), LV_OPA_TRANSP);
-    lv_draw_rect_dsc_t rect_dsc;
-    lv_draw_rect_dsc_init(&rect_dsc);
-    rect_dsc.bg_opa = LV_OPA_COVER;
-    rect_dsc.radius = PAD_THREE;
-    lv_canvas_draw_rect(mask, 0, 0, SLIDER_MASK_SIZE, SLIDER_MASK_SIZE, &rect_dsc);
-  }
+  thumb = lv_obj_create(lvobj);
+  lv_obj_clear_flag(thumb, LV_OBJ_FLAG_CLICKABLE);
+  etx_solid_bg(thumb, COLOR_THEME_FOCUS_INDEX);
+  lv_obj_set_style_radius(thumb, PAD_SMALL, LV_PART_MAIN);
+  lv_obj_set_size(thumb, size, size);
+  lv_obj_set_pos(thumb, (SLIDER_ICON_SIZE - size) / 2, (SLIDER_ICON_SIZE - size) / 2);
 }
 
-std::vector<MaskBitmap*> MainViewSlider::tickMasks;
+lv_obj_t* SliderIcon::createTrack(Window* parent, bool isVertical, coord_t thickness)
+{
+  constexpr coord_t end = SLIDER_ICON_SIZE / 2;
+
+  auto track = lv_obj_create(parent->getLvObj());
+  lv_obj_clear_flag(track, LV_OBJ_FLAG_CLICKABLE);
+  etx_solid_bg(track, COLOR_THEME_SECONDARY2_INDEX);
+  etx_obj_add_style(track, styles->circle, LV_PART_MAIN);
+  if (isVertical) {
+    lv_obj_set_pos(track, (SLIDER_ICON_SIZE - thickness) / 2, end);
+    lv_obj_set_size(track, thickness, parent->height() - end * 2);
+  } else {
+    lv_obj_set_pos(track, end, (SLIDER_ICON_SIZE - thickness) / 2);
+    lv_obj_set_size(track, parent->width() - end * 2, thickness);
+  }
+  return track;
+}
 
 MainViewSlider::MainViewSlider(Window* parent, const rect_t& rect, uint8_t idx,
                                bool isVertical) :
@@ -64,92 +63,10 @@ MainViewSlider::MainViewSlider(Window* parent, const rect_t& rect, uint8_t idx,
 {
   potIdx = adcGetInputOffset(ADC_INPUT_FLEX) + idx;
 
-  auto mask = getTicksMask();
-
-  if (mask) {
-    maskCanvas = lv_canvas_create(lvobj);
-    etx_img_color(maskCanvas, COLOR_THEME_SECONDARY1_INDEX);
-    lv_canvas_set_buffer(maskCanvas, mask->data, mask->width, mask->height, LV_IMG_CF_ALPHA_8BIT);
-
-    if (isVertical) {
-      lv_obj_set_pos(maskCanvas, 2, SliderIcon::SLIDER_ICON_SIZE / 2);
-    } else {
-      lv_obj_set_pos(maskCanvas, SliderIcon::SLIDER_ICON_SIZE / 2, 2);
-    }
-  }
-
-  sliderIcon = new SliderIcon(this);
+  SliderIcon::createTrack(this, isVertical, TRACK_WIDTH);
+  sliderIcon = new SliderIcon(this, THUMB_SIZE);
 
   setPos();
-}
-
-MaskBitmap* MainViewSlider::getTicksMask()
-{
-  coord_t l, x, y, w, h;
-
-  // Mask size
-  if (isVertical) {
-    h = height() - SliderIcon::SLIDER_ICON_SIZE + 1;
-    if ((h & 1) == 0) h += 1;
-    w = MASK_SHORT_DIM;
-  } else {
-    w = width() - SliderIcon::SLIDER_ICON_SIZE + 1;
-    if ((w & 1) == 0) w += 1;
-    h = MASK_SHORT_DIM;
-  }
-
-  for (auto mask : tickMasks) {
-    // TRACE("Found Mask %d %d",w,h);
-    if (mask->width == w && mask->height == h) return mask;
-  }
-
-  MaskBitmap* mask =(MaskBitmap*)malloc(w * h + sizeof(uint16_t) * 2);
-  if (!mask) {
-    TRACE("Could not create Slider mask");
-    return nullptr;
-  }
-
-  mask->width = w;
-  mask->height = h;
-  memset(mask->data, 0, w * h);
-
-  if (isVertical) {
-    // Create vertical mask for tick lines
-    int sliderTicksCount = h / SLIDER_TICK_SPACING;
-    y = 0;
-    for (uint8_t i = 0; i <= sliderTicksCount; i++) {
-      if (i == 0 || i == sliderTicksCount / 2 || i == sliderTicksCount) {
-        x = 0;
-        l = w;
-      } else {
-        x = PAD_TINY;
-        l = w - PAD_TINY * 2;
-      }
-      memset(&mask->data[y * w + x], 0xFF, l);
-      y += SLIDER_TICK_SPACING;
-    }
-  } else {
-    // Create horizontal mask for tick lines
-    int sliderTicksCount = w / SLIDER_TICK_SPACING;
-    x = 0;
-    for (uint8_t i = 0; i <= sliderTicksCount; i++) {
-      if (i == 0 || i == sliderTicksCount / 2 || i == sliderTicksCount) {
-        y = 0;
-        l = h;
-      } else {
-        y = PAD_TINY;
-        l = h - PAD_TINY * 2;
-      }
-      for (uint8_t n = y; n < y + l; n += 1)
-        mask->data[n * w + x] = 0xFF;
-      x += SLIDER_TICK_SPACING;
-    }
-  }
-
-  // TRACE("Created Mask %d %d",w,h);
-  tickMasks.emplace_back(mask);
-
-  return mask;
 }
 
 void MainViewSlider::setPos()
@@ -206,7 +123,7 @@ MainView6POS::MainView6POS(Window* parent, uint8_t idx) :
     x += MULTIPOS_W_SPACING;
   }
 
-  posIcon = new SliderIcon(this);
+  posIcon = new SliderIcon(this, SliderIcon::SLIDER_MASK_SIZE);
   posVal = etx_label_create(posIcon->getLvObj(), FONT_BOLD_INDEX);
   lv_obj_set_pos(posVal, PAD_SMALL, -PAD_TINY);
   lv_obj_set_size(posVal, MULTIPOS_SZ, MULTIPOS_SZ);

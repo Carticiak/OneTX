@@ -94,6 +94,10 @@ class TextButton : public ButtonBase
 
   void setText(std::string value);
 
+  // Let a settings row show the text as its value instead of as a button
+  void setRowValue() { rowValue = true; }
+  bool setRowStyle() override;
+
   void setFont(FontIndex font)
   {
     etx_font(label, font);
@@ -107,6 +111,7 @@ class TextButton : public ButtonBase
   }
 
  protected:
+  bool rowValue = false;
   std::string text;
   lv_obj_t* label = nullptr;
 };

@@ -24,6 +24,7 @@
 #include "static.h"
 
 class QuickMenu;
+class ScrollHint;
 
 class PageHeader : public Window
 {
@@ -62,6 +63,7 @@ class Page : public NavWindow
  protected:
   PageHeader* header = nullptr;
   Window* body = nullptr;
+  ScrollHint* scrollHint = nullptr;
   QuickMenu* quickMenu = nullptr;
 
   bool bubbleEvents() override { return false; }
@@ -90,5 +92,6 @@ class SubPage : public Page
   static constexpr coord_t EDT_X = LCD_W * 9 / 20;
 
  protected:
+  SetupCard* card = nullptr;
   coord_t y = 0;
 };

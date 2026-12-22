@@ -29,7 +29,7 @@
 class TrimIcon : public SliderIcon
 {
  public:
-  TrimIcon(Window* parent, bool isVertical) : SliderIcon(parent)
+  TrimIcon(Window* parent, bool isVertical) : SliderIcon(parent, SLIDER_MASK_SIZE)
   {
     lv_coord_t lw = SLIDER_MASK_SIZE > 15 ? 2 : 1;
     lv_coord_t x1 = SLIDER_MASK_SIZE / 5 + 1;
@@ -51,26 +51,28 @@ class TrimIcon : public SliderIcon
 
     bar1 = lv_line_create(lvobj);
     etx_obj_add_style(bar1, styles->div_line_white, LV_PART_MAIN);
+    etx_line_color(bar1, COLOR_THEME_PRIMARY2_INDEX);
     etx_obj_add_style(bar1, styles->div_line_black, LV_STATE_USER_1);
     lv_obj_set_style_line_width(bar1, lw, LV_PART_MAIN);
     lv_line_set_points(bar1, &barPoints[0], 2);
     bar2 = lv_line_create(lvobj);
     etx_obj_add_style(bar2, styles->div_line_white, LV_PART_MAIN);
+    etx_line_color(bar2, COLOR_THEME_PRIMARY2_INDEX);
     etx_obj_add_style(bar2, styles->div_line_black, LV_STATE_USER_1);
     lv_obj_set_style_line_width(bar2, lw, LV_PART_MAIN);
     lv_line_set_points(bar2, &barPoints[2], 2);
 
-    etx_img_color(mask, COLOR_THEME_ACTIVE_INDEX, LV_STATE_USER_1);
+    etx_bg_color(thumb, COLOR_THEME_ACTIVE_INDEX, LV_STATE_USER_1);
   }
 
   void setState(int value)
   {
     if (value < TRIM_MIN || value > TRIM_MAX) {
-      lv_obj_add_state(mask, LV_STATE_USER_1);
+      lv_obj_add_state(thumb, LV_STATE_USER_1);
       lv_obj_add_state(bar1, LV_STATE_USER_1);
       lv_obj_add_state(bar2, LV_STATE_USER_1);
     } else {
-      lv_obj_clear_state(mask, LV_STATE_USER_1);
+      lv_obj_clear_state(thumb, LV_STATE_USER_1);
       lv_obj_clear_state(bar1, LV_STATE_USER_1);
       lv_obj_clear_state(bar2, LV_STATE_USER_1);
     }
@@ -96,20 +98,7 @@ MainViewTrim::MainViewTrim(Window* parent, const rect_t& rect, uint8_t idx,
                            bool isVertical) :
     Window(parent, rect), idx(idx), isVertical(isVertical)
 {
-  trimBar = lv_obj_create(lvobj);
-  etx_solid_bg(trimBar, COLOR_THEME_SECONDARY1_INDEX);
-  etx_obj_add_style(trimBar, styles->rounded, LV_PART_MAIN);
-  if (isVertical) {
-    lv_obj_set_pos(trimBar, (SliderIcon::SLIDER_ICON_SIZE - TRIM_LINE_WIDTH) / 2,
-                   SliderIcon::SLIDER_ICON_SIZE / 2);
-    lv_obj_set_size(trimBar, TRIM_LINE_WIDTH,
-                    MainViewSlider::VERTICAL_SLIDERS_HEIGHT - SliderIcon::SLIDER_ICON_SIZE + 1);
-  } else {
-    lv_obj_set_pos(trimBar, SliderIcon::SLIDER_ICON_SIZE / 2,
-                   (SliderIcon::SLIDER_ICON_SIZE - TRIM_LINE_WIDTH) / 2);
-    lv_obj_set_size(trimBar, MainViewSlider::HORIZONTAL_SLIDERS_WIDTH - SliderIcon::SLIDER_ICON_SIZE + 1,
-                    TRIM_LINE_WIDTH);
-  }
+  SliderIcon::createTrack(this, isVertical, TRIM_LINE_WIDTH);
 
   trimIcon = new TrimIcon(this, isVertical);
 

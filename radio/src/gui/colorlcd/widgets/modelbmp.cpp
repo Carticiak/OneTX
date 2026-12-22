@@ -33,7 +33,6 @@ class ModelBitmapWidget : public Widget
                     int screenNum, int zoneNum) :
       Widget(factory, parent, rect, screenNum, zoneNum)
   {
-    etx_obj_add_style(lvobj, styles->bg_opacity_transparent, LV_PART_MAIN);
     etx_obj_add_style(lvobj, styles->bg_opacity_cover,
                       LV_PART_MAIN | ETX_STATE_BG_FILL);
 
@@ -93,7 +92,10 @@ class ModelBitmapWidget : public Widget
       lv_obj_set_pos(label->getLvObj(), 0, 0);
 
     // get fill color from options[3]
-    etx_bg_color_from_flags(lvobj, widgetData->options[3].value.unsignedValue);
+    if (widgetData->options[2].value.boolValue)
+      etx_bg_color_from_flags(lvobj, widgetData->options[3].value.unsignedValue);
+    else if (isCard())
+      etx_bg_color(lvobj, COLOR_THEME_PRIMARY2_INDEX);
 
     // Set background opacity from options[2]
     if (widgetData->options[2].value.boolValue)

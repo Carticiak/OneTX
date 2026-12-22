@@ -27,6 +27,7 @@
 #include "keyboard_base.h"
 #include "quick_menu.h"
 #include "pagegroup.h"
+#include "scroll_hint.h"
 
 PageHeader::PageHeader(Window* parent, EdgeTxIcon icon) :
     Window(parent, {0, 0, LCD_W, EdgeTxStyles::MENU_HEADER_HEIGHT})
@@ -110,6 +111,8 @@ Page::Page(EdgeTxIcon icon, PaddingSize padding, bool pauseRefresh) :
   pushLayer(true);
 
   body->padAll(padding);
+
+  scrollHint = new ScrollHint(this, body);
 }
 
 void Page::openMenu()
@@ -240,7 +243,5 @@ SubPage::SubPage(EdgeTxIcon icon, const char* title, const char* subtitle, Setup
 
 Window* SubPage::setupLine(const char* title, std::function<void(Window*, coord_t, coord_t)> createEdit, coord_t lblYOffset)
 {
-  auto w = new SetupLine(body, y, EDT_X, PAD_SMALL, title, createEdit, lblYOffset);
-  y += w->height();
-  return w;
+  return SetupLine::addToCard(card, body, y, EDT_X, PAD_SMALL, title, createEdit);
 }

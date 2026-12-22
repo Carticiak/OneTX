@@ -299,6 +299,7 @@ static SetupLineDef setupLines[] = {
     [](Window* parent, coord_t x, coord_t y) {
       auto curmod = modelslist.getCurrentModel();
       TextButton* btn = new TextButton(parent, {x, y, 0, 0}, modelslabels.getBulletLabelString(curmod, STR_UNLABELEDMODEL));
+      btn->setRowValue();
       btn->setPressHandler([=]() {
             Menu *menu = new Menu(true);
             menu->setTitle(STR_LABELS);
@@ -347,20 +348,45 @@ static SetupLineDef setupLines[] = {
   },
 };
 
+static std::string timerInfo(int n)
+{
+  auto& timer = g_model.timers[n];
+  std::string s = STR_TIMER_MODES[timer.mode];
+  if (timer.mode && timer.start) {
+    TimerOptions options;
+    options.options = SHOW_TIMER;
+    s = std::string(getTimerString(timer.start, options)) + "  " + s;
+  }
+  return s;
+}
+
 void ModelSetupPage::build(Window * window)
 {
   coord_t y = SetupLine::showLines(window, 0, PageGroup::EDT_X, padding, setupLines, DIM(setupLines));
+  const coord_t cardW = EdgeTxStyles::PAGE_W - padding * 2;
+  Window* w;
 
-  new SetupButtonGroup(window, {0, y, EdgeTxStyles::PAGE_W - padding * 2, 0}, nullptr, BTN_COLS, PAD_TINY, {
-    // Modules
-    {STR_DEF(STR_INTERNALRF), []() { new ModulePage(INTERNAL_MODULE); }, []() { return g_model.moduleData[INTERNAL_MODULE].type > 0; }},
-    {STR_DEF(STR_EXTERNALRF), []() { new ModulePage(EXTERNAL_MODULE); }, []() { return g_model.moduleData[EXTERNAL_MODULE].type > 0; }},
-    {STR_DEF(STR_TRAINER), []() { new TrainerPage(); }, []() { return g_model.trainerData.mode > 0; }},
-    // Timer buttons
-    {STR_DEF(STR_TIMER_1), []() { new TimerWindow(0); }, []() { return g_model.timers[0].mode > 0; }},
-    {STR_DEF(STR_TIMER_2), []() { new TimerWindow(1); }, []() { return g_model.timers[1].mode > 0; }},
-    {STR_DEF(STR_TIMER_3), []() { new TimerWindow(2); }, []() { return g_model.timers[2].mode > 0; }},
+  // Modules
+  w = new SetupButtonGroup(window, {0, y, cardW, 0}, nullptr, BTN_COLS, PAD_TINY, {
+    {STR_DEF(STR_INTERNALRF), []() { new ModulePage(INTERNAL_MODULE); }, nullptr, nullptr,
+     []() -> std::string { return STR_MODULE_PROTOCOLS[g_model.moduleData[INTERNAL_MODULE].type]; }},
+    {STR_DEF(STR_EXTERNALRF), []() { new ModulePage(EXTERNAL_MODULE); }, nullptr, nullptr,
+     []() -> std::string { return STR_MODULE_PROTOCOLS[g_model.moduleData[EXTERNAL_MODULE].type]; }},
+    {STR_DEF(STR_TRAINER), []() { new TrainerPage(); }, nullptr, nullptr,
+     []() -> std::string { return STR_VTRAINERMODES[g_model.trainerData.mode]; }},
+  }, BTN_H);
+  y += w->height() + SetupCard::GAP;
 
+  // Timers
+  w = new SetupButtonGroup(window, {0, y, cardW, 0}, nullptr, BTN_COLS, PAD_TINY, {
+    {STR_DEF(STR_TIMER_1), []() { new TimerWindow(0); }, nullptr, nullptr, []() { return timerInfo(0); }},
+    {STR_DEF(STR_TIMER_2), []() { new TimerWindow(1); }, nullptr, nullptr, []() { return timerInfo(1); }},
+    {STR_DEF(STR_TIMER_3), []() { new TimerWindow(2); }, nullptr, nullptr, []() { return timerInfo(2); }},
+  }, BTN_H);
+  y += w->height() + SetupCard::GAP;
+
+  // Options
+  new SetupButtonGroup(window, {0, y, cardW, 0}, nullptr, BTN_COLS, PAD_TINY, {
     {STR_DEF(STR_PREFLIGHT), []() { new PreflightChecks(); }},
     {STR_DEF(STR_TRIMS), []() { new TrimsSetup(); }},
     {STR_DEF(STR_THROTTLE_LABEL), []() { new ThrottleParams(); }},

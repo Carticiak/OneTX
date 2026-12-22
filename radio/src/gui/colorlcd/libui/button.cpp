@@ -120,6 +120,12 @@ TextButton::TextButton(Window* parent, const rect_t& rect, std::string text,
   lv_obj_center(label);
 }
 
+bool TextButton::setRowStyle()
+{
+  if (rowValue) etx_field_row_style(lvobj);
+  return rowValue;
+}
+
 void TextButton::setText(std::string value)
 {
   if (value != text) {

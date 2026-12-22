@@ -223,6 +223,12 @@ NumberEdit::NumberEdit(Window* parent, const rect_t& rect, int vmin, int vmax,
   update();
 }
 
+bool NumberEdit::setRowStyle()
+{
+  etx_field_row_style(lvobj);
+  return true;
+}
+
 void NumberEdit::openEdit()
 {
   if (onEditStart) onEditStart();

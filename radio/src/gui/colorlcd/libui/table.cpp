@@ -34,6 +34,7 @@ static void table_constructor(const lv_obj_class_t* class_p, lv_obj_t* obj)
 {
   etx_obj_add_style(obj, styles->pad_zero, LV_PART_MAIN);
   etx_font(obj, FONT_STD_INDEX);
+  etx_popup_card(obj, COLOR_THEME_PRIMARY2_INDEX);
 
   etx_scrollbar(obj);
 
@@ -108,6 +109,19 @@ void TableField::table_event(const lv_obj_class_t* class_p, lv_event_t* e)
             if (cols) {
               uint16_t row = dsc->id / cols;
               uint16_t col = dsc->id % cols;
+              if (cols == 1) {
+                // The card behind shows through, so its corners stay round.
+                // Rounded highlight, and no divider under the last line.
+                auto rect = dsc->rect_dsc;
+                bool highlighted =
+                    rect->bg_color.full != makeLvColor(COLOR_THEME_PRIMARY2).full;
+                if (highlighted)
+                  rect->radius = EdgeTxStyles::CORNER_RADIUS;
+                else
+                  rect->bg_opa = LV_OPA_TRANSP;
+                if (highlighted || row == lv_table_get_row_cnt(obj) - 1)
+                  rect->border_opa = LV_OPA_TRANSP;
+              }
               tf->onDrawBegin(row, col, dsc);
             }
           }

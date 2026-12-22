@@ -130,6 +130,15 @@ class MenuBody : public TableField
 
   int count() const { return lines.size(); }
 
+  // Show whole lines only, up to most of the screen height
+  void fitHeight()
+  {
+    lv_table_t* table = (lv_table_t*)lvobj;
+    if (table->row_cnt == 0 || table->row_h[0] <= 0) return;
+    coord_t rowH = table->row_h[0];
+    lv_obj_set_style_max_height(lvobj, LCD_H * 4 / 5 / rowH * rowH, LV_PART_MAIN);
+  }
+
   void onEvent(event_t event) override
   {
 #if defined(HARDWARE_KEYS)
@@ -276,9 +285,7 @@ class MenuBody : public TableField
 static void menu_content_constructor(const lv_obj_class_t* class_p,
                                      lv_obj_t* obj)
 {
-  etx_solid_bg(obj);
-  etx_obj_add_style(obj, styles->outline, LV_PART_MAIN);
-  etx_obj_add_style(obj, styles->outline_color_normal, LV_PART_MAIN);
+  etx_popup_card(obj, COLOR_THEME_PRIMARY2_INDEX);
 }
 
 static const lv_obj_class_t menu_content_class = {
@@ -310,14 +317,14 @@ class MenuWindowContent : public Window
 
     lv_obj_center(lvobj);
     setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_ZERO, w, LV_SIZE_CONTENT);
+    padAll(PAD_SMALL);
 
     header = new StaticText(this, {0, 0, LV_PCT(100), 0}, "", 
                             COLOR_THEME_QM_FG_INDEX);
-    etx_solid_bg(header->getLvObj(), COLOR_THEME_QM_BG_INDEX);
-    header->padAll(PAD_SMALL);
+    etx_popup_title(header->getLvObj());
     header->hide();
 
-    body = new MenuBody(this, rect_t{0, 0, w, LV_SIZE_CONTENT});
+    body = new MenuBody(this, rect_t{0, 0, (coord_t)(w - PAD_SMALL * 2), LV_SIZE_CONTENT});
     lv_obj_set_style_max_height(body->getLvObj(), LCD_H * 0.8, LV_PART_MAIN);
   }
 
@@ -334,6 +341,7 @@ class MenuWindowContent : public Window
 #endif
 
   void updateLines() { body->updateLines(); }
+  void fitHeight() { body->fitHeight(); }
   void removeLines() { body->removeLines(); }
   int count() { return body->count(); }
   int selection() { return body->selection(); }
@@ -370,14 +378,15 @@ void Menu::setToolbar(MenuToolbar* window)
 
 void Menu::updatePosition()
 {
+  content->fitHeight();
   if (toolbar) {
     coord_t cw = lv_obj_get_width(content->getLvObj());
     coord_t ch = lv_obj_get_height(content->getLvObj());
     coord_t tw = lv_obj_get_width(toolbar->getLvObj());
     coord_t th = max((coord_t)lv_obj_get_height(toolbar->getLvObj()), toolbar->height());
 
-    lv_obj_align(toolbar->getLvObj(), LV_ALIGN_CENTER, -cw / 2, 0);
-    lv_obj_align(content->getLvObj(), LV_ALIGN_CENTER, tw / 2, 0);
+    lv_obj_align(toolbar->getLvObj(), LV_ALIGN_CENTER, -(cw + PAD_SMALL) / 2, 0);
+    lv_obj_align(content->getLvObj(), LV_ALIGN_CENTER, (tw + PAD_SMALL) / 2, 0);
 
     toolbar->setHeight(max(ch, th));
     content->setHeight(max(ch, th));

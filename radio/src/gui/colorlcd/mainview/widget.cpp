@@ -163,6 +163,9 @@ Widget::Widget(const WidgetFactory* factory, Window* parent, const rect_t& rect,
   if (parent->isTopBar()) {
     fsAllowed = false;
     etx_header_tile(lvobj);
+  } else if (isCard()) {
+    etx_solid_bg(lvobj, COLOR_THEME_PRIMARY2_INDEX);
+    etx_obj_add_style(lvobj, styles->rounded, LV_PART_MAIN);
   }
 
   setPressHandler([&]() -> uint8_t {
@@ -173,10 +176,21 @@ Widget::Widget(const WidgetFactory* factory, Window* parent, const rect_t& rect,
   });
 }
 
+rect_t Widget::cardRect(const rect_t& zone)
+{
+  constexpr coord_t gap = PAD_SMALL;  // on each side
+  return {zone.x + gap, zone.y + gap, zone.w - gap * 2, zone.h - gap * 2};
+}
+
+bool Widget::isCard() const
+{
+  return !parent->isTopBar() && !factory->isLuaWidgetFactory();
+}
+
 LcdColorIndex Widget::defaultTextColor() const
 {
   if (parent->isTopBar()) return COLOR_THEME_QM_FG_INDEX;
-  if (MainWindow::instance()->hasBackgroundImage())
+  if (!isCard() && MainWindow::instance()->hasBackgroundImage())
     return COLOR_THEME_PRIMARY2_INDEX;
   return COLOR_THEME_PRIMARY1_INDEX;
 }
@@ -254,6 +268,7 @@ void Widget::setFullscreen(bool enable)
 
     updateZoneRect(parent->getRect(), false);
     setRect(parent->getRect());
+    if (isCard()) update();  // lay out for the larger size
 
     bringToTop();
 
@@ -405,5 +420,7 @@ Widget* WidgetFactory::create(Window* parent, const rect_t& rect,
     }
   }
 
+  if (!parent->isTopBar() && !isLuaWidgetFactory())
+    return createNew(parent, Widget::cardRect(rect), screenNum, zoneNum);
   return createNew(parent, rect, screenNum, zoneNum);
 }

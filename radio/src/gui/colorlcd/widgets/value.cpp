@@ -73,6 +73,12 @@ class ValueWidget : public Widget
     etx_font(value, FONT_XL_INDEX, ETX_STATE_XL_FONT);
     lv_label_set_text(value, "");
 
+    range = etx_label_create(lvobj, FONT_XS_INDEX);
+    lv_obj_add_flag(range, LV_OBJ_FLAG_HIDDEN);
+    etx_txt_color(range, COLOR_THEME_PRIMARY1_INDEX);
+    lv_obj_set_style_text_opa(range, LV_OPA_70, LV_PART_MAIN);
+    lv_label_set_text(range, "");
+
     if (parent->isTopBar()) {
       // Small label over a bold value, smaller again if it doesn't fit
       etx_font(label, FONT_XS_INDEX);
@@ -89,6 +95,75 @@ class ValueWidget : public Widget
     checkEvents();
   }
 
+  // On a card: small label, large value, and the lowest and highest value of a
+  // telemetry sensor if there is room.
+  void layoutCard(LcdFlags valAlign)
+  {
+    coord_t pad = cardPadding();
+    coord_t nameH = getFontHeight(FONT(XS));
+    coord_t w = width() - pad * 2;
+
+    auto field = (mixsrc_t)getPersistentData()->options[0].value.unsignedValue;
+    hasRange = field >= MIXSRC_FIRST_TELEM &&
+               height() - pad * 2 - nameH * 2 >= (coord_t)getFontHeight(FONT(XL));
+
+    cardTop = pad + nameH;
+    cardSpace = height() - pad * 2 - nameH * (hasRange ? 2 : 1);
+    cardWidth = w;
+
+    for (auto obj : {label, labelShadow}) {
+      etx_font(obj, FONT_XS_INDEX);
+      lv_obj_set_size(obj, w, nameH);
+      lv_obj_set_pos(obj, pad + (obj == labelShadow), pad + (obj == labelShadow));
+    }
+    for (auto obj : {value, valueShadow}) lv_obj_set_width(obj, w);
+
+    lv_obj_set_pos(range, pad, height() - pad - nameH);
+    lv_obj_set_size(range, w, nameH);
+    lv_obj_set_style_text_align(range,
+                                (valAlign == ALIGN_RIGHT)    ? LV_TEXT_ALIGN_RIGHT
+                                : (valAlign == ALIGN_CENTER) ? LV_TEXT_ALIGN_CENTER
+                                                             : LV_TEXT_ALIGN_LEFT,
+                                LV_PART_MAIN);
+    if (hasRange)
+      lv_obj_clear_flag(range, LV_OBJ_FLAG_HIDDEN);
+    else
+      lv_obj_add_flag(range, LV_OBJ_FLAG_HIDDEN);
+  }
+
+  void setCardValueText(std::string& text)
+  {
+    FontIndex font = FONT_XS_INDEX;
+    for (auto f : {FONT_LXL_INDEX, FONT_XL_INDEX, FONT_BOLD_INDEX}) {
+      LcdFlags flags = LcdFlags(f) << 8;
+      if (getFontHeight(flags) <= cardSpace && getTextWidth(text.c_str(), 0, flags) <= cardWidth) {
+        font = f;
+        break;
+      }
+    }
+    coord_t h = getFontHeight(LcdFlags(font) << 8);
+    for (auto obj : {value, valueShadow}) {
+      coord_t shift = obj == valueShadow ? 1 : 0;
+      if (font != cardFont) etx_font(obj, font);
+      lv_obj_set_height(obj, h);
+      lv_obj_set_pos(obj, cardPadding() + shift, cardTop + (cardSpace - h) / 2 + shift);
+      lv_label_set_text(obj, text.c_str());
+    }
+    cardFont = font;
+
+    if (hasRange) {
+      std::string getSensorCustomValue(uint8_t sensor, int32_t value, LcdFlags flags);
+      mixsrc_t field = getPersistentData()->options[0].value.unsignedValue;
+      uint8_t sensor = (field - MIXSRC_FIRST_TELEM) / 3;
+      mixsrc_t first = MIXSRC_FIRST_TELEM + sensor * 3;
+      std::string s;
+      if (telemetryItems[sensor].isAvailable())
+        s = std::string(STR_MIN) + " " + getSensorCustomValue(sensor, getValue(first + 1), 0) + "   " +
+            STR_MAX + " " + getSensorCustomValue(sensor, getValue(first + 2), 0);
+      lv_label_set_text(range, s.c_str());
+    }
+  }
+
   void setTopBarValueText(std::string& text)
   {
     bool small = getTextWidth(text.c_str(), 0, FONT(BOLD)) > width() - PAD_TINY * 2;
@@ -102,35 +177,6 @@ class ValueWidget : public Widget
     }
     lv_obj_set_pos(value, 0, y);
     lv_obj_set_pos(valueShadow, 1, y + 1);
-  }
-
-  void setValueText(std::string& text)
-  {
-    // Calculate font size and text position based on text width and window size
-    int fontSize = 0;
-    int w = getTextWidth(text.c_str(), 0, FONT(XL));
-    if ((height() >= H_CHK) && (w + valueX + 1 <= width())) {
-      fontSize = ETX_STATE_XL_FONT;
-    } else {
-      w = getTextWidth(text.c_str(), 0, FONT(L));
-      if (w + valueX + 1 <= width()) {
-        fontSize = ETX_STATE_L_FONT;
-      }
-    }
-    if (fontSize) {
-      lv_obj_add_state(value, fontSize);
-      lv_obj_add_state(valueShadow, fontSize);
-      lv_obj_set_pos(valueShadow, valueX + 1, valueY + 1);
-      lv_obj_set_pos(value, valueX, valueY);
-    } else {
-      lv_obj_clear_state(value, ETX_STATE_L_FONT | ETX_STATE_XL_FONT);
-      lv_obj_clear_state(valueShadow, ETX_STATE_L_FONT | ETX_STATE_XL_FONT);
-      lv_obj_set_pos(valueShadow, valueX + 1, valueY + 1 + PAD_SMALL);
-      lv_obj_set_pos(value, valueX, valueY + PAD_SMALL);
-    }
-  
-    lv_label_set_text(value, text.c_str());
-    lv_label_set_text(valueShadow, text.c_str());
   }
 
   void checkEvents() override
@@ -225,7 +271,7 @@ class ValueWidget : public Widget
       if (parent->isTopBar())
         setTopBarValueText(valueTxt);
       else
-        setValueText(valueTxt);
+        setCardValueText(valueTxt);
     }
   }
 
@@ -240,14 +286,17 @@ class ValueWidget : public Widget
   lv_obj_t* labelShadow;
   lv_obj_t* value;
   lv_obj_t* valueShadow;
+  lv_obj_t* range;
+  bool hasRange = false;
+  coord_t cardTop = 0;
+  coord_t cardSpace = 0;
+  coord_t cardWidth = 0;
+  FontIndex cardFont = FONTS_COUNT;
   LcdFlags valueFlags = 0;
   lv_coord_t valueX = 0;
   lv_coord_t valueY = VAL_Y1;
 
   static LAYOUT_VAL_SCALED(VAL_Y1, 14)
-  static LAYOUT_VAL_SCALED(VAL_Y2, 18)
-  static LAYOUT_VAL_SCALED(H_CHK, 50)
-  static LAYOUT_VAL_SCALED(W_CHK, 120)
 
   void update() override
   {
@@ -259,7 +308,12 @@ class ValueWidget : public Widget
     mixsrc_t field = widgetData->options[0].value.unsignedValue;
 
     // get color from options[1]
-    etx_txt_color_from_flags(label, textColor(widgetData->options[1].value.unsignedValue));
+    // The label uses the theme's accent unless the user picked a color
+    LcdFlags color = widgetData->options[1].value.unsignedValue;
+    if (isCard() && textColor(color) != color)
+      etx_txt_color(label, COLOR_THEME_SECONDARY1_INDEX);
+    else
+      etx_txt_color_from_flags(label, textColor(color));
     etx_txt_color_from_flags(value, textColor(widgetData->options[1].value.unsignedValue));
 
     // get label alignment from options[3]
@@ -272,18 +326,6 @@ class ValueWidget : public Widget
     lv_coord_t labelY = 0;
     valueX = 0;
     valueY = VAL_Y1;
-
-    // Get positions, alignment and value font size.
-    if (height() >= H_CHK) {
-      labelX = (lblAlign == ALIGN_LEFT)     ? PAD_SMALL
-               : (lblAlign == ALIGN_CENTER) ? -PAD_THREE
-                                            : -PAD_SMALL;
-      labelY = PAD_TINY;
-      valueX = (valAlign == ALIGN_LEFT)     ? PAD_SMALL
-               : (valAlign == ALIGN_CENTER) ? 1
-                                            : -PAD_SMALL;
-      valueY = VAL_Y2;
-    }
 
     if (parent->isTopBar()) {
       labelY = PAD_TINY;
@@ -309,10 +351,15 @@ class ValueWidget : public Widget
     lv_label_set_text(labelShadow, labelTxt);
 
     // Set label and value positions.
-    lv_obj_set_pos(labelShadow, labelX + 1, labelY + 1);
-    lv_obj_set_pos(label, labelX, labelY);
-    lv_obj_set_pos(valueShadow, valueX + 1, valueY + 1);
-    lv_obj_set_pos(value, valueX, valueY);
+    if (isCard()) {
+      layoutCard(valAlign);
+      lastValue = -10000;  // place the value again
+    } else {
+      lv_obj_set_pos(labelShadow, labelX + 1, labelY + 1);
+      lv_obj_set_pos(label, labelX, labelY);
+      lv_obj_set_pos(valueShadow, valueX + 1, valueY + 1);
+      lv_obj_set_pos(value, valueX, valueY);
+    }
 
     // Show / hide shadow
     if (widgetData->options[2].value.boolValue) {

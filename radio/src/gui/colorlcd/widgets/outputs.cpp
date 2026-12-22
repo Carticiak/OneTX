@@ -25,15 +25,13 @@
 
 constexpr int16_t OUTPUT_INVALID_VALUE = INT16_MIN;
 
-#define ETX_STATE_BG_FILL LV_STATE_USER_1
-
 class ChannelValue : public Window
 {
  public:
-  ChannelValue(Widget* parent, uint8_t col, uint8_t row, coord_t colWidth,
+  ChannelValue(Widget* parent, uint8_t col, uint8_t row, coord_t colWidth, coord_t rowHeight,
                uint8_t channel, LcdFlags txtColor, LcdFlags barColor) :
       Window(parent,
-             {col * colWidth, row * ROW_HEIGHT, colWidth - 1 + (colWidth & 1), (ROW_HEIGHT + 1)}),
+             {parent->cardPadding() + col * (colWidth + PAD_LARGE), PAD_SMALL + row * rowHeight, colWidth, (coord_t)min<int>(BAR_HEIGHT, rowHeight - 1)}),
       channel(channel), txtColor(txtColor), barColor(barColor)
   {
     setWindowFlag(NO_FOCUS);
@@ -45,8 +43,8 @@ class ChannelValue : public Window
 
   void delayedInit() override
   {
-    etx_obj_add_style(lvobj, styles->border_thin, LV_PART_MAIN);
-    etx_obj_add_style(lvobj, styles->border_color[COLOR_BLACK_INDEX], LV_PART_MAIN);
+    etx_solid_bg(lvobj, COLOR_THEME_SECONDARY2_INDEX);
+    lv_obj_set_style_radius(lvobj, PAD_SMALL, LV_PART_MAIN);
 
     padAll(PAD_ZERO);
 
@@ -57,25 +55,28 @@ class ChannelValue : public Window
     bar = lv_obj_create(lvobj);
     lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_clear_flag(bar, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_size(bar, 0, ROW_HEIGHT - 1);
+    lv_obj_set_style_radius(bar, PAD_SMALL, LV_PART_MAIN);
+    lv_obj_set_size(bar, 0, height());
     etx_bg_color_from_flags(bar, barColor);
 
     valueLabel = etx_label_create(lvobj, FONT_XS_INDEX);
     etx_obj_add_style(valueLabel, styles->text_align_right, LV_PART_MAIN);
     etx_txt_color_from_flags(valueLabel, txtColor);
     lv_obj_add_style(valueLabel, &style, LV_PART_MAIN);
+    lv_obj_set_style_pad_right(valueLabel, PAD_SMALL, LV_PART_MAIN);
     lv_label_set_text(valueLabel, "");
 
     chanLabel = etx_label_create(lvobj, FONT_XS_INDEX);
     etx_obj_add_style(chanLabel, styles->text_align_left, LV_PART_MAIN);
     etx_txt_color_from_flags(chanLabel, txtColor);
     lv_label_set_text(chanLabel, "");
+    lv_obj_set_x(chanLabel, PAD_SMALL);
 
     chanHasName = g_model.limitData[channel].name[0] != 0;
     setChannel();
 
     divPoints[0] = {(lv_coord_t)(width() / 2 - 1), 0};
-    divPoints[1] = {(lv_coord_t)(width() / 2 - 1), ROW_HEIGHT - 1};
+    divPoints[1] = {(lv_coord_t)(width() / 2 - 1), height()};
 
     auto divLine = lv_line_create(lvobj);
     lv_line_set_points(divLine, divPoints, 2);
@@ -120,7 +121,7 @@ class ChannelValue : public Window
       }
 
       const int lim = (g_model.extendedLimits ? (1024 * LIMIT_EXT_PERCENT / 100) : 1024);
-      uint16_t w = width() - PAD_TINY;
+      uint16_t w = width();
       int16_t scaledValue = divRoundClosest(w * limit<int16_t>(-lim, value, lim), lim * 2);
 
       if (scaledValue != lastScaledValue) {
@@ -130,7 +131,11 @@ class ChannelValue : public Window
         uint16_t x = value > 0 ? w / 2 : w / 2 - fillW + 1;
 
         lv_obj_set_pos(bar, x, 0);
-        lv_obj_set_size(bar, fillW, ROW_HEIGHT - 1);
+        lv_obj_set_size(bar, fillW, height());
+        if (fillW)
+          lv_obj_clear_flag(bar, LV_OBJ_FLAG_HIDDEN);
+        else
+          lv_obj_add_flag(bar, LV_OBJ_FLAG_HIDDEN);
       }
     }
 
@@ -143,7 +148,7 @@ class ChannelValue : public Window
     Window::checkEvents();
   }
 
-  static LAYOUT_VAL_SCALED(ROW_HEIGHT, 16)
+  static LAYOUT_VAL_SCALED(BAR_HEIGHT, 16)
 
  protected:
   uint8_t channel;
@@ -173,10 +178,6 @@ class OutputsWidget : public Widget
     lv_style_init(&style);
     lv_obj_add_style(lvobj, &style, LV_PART_MAIN);
 
-    etx_obj_add_style(lvobj, styles->bg_opacity_transparent, LV_PART_MAIN);
-    etx_obj_add_style(lvobj, styles->bg_opacity_cover,
-                      LV_PART_MAIN | ETX_STATE_BG_FILL);
-
     update();
   }
 
@@ -184,14 +185,11 @@ class OutputsWidget : public Widget
   {
     auto widgetData = getPersistentData();
 
-    // get background color from options[2]
-    etx_bg_color_from_flags(lvobj, widgetData->options[2].value.unsignedValue);
-
-    // Set background opacity from options[1]
+    // Card color, or the background color from options[2] if options[1] is set
     if (widgetData->options[1].value.boolValue)
-      lv_obj_add_state(lvobj, ETX_STATE_BG_FILL);
+      etx_bg_color_from_flags(lvobj, widgetData->options[2].value.unsignedValue);
     else
-      lv_obj_clear_state(lvobj, ETX_STATE_BG_FILL);
+      etx_bg_color(lvobj, COLOR_THEME_PRIMARY2_INDEX);
 
     if (height() <= SHOW_MIN_H || width() <= SHOW_MIN_W)
       return;
@@ -211,19 +209,24 @@ class OutputsWidget : public Widget
     // Get size
     if (width() != lastWidth) { lastWidth = width(); changed = true; }
     if (height() != lastHeight) { lastHeight = height(); changed = true; }
-    uint8_t n = lastHeight / ChannelValue::ROW_HEIGHT;
+    // As many channels as the whole zone holds, squeezed slightly to fit the card
+    coord_t pad = cardPadding() * 2;
+    coord_t space = lastHeight - PAD_SMALL * 2 + 1;
+    uint8_t n = (lastHeight + PAD_SMALL * 2) / ChannelValue::BAR_HEIGHT;
+    while (n > 1 && space / n < ChannelValue::BAR_HEIGHT * 7 / 8) n -= 1;
     if (n != rows) { rows = n; changed = true; }
     n = (lastWidth > COLS_MIN_W) ? 2 : 1;
     if (n != cols) { cols = n; changed = true; }
 
     if (changed) {
       clear();
-      coord_t colWidth = lastWidth / cols;
+      coord_t colWidth = (lastWidth - pad - (cols - 1) * PAD_LARGE) / cols;
+      coord_t rowHeight = min<int>(space / rows, ChannelValue::BAR_HEIGHT + PAD_TINY);
       uint8_t chan = firstChan;
       for (uint8_t c = 0; c < cols && chan <= MAX_OUTPUT_CHANNELS; c += 1) {
         for (uint8_t r = 0; r < rows && chan <= MAX_OUTPUT_CHANNELS;
              r += 1, chan += 1) {
-          new ChannelValue(this, c, r, colWidth, chan - 1, txtColor, barColor);
+          new ChannelValue(this, c, r, colWidth, rowHeight, chan - 1, txtColor, barColor);
         }
       }
     }

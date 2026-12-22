@@ -56,10 +56,13 @@ class ChoiceBase : public FormField
 
   void setPopupWidth(coord_t w) { popupWidth = w; }
 
+  bool setRowStyle() override;
+
   static LAYOUT_VAL_SCALED(ICON_W, 18)
 
  protected:
   lv_obj_t *label;
+  lv_obj_t *image;
   coord_t popupWidth = 0;
   int vmin = 0;
   int vmax = 0;

@@ -220,7 +220,8 @@ void RadioSdManagerPage::build(Window * window)
   coord_t browserWidth = LANDSCAPE ? window->width() * 3 / 5 : window->width();
   coord_t browserHeight = LANDSCAPE ? window->height() : window->height() * 2 / 3;
 
-  browser = new FileBrowser(window, {0, 0, browserWidth, browserHeight}, ROOT_PATH);
+  // A card with a gap around it
+  browser = new FileBrowser(window, {PAD_SMALL, PAD_SMALL, browserWidth - PAD_SMALL * 2, browserHeight - PAD_SMALL * 2}, ROOT_PATH);
   browser->adjustWidth();
 
   coord_t previewX = (LANDSCAPE ? browserWidth : 0) + PAD_TINY;
@@ -258,6 +259,11 @@ void RadioSdManagerPage::build(Window * window)
       }
   });
   browser->refresh();
+
+  // End the list on a whole line
+  lv_table_t* table = (lv_table_t*)browser->getLvObj();
+  if (table->row_cnt > 0 && table->row_h[0] > 0)
+    browser->setHeight(browser->height() / table->row_h[0] * table->row_h[0]);
 }
 
 void RadioSdManagerPage::checkEvents()

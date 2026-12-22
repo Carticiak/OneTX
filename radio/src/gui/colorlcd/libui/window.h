@@ -173,6 +173,10 @@ class Window
   inline lv_obj_t *getLvObj() { return lvobj; }
 
   virtual bool isTopBar() { return false; }
+
+  // Restyle a field as the plain value at the right of a settings row.
+  // Returns true if the row should show an arrow after it.
+  virtual bool setRowStyle() { return false; }
   virtual bool isWidgetsContainer() { return false; }
   virtual bool isNavWindow() { return false; }
   virtual bool isPageGroup() { return false; }
@@ -267,17 +271,52 @@ struct PageButtonDef {
   std::function<void()> createPage;
   std::function<bool()> isActive;
   std::function<bool()> enabled;
+  std::function<std::string()> getValue;  // shown at the right of the row
 
   PageButtonDef(
                 STR_TYP title,
                 std::function<void()> createPage,
                 std::function<bool()> isActive = nullptr,
-                std::function<bool()> enabled = nullptr) :
-    title(title), createPage(std::move(createPage)), isActive(std::move(isActive)), enabled(std::move(enabled))
+                std::function<bool()> enabled = nullptr,
+                std::function<std::string()> getValue = nullptr) :
+    title(title), createPage(std::move(createPage)), isActive(std::move(isActive)), enabled(std::move(enabled)),
+    getValue(std::move(getValue))
   {}
 };
 
-class SetupButtonGroup : public Window
+// Rounded card holding a column of settings rows
+class SetupCard : public Window
+{
+ public:
+  SetupCard(Window* parent, const rect_t& rect);
+
+#if defined(DEBUG_WINDOWS)
+  std::string getName() const override { return "SetupCard"; }
+#endif
+
+  void addTitle(const char* title);
+
+  // Called by each row: adds up the height, and returns whether the row needs
+  // a divider above it.
+  bool addRow(coord_t height);
+
+  coord_t contentHeight() const { return contentH; }
+
+  static constexpr coord_t PAD = PAD_OUTLINE + 1;  // room for a row's focus outline
+  static constexpr coord_t GAP = PAD_LARGE;        // between cards
+  static constexpr coord_t ROW_PAD = PAD_LARGE;
+
+  // Add the arrow and the divider of a row
+  static void addArrow(lv_obj_t* row);
+  static void addDivider(lv_obj_t* row, coord_t width);
+
+ protected:
+  coord_t contentH = PAD * 2;
+  bool hasRow = false;
+};
+
+// Rows that each open a page
+class SetupButtonGroup : public SetupCard
 {
  public:
   typedef std::list<PageButtonDef> PageDefs;
@@ -293,6 +332,8 @@ struct SetupLineDef {
   std::function<void(Window*, coord_t, coord_t)> createEdit;
 };
 
+// One settings row: label on the left, field on the right. In a SetupCard it is
+// added below the previous row.
 class SetupLine : public Window
 {
  public:
@@ -301,5 +342,14 @@ class SetupLine : public Window
 
   static coord_t showLines(Window* parent, coord_t y, coord_t col2, PaddingSize padding, SetupLineDef* setupLines, int lineCount);
 
+  static SetupLine* addToCard(SetupCard*& card, Window* parent, coord_t& y, coord_t col2, PaddingSize padding,
+                              const char* title, std::function<void(Window*, coord_t, coord_t)> createEdit);
+
+  static constexpr coord_t ROW_H = EdgeTxStyles::UI_ELEMENT_HEIGHT + PAD_TINY * 2;
+
+  // A tap anywhere on the row opens its field
+  void onClicked() override;
+
  protected:
+  Window* field = nullptr;
 };

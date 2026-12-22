@@ -113,6 +113,14 @@ class Widget : public ButtonBase
   virtual void foreground() {}
 
   // Update widget 'zone' data (for Lua widgets)
+  // Built-in widgets on the main screen are cards with a gap between them.
+  // Lua widgets keep the whole zone and draw their own background.
+  static rect_t cardRect(const rect_t& zone);
+  bool isCard() const;
+
+  // Space between the edge and the contents of a card, less on small ones
+  coord_t cardPadding() const { return height() >= LAYOUT_SCALE(70) ? PAD_LARGE + PAD_TINY : PAD_SMALL; }
+
   virtual void updateZoneRect(rect_t rect, bool updateUI = true)
   {
     if (updateUI) update();

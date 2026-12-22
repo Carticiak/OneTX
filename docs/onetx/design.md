@@ -61,7 +61,7 @@ Header bars use QM_BG with a SECONDARY2 line under them (`etx_header_bar()`), an
 
 Everything on a header bar is a tile (`etx_header_tile()`): QM_FG at 13% over the bar, sized by `HEADER_TILE` with `HEADER_GAP` on every side (52 and 5 on the MK3).
 
-Widget text left at the default PRIMARY2 is swapped for a readable color: QM_FG in the top bar, PRIMARY1 on the main screen, or PRIMARY2 when the theme has a background picture. Colors the user picked themselves are kept. Lua widgets get the same swap in the top bar only.
+Widget text left at the default PRIMARY2 is swapped for a readable color: QM_FG in the top bar, PRIMARY1 on the main screen, (built-in widgets sit on a card, so a background picture no longer matters). Colors the user picked themselves are kept. Lua widgets get the same swap in the top bar only.
 
 Known gaps:
 - Lua widgets on the main screen that draw in PRIMARY2 are dark on dark in BurntKermit.
@@ -82,3 +82,20 @@ On every radio the Manage Models page looks like a phone's app drawer: tiles acr
 - Labels and sorting are in a panel opened from a button: in the header on landscape screens, at the bottom on portrait ones. The button shows the active filter and is highlighted while models are filtered.
 - Everything the old side list did is still there: combining labels, and long press to rename, delete or move a label. Page keys step through "all models" and each label.
 - The four stock layouts remain: large tiles, small tiles, columns of names, and a list.
+
+## Settings pages
+
+Settings are rows on rounded cards (`SetupCard`, `SetupLine`, `SetupButtonGroup`): name on the left, value or control on the right, an inset divider between rows, an arrow on rows that open a page. The whole row can be tapped. `ScrollHint` hides rows that would be cut in half and shows the down arrow until the end of the page.
+
+## Main screen
+
+- Built-in widgets are PRIMARY2 cards (`Widget::isCard()`), inset by PAD_SMALL inside their zone. Zone sizes are unchanged. Lua widgets get the whole zone and no card, because they draw their own background.
+- Timer: name, time, start value and mode, and a bar for the time left (or used, with "show elapsed"). Smaller cards drop the bar first, then the start value.
+- Value: small name, the largest number that fits, and minimum and maximum for telemetry sensors when there's room.
+- Gauge: number and bar. Outputs: one rounded bar per channel, as many channels as stock where they fit.
+- Trims are thick tracks with grip lines on the thumb, sliders thin tracks with a smaller thumb. On 800-wide screens they are as long as the cards beside them.
+- The flight mode is a small card between the bottom trims: number and name, or only the name on portrait screens. Stock shows nothing for unnamed modes; here the number shows.
+
+## Pop-ups
+
+Menus, dialogs and the EdgeTX-button menu are rounded cards over the dimmed page (`etx_popup_card()`, `etx_popup_title()`), with a rounded FOCUS highlight. Single-column lists (`TableField`) look the same everywhere. Menus end on a whole line.

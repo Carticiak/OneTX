@@ -34,7 +34,7 @@ class BaseDialogForm : public Window
     etx_scrollbar(lvobj);
     padAll(PAD_TINY);
     if (flexLayout)
-      setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_ZERO, width, LV_SIZE_CONTENT);
+      setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_TINY, width, LV_SIZE_CONTENT);
   }
 
  protected:
@@ -48,14 +48,13 @@ BaseDialog::BaseDialog(const char* title,
 {
   auto content = new Window(this, rect_t{});
   content->setWindowFlag(OPAQUE);
-  content->padAll(PAD_ZERO);
-  content->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_ZERO, width, LV_SIZE_CONTENT);
-  etx_solid_bg(content->getLvObj());
+  content->padAll(PAD_SMALL);
+  content->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_ZERO, width + PAD_SMALL * 2, LV_SIZE_CONTENT);
+  etx_popup_card(content->getLvObj(), COLOR_THEME_SECONDARY3_INDEX);
   lv_obj_center(content->getLvObj());
 
   header = new StaticText(content, {0, 0, LV_PCT(100), 0}, title ? title : "", COLOR_THEME_QM_FG_INDEX);
-  etx_solid_bg(header->getLvObj(), COLOR_THEME_QM_BG_INDEX);
-  header->padAll(PAD_SMALL);
+  etx_popup_title(header->getLvObj());
   header->show(title != nullptr);
 
   form = new BaseDialogForm(content, width, flexLayout);
@@ -183,13 +182,12 @@ LabelDialog::LabelDialog(const char *label, int length, const char* title,
   form->padAll(PAD_ZERO);
   form->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_ZERO, LCD_W * 0.8,
                       LV_SIZE_CONTENT);
-  etx_solid_bg(form->getLvObj());
+  etx_popup_card(form->getLvObj(), COLOR_THEME_SECONDARY3_INDEX);
   lv_obj_center(form->getLvObj());
 
   auto hdr = new StaticText(form, {0, 0, LV_PCT(100), 0}, title,
                             COLOR_THEME_QM_FG_INDEX);
-  etx_solid_bg(hdr->getLvObj(), COLOR_THEME_QM_BG_INDEX);
-  hdr->padAll(PAD_MEDIUM);
+  etx_popup_title(hdr->getLvObj());
 
   auto box = new Window(form, rect_t{});
   box->padAll(PAD_MEDIUM);

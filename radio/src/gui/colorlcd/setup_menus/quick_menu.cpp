@@ -229,12 +229,20 @@ QuickMenu::QuickMenu() :
 
   Window* w = new Window(this, {QM_X, QM_Y, QM_W, QM_H});
 
+#if VERSION_MAJOR == 2
+  etx_obj_add_style(w->getLvObj(), styles->bg_opacity_cover, LV_PART_MAIN);
+#else
   etx_obj_add_style(w->getLvObj(), styles->bg_opacity_90, LV_PART_MAIN);
+#endif
   etx_bg_color(w->getLvObj(), COLOR_THEME_QM_BG_INDEX);
 
+#if VERSION_MAJOR == 2
+  etx_obj_add_style(w->getLvObj(), styles->rounded, LV_PART_MAIN);
+#else
   auto sep = lv_obj_create(w->getLvObj());
   etx_solid_bg(sep, COLOR_THEME_QM_FG_INDEX);
   lv_obj_set_size(sep, QM_W, PAD_THREE);
+#endif
 
   auto mask = getBuiltinIcon(ICON_TOP_LOGO);
   new StaticIcon(w, (QM_W - mask->width) / 2, 0, ICON_TOP_LOGO, COLOR_THEME_QM_FG_INDEX);

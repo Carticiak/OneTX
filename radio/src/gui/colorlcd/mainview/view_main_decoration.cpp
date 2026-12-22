@@ -38,6 +38,13 @@ ViewMainDecoration::ViewMainDecoration(Window* parent, bool showTrims, bool show
   w_bl = layoutBox(parent, LV_ALIGN_BOTTOM_LEFT, LV_FLEX_FLOW_COLUMN);
   w_br = layoutBox(parent, LV_ALIGN_BOTTOM_RIGHT, LV_FLEX_FLOW_COLUMN);
 
+#if WIDE_LAYOUT
+  // Line the bottom trims and sliders up with the cards above them
+  constexpr coord_t inset = SliderIcon::SLIDER_ICON_SIZE * 2 + PAD_MEDIUM - PAD_TINY;
+  lv_obj_set_x(w_bl->getLvObj(), inset);
+  lv_obj_set_x(w_br->getLvObj(), -inset);
+#endif
+
   w_bc = layoutBox(parent, LV_ALIGN_BOTTOM_MID, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(w_bc->getLvObj(), LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_SPACE_AROUND);
 
@@ -47,6 +54,8 @@ ViewMainDecoration::ViewMainDecoration(Window* parent, bool showTrims, bool show
     createFlightMode(w_bc);
   if (this->showSliders)
     createSliders(w_ml, w_mr, w_bl, w_bc, w_br);
+  if (!has6POS && this->showTrims && this->showSliders)
+    lv_obj_set_y(w_bc->getLvObj(), -(SliderIcon::SLIDER_ICON_SIZE * 2 - EdgeTxStyles::STD_FONT_HEIGHT) / 2);
 }
 
 Window* ViewMainDecoration::layoutBox(Window* parent, lv_align_t align,
@@ -237,8 +246,16 @@ void ViewMainDecoration::createTrims(Window* ml, Window* mr, Window* bl, Window*
 void ViewMainDecoration::createFlightMode(Window* bc)
 {
   std::function<std::string()> getFM = []() -> std::string {
-      return stringFromNtString(g_model.flightModeData[mixerCurrentFlightMode].name);
+      auto name = stringFromNtString(g_model.flightModeData[mixerCurrentFlightMode].name);
+      auto fm = std::string("FM") + std::to_string(mixerCurrentFlightMode);
+      if (name.empty()) return fm;
+      // Not enough width for both between the trims on a portrait screen
+      return PORTRAIT ? name : fm + "  " + name;
   };
 
   flightMode = new DynamicText(bc, rect_t{}, getFM, COLOR_THEME_SECONDARY1_INDEX);
+  auto chip = flightMode->getLvObj();
+  etx_solid_bg(chip, COLOR_THEME_PRIMARY2_INDEX);
+  etx_obj_add_style(chip, styles->rounded, LV_PART_MAIN);
+  lv_obj_set_style_pad_hor(chip, PAD_LARGE, LV_PART_MAIN);
 }

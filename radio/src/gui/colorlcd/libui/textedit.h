@@ -35,6 +35,7 @@ class TextEdit : public TextButton
 
   void preview(bool edited, char* text, uint8_t length);
   void update();
+  bool setRowStyle() override;
 
  protected:
   std::function<void(void)> updateHandler = nullptr;

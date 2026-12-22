@@ -72,9 +72,7 @@ MenuToolbar::MenuToolbar(Choice* choice, Menu* menu, const int columns) :
 
   padAll(PAD_SMALL);
 
-  etx_solid_bg(lvobj);
-  etx_obj_add_style(lvobj, styles->outline, LV_PART_MAIN);
-  etx_obj_add_style(lvobj, styles->outline_color_normal, LV_PART_MAIN);
+  etx_popup_card(lvobj, COLOR_THEME_PRIMARY2_INDEX);
 
   setWidth((MENUS_TOOLBAR_BUTTON_WIDTH + PAD_SMALL) * columns + PAD_SMALL);
 

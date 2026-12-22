@@ -68,6 +68,7 @@ void WidgetsContainer::updateZones()
   for (int i = 0; i < zoneCount; i++) {
     if (widgets[i]) {
       auto zone = getZone(i);
+      if (widgets[i]->isCard()) zone = Widget::cardRect(zone);
       widgets[i]->setRect(zone);
       widgets[i]->updateZoneRect(zone);
     }

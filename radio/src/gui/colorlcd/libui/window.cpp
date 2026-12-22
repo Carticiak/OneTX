@@ -555,105 +555,220 @@ NavWindow::NavWindow(Window *parent, const rect_t &rect,
   setWindowFlag(OPAQUE);
 }
 
-class SetupTextButton : public TextButton
+//-----------------------------------------------------------------------------
+
+SetupCard::SetupCard(Window* parent, const rect_t& rect) : Window(parent, rect)
+{
+  setWindowFlag(NO_FOCUS);
+  lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_SCROLLABLE);
+  etx_solid_bg(lvobj, COLOR_THEME_PRIMARY2_INDEX);
+  etx_obj_add_style(lvobj, styles->rounded, LV_PART_MAIN);
+  lv_obj_set_style_pad_all(lvobj, PAD, LV_PART_MAIN);
+  lv_obj_set_flex_flow(lvobj, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(lvobj, 0, LV_PART_MAIN);
+  lv_obj_set_height(lvobj, LV_SIZE_CONTENT);
+}
+
+void SetupCard::addTitle(const char* title)
+{
+  auto label = etx_label_create(lvobj, FONT_XS_INDEX);
+  etx_txt_color(label, COLOR_THEME_SECONDARY1_INDEX);
+  lv_obj_set_style_pad_left(label, ROW_PAD, LV_PART_MAIN);
+  lv_obj_set_style_pad_top(label, PAD_MEDIUM, LV_PART_MAIN);
+  lv_label_set_text(label, title);
+  contentH += getFontHeight(FONT(XS)) + PAD_MEDIUM;
+}
+
+bool SetupCard::addRow(coord_t height)
+{
+  bool divider = hasRow;
+  hasRow = true;
+  contentH += height;
+  return divider;
+}
+
+void SetupCard::addArrow(lv_obj_t* row)
+{
+  auto arrow = etx_label_create(row);
+  etx_txt_color(arrow, COLOR_THEME_PRIMARY1_INDEX);
+  lv_obj_set_style_text_opa(arrow, LV_OPA_50, LV_PART_MAIN);
+  lv_label_set_text(arrow, LV_SYMBOL_RIGHT);
+}
+
+void SetupCard::addDivider(lv_obj_t* row, coord_t width)
+{
+  auto line = lv_obj_create(row);
+  lv_obj_add_flag(line, LV_OBJ_FLAG_IGNORE_LAYOUT);
+  lv_obj_clear_flag(line, LV_OBJ_FLAG_CLICKABLE);
+  etx_solid_bg(line, COLOR_THEME_SECONDARY2_INDEX);
+  lv_obj_set_size(line, width - ROW_PAD * 2, 1);
+  lv_obj_align(line, LV_ALIGN_TOP_LEFT, 0, 0);
+}
+
+static void set_row_layout(lv_obj_t* row)
+{
+  lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_hor(row, SetupCard::ROW_PAD, LV_PART_MAIN);
+  lv_obj_set_style_pad_ver(row, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_column(row, PAD_MEDIUM, LV_PART_MAIN);
+}
+
+class SetupNavRow : public TextButton
 {
  public:
-  SetupTextButton(Window* parent, const rect_t& rect, PageButtonDef& entry) :
-      TextButton(parent, rect, STR_VAL(entry.title))
+  SetupNavRow(SetupCard* parent, const rect_t& rect, PageButtonDef& entry) :
+      TextButton(parent, rect, STR_VAL(entry.title)), entry(entry)
   {
+    // The card is already behind it, and a background would cut the focus
+    // outline of the row above
+    etx_obj_add_style(lvobj, styles->border_color[COLOR_THEME_PRIMARY2_INDEX], LV_PART_MAIN);
+    etx_obj_add_style(lvobj, styles->bg_opacity_transparent, LV_PART_MAIN);
+    etx_obj_add_style(lvobj, styles->bg_opacity_cover, LV_STATE_CHECKED);
+    set_row_layout(lvobj);
+    lv_obj_set_style_pad_hor(lvobj, SetupCard::ROW_PAD - PAD_BORDER, LV_PART_MAIN);
+    etx_txt_color(label, COLOR_THEME_PRIMARY1_INDEX);
+    lv_obj_set_flex_grow(label, 1);
+
+    if (this->entry.getValue) {
+      value = etx_label_create(lvobj);
+      etx_txt_color(value, COLOR_THEME_PRIMARY1_INDEX);
+      lv_obj_set_style_text_opa(value, LV_OPA_70, LV_PART_MAIN);
+      lv_label_set_text(value, "");
+    }
+
+    SetupCard::addArrow(lvobj);
+    if (parent->addRow(rect.h)) {
+      divider = true;
+      SetupCard::addDivider(lvobj, width());
+    }
+
     setPressHandler([=] {
-      entry.createPage();
+      this->entry.createPage();
       return 0;
     });
-    setCheckHandler([=]() {
-      if (entry.isActive) check(entry.isActive());
-      if (entry.enabled) show(entry.enabled());
-    });
-    setWrap();
+    update();
+  }
+
+  void checkEvents() override
+  {
+    update();
+    TextButton::checkEvents();
   }
 
  protected:
+  PageButtonDef entry;
+  lv_obj_t* value = nullptr;
+  std::string valueText;
+  bool divider = false;
+
+  void update()
+  {
+    if (value) {
+      auto text = entry.getValue();
+      if (text != valueText) {
+        valueText = text;
+        lv_label_set_text(value, text.c_str());
+      }
+    } else if (entry.isActive) {
+      check(entry.isActive());
+    }
+    if (entry.enabled) show(entry.enabled());
+  }
 };
 
 SetupButtonGroup::SetupButtonGroup(Window* parent, const rect_t& rect, const char* title, int cols,
                                    PaddingSize padding, PageDefs pages, coord_t btnHeight) :
-    Window(parent, rect)
+    SetupCard(parent, rect)
 {
-  padAll(padding);
+  if (title) addTitle(title);
+  for (auto& entry : pages)
+    new SetupNavRow(this, {0, 0, rect.w - PAD * 2, SetupLine::ROW_H}, entry);
 
-  coord_t buttonWidth = (width() - PAD_SMALL * (cols + 1) - PAD_TINY * 2) / cols;
-
-  int rows = (pages.size() + cols - 1) / cols;
-  int height = rows * btnHeight + (rows - 1) * PAD_MEDIUM + PAD_TINY * 2;
-  if (title) {
-    height += EdgeTxStyles::STD_FONT_HEIGHT + PAD_TINY;
-  }
-  setHeight(height);
-
-  if (title)
-    new Subtitle(this, title);
-
-  int n = 0;
-  int remaining = pages.size();
-  coord_t yo = title ? EdgeTxStyles::STD_FONT_HEIGHT + PAD_TINY : 0;
-  coord_t xw = buttonWidth + PAD_SMALL;
-  coord_t xo = (width() - (cols * xw - PAD_SMALL)) / 2;
-  coord_t x, y;
-  for (auto& entry : pages) {
-    if (remaining < cols && (n % cols == 0)) {
-      coord_t space = ((cols - remaining) * xw) / (remaining + 1);
-      xw += space;
-      xo += space;
-    }
-    x = xo + (n % cols) * xw;
-    y = yo + (n / cols) * (btnHeight + PAD_MEDIUM);
-
-    new SetupTextButton(this, {x, y, buttonWidth, btnHeight}, entry);
-    n += 1;
-    remaining -= 1;
-  }
+  // Position of what follows on pages without automatic layout
+  this->rect.h = contentHeight();
 }
+
+//-----------------------------------------------------------------------------
 
 SetupLine::SetupLine(Window* parent, coord_t y, coord_t col2, PaddingSize padding, const char* title,
                     std::function<void(Window*, coord_t, coord_t)> createEdit, coord_t lblYOffset) :
-    Window(parent, {0, y, parent->width() - padding * 2, 0})
+    Window(parent, {0, y, parent->width() - padding * 2, ROW_H})
 {
   padAll(PAD_ZERO);
-  coord_t titleY = PAD_LARGE + lblYOffset;
-  coord_t titleH = EdgeTxStyles::STD_FONT_HEIGHT;
-  coord_t h = EdgeTxStyles::UI_ELEMENT_HEIGHT + PAD_TINY * 2 + lblYOffset * 2;
-  if (createEdit) {
-    coord_t editY = PAD_TINY;
-    coord_t lblWidth = col2 - PAD_SMALL - PAD_TINY;
-    if (title) {
-      if (getTextWidth(title) >= lblWidth) {
-        h += PAD_MEDIUM;
-        titleY = 0;
-        titleH = EdgeTxStyles::UI_ELEMENT_HEIGHT + PAD_TINY + PAD_LARGE;
-        editY = PAD_SMALL + 1;
-      }
-      new StaticText(this, {PAD_TINY, titleY, lblWidth, titleH}, title);
-    }
-    setHeight(h);
-    createEdit(this, col2, editY);
-  } else {
-    setHeight(h);
-    new StaticText(this, {0, titleY, 0, titleH}, title, COLOR_THEME_PRIMARY1_INDEX, FONT(BOLD));
+  lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_SCROLLABLE);
+
+  if (!title) {
+    // The field takes the whole row and sets the height
+    if (createEdit) createEdit(this, col2, PAD_TINY);
+    return;
   }
+
+  set_row_layout(lvobj);
+
+  if (getTextWidth(title) >= col2 - PAD_SMALL - PAD_TINY)
+    setHeight(ROW_H + EdgeTxStyles::STD_FONT_HEIGHT - PAD_MEDIUM);
+
+  auto label = etx_label_create(lvobj);
+  etx_txt_color(label, COLOR_THEME_PRIMARY1_INDEX);
+  lv_label_set_long_mode(label, LV_LABEL_LONG_WRAP);
+  lv_label_set_text(label, title);
+  lv_obj_set_flex_grow(label, 1);
+
+  if (!createEdit) return;
+  createEdit(this, col2, PAD_TINY);
+
+  bool arrow = false;
+  for (auto child : children)
+    if (child->setRowStyle()) arrow = true;
+  if (children.size() == 1) {
+    field = children.front();
+    if (arrow) SetupCard::addArrow(lvobj);
+  }
+}
+
+void SetupLine::onClicked()
+{
+  if (field && lv_obj_has_state(field->getLvObj(), LV_STATE_DISABLED)) return;
+  if (field)
+    field->onClicked();
+  else
+    Window::onClicked();
+}
+
+// Add a row to the card, or start a new card for a heading (a row without a field)
+SetupLine* SetupLine::addToCard(SetupCard*& card, Window* parent, coord_t& y, coord_t col2, PaddingSize padding,
+                                const char* title, std::function<void(Window*, coord_t, coord_t)> createEdit)
+{
+  if (!card || (!createEdit && card->contentHeight() > SetupCard::PAD * 2)) {
+    if (card) y += card->contentHeight() + SetupCard::GAP;
+    card = new SetupCard(parent, {0, y, parent->width() - padding * 2, 0});
+    lv_obj_set_height(card->getLvObj(), LV_SIZE_CONTENT);
+  }
+
+  if (!createEdit) {
+    if (title) card->addTitle(title);
+    return nullptr;
+  }
+
+  auto line = new SetupLine(card, 0, col2, PAD_ZERO, title, createEdit);
+  line->setWidth(card->width() - SetupCard::PAD * 2);
+  if (card->addRow(line->height()) && title)
+    SetupCard::addDivider(line->getLvObj(), line->width());
+  return line;
 }
 
 coord_t SetupLine::showLines(Window* parent, coord_t y, coord_t col2, PaddingSize padding, SetupLineDef* setupLines, int lineCount)
 {
-  Window* w;
+  SetupCard* card = nullptr;
 
-  for (int i = 0; i < lineCount; i += 1) {
+  for (int i = 0; i < lineCount; i += 1)
 #if !defined(ALL_LANGS)
-    w = new SetupLine(parent, y, col2, padding, setupLines[i].title, setupLines[i].createEdit);
+    addToCard(card, parent, y, col2, padding, setupLines[i].title, setupLines[i].createEdit);
 #else
-    w = new SetupLine(parent, y, col2, padding, setupLines[i].title ? setupLines[i].title() : nullptr, setupLines[i].createEdit);
+    addToCard(card, parent, y, col2, padding, setupLines[i].title ? setupLines[i].title() : nullptr, setupLines[i].createEdit);
 #endif
-    y += w->height() + padding;
-  }
 
+  if (card) y += card->contentHeight() + SetupCard::GAP;
   return y;
 }

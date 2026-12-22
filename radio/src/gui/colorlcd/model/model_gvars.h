@@ -30,6 +30,7 @@ class ModelGVarsPage : public PageGroupItem
   ModelGVarsPage(PageDef& pageDef);
 
   void cleanup() override;
+  coord_t topInset() const override { return hdr ? hdr->height() : 0; }
 
  protected:
   Window* hdr = nullptr;

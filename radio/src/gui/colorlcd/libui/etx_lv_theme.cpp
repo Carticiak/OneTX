@@ -52,7 +52,7 @@ LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::fg_opacity_cover, LV_STYLE_OPA,
                            LV_OPA_COVER);
 
 // Corner rounding (button, edit box, etc)
-LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::rounded, LV_STYLE_RADIUS, LAYOUT_SCALE(7));
+LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::rounded, LV_STYLE_RADIUS, EdgeTxStyles::CORNER_RADIUS);
 
 // Toggle switch and slider knob rounding
 LV_STYLE_CONST_SINGLE_INIT(EdgeTxStyles::circle, LV_STYLE_RADIUS,
@@ -419,6 +419,20 @@ void etx_solid_bg(lv_obj_t* obj, LcdColorIndex bg_color,
   etx_obj_add_style(obj, styles->bg_opacity_cover, selector);
 }
 
+void etx_popup_card(lv_obj_t* obj, LcdColorIndex bg)
+{
+  etx_solid_bg(obj, bg);
+  etx_obj_add_style(obj, styles->rounded, LV_PART_MAIN);
+}
+
+void etx_popup_title(lv_obj_t* obj)
+{
+  etx_txt_color(obj, COLOR_THEME_SECONDARY1_INDEX);
+  etx_font(obj, FONT_BOLD_INDEX);
+  lv_obj_set_style_pad_hor(obj, PAD_MEDIUM, LV_PART_MAIN);
+  lv_obj_set_style_pad_ver(obj, PAD_MEDIUM, LV_PART_MAIN);
+}
+
 void etx_header_tile(lv_obj_t* obj)
 {
   etx_obj_add_style(obj, styles->rounded, LV_PART_MAIN);
@@ -585,6 +599,13 @@ void etx_img_color(lv_obj_t* obj, LcdColorIndex colorIdx,
   // Remove old style first
   etx_remove_img_color(obj, selector);
   etx_obj_add_style(obj, styles->img_color[colorIdx], selector);
+}
+
+void etx_field_row_style(lv_obj_t* obj)
+{
+  etx_obj_add_style(obj, styles->border_color[COLOR_THEME_PRIMARY2_INDEX], LV_PART_MAIN);
+  etx_txt_color(obj, COLOR_THEME_PRIMARY1_INDEX);
+  lv_obj_set_style_text_opa(obj, LV_OPA_70, LV_PART_MAIN);
 }
 
 void etx_std_ctrl_colors(lv_obj_t* obj, lv_style_selector_t selector)

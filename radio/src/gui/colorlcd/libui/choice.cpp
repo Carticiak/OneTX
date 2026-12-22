@@ -60,7 +60,7 @@ ChoiceBase::ChoiceBase(Window* parent, const rect_t& rect,
   padRight(PAD_SMALL);
 
   // Add image
-  lv_obj_t* img = lv_img_create(lvobj);
+  lv_obj_t* img = image = lv_img_create(lvobj);
   lv_img_set_src(
       img, type == CHOICE_TYPE_DROPOWN ? LV_SYMBOL_DOWN : LV_SYMBOL_DIRECTORY);
   lv_obj_align(img, LV_ALIGN_LEFT_MID, 0, 0);
@@ -70,6 +70,14 @@ ChoiceBase::ChoiceBase(Window* parent, const rect_t& rect,
   lv_obj_align(label, LV_ALIGN_LEFT_MID,
                type == CHOICE_TYPE_DROPOWN ? ICON_W - 2 : ICON_W, 0);
   etx_font(label, FONT_XS_INDEX, LV_STATE_USER_1);
+}
+
+bool ChoiceBase::setRowStyle()
+{
+  lv_obj_add_flag(image, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_align(label, LV_ALIGN_RIGHT_MID, 0, 0);
+  etx_field_row_style(lvobj);
+  return true;
 }
 
 void ChoiceBase::checkEvents()

@@ -39,6 +39,7 @@ class NumberEdit : public TextButton
 #endif
 
   virtual void update();
+  bool setRowStyle() override;
 
   int32_t getMax() const { return vmax; }
 

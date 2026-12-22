@@ -20,8 +20,8 @@
 
 #include "etx_lv_theme.h"
 
-// Animation
-LV_STYLE_CONST_SINGLE_INIT(anim_fast, LV_STYLE_ANIM_TIME, 120);
+// No animation
+LV_STYLE_CONST_SINGLE_INIT(no_anim, LV_STYLE_ANIM_TIME, 0);
 
 // Toggle switch
 const lv_style_const_prop_t switch_knob_props[] = {
@@ -35,7 +35,7 @@ static void switch_constructor(const lv_obj_class_t* class_p, lv_obj_t* obj)
 {
   etx_std_style(obj, LV_PART_MAIN, PAD_ZERO);
   etx_obj_add_style(obj, styles->circle, LV_PART_MAIN);
-  etx_obj_add_style(obj, anim_fast, LV_PART_MAIN);
+  etx_obj_add_style(obj, no_anim, LV_PART_MAIN);
 
   etx_std_style(obj, LV_PART_INDICATOR, PAD_ZERO);
   etx_obj_add_style(obj, styles->circle, LV_PART_INDICATOR);

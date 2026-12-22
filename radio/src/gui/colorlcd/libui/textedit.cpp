@@ -148,6 +148,13 @@ void TextEdit::update()
   }
 }
 
+bool TextEdit::setRowStyle()
+{
+  lv_obj_align(label, LV_ALIGN_RIGHT_MID, 0, 0);
+  etx_field_row_style(lvobj);
+  return true;
+}
+
 void TextEdit::openEdit()
 {
   if (edit == nullptr) {

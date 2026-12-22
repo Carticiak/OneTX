@@ -30,6 +30,7 @@
 #include "view_channels.h"
 #include "screen_setup.h"
 #include "keyboard_base.h"
+#include "scroll_hint.h"
 
 #if defined(DEBUG)
 static uint32_t dsms, dems, end_ms, start_ms;
@@ -504,6 +505,8 @@ PageGroupBase::PageGroupBase(const rect_t& bodyRect, EdgeTxIcon icon) :
   lv_obj_set_style_max_width(body->getLvObj(), bodyRect.w, LV_PART_MAIN);
   etx_scrollbar(body->getLvObj());
 
+  scrollHint = new ScrollHint(this, body);
+
 #if defined(DEBUG)
   lv_obj_add_event_cb(lvobj, on_draw_begin, LV_EVENT_COVER_CHECK, nullptr);
   lv_obj_add_event_cb(lvobj, on_draw_end, LV_EVENT_DRAW_POST_END, nullptr);
@@ -581,6 +584,7 @@ void PageGroupBase::setCurrentTab(unsigned index)
     body->padAll(tab->getPadding());
 
     tab->build(body);
+    scrollHint->pageBuilt(tab->topInset());
 
     lv_obj_enable_style_refresh(true);
     lv_obj_refresh_style(body->getLvObj(), LV_PART_ANY, LV_STYLE_PROP_ANY);

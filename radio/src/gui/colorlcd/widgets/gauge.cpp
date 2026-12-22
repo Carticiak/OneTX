@@ -34,6 +34,7 @@ class GaugeWidget : public Widget
 
   void delayedInit() override
   {
+    if (isCard()) lv_obj_set_style_pad_all(lvobj, cardPadding(), LV_PART_MAIN);
     // Gauge label
     sourceText = new StaticText(this, {0, 0, LV_SIZE_CONTENT, 16}, "", 
                                 COLOR_THEME_PRIMARY2_INDEX, FONT(XS));
@@ -44,14 +45,16 @@ class GaugeWidget : public Widget
     etx_obj_add_style(valueText->getLvObj(), styles->text_align_right,
                       LV_STATE_USER_1);
 
-    auto box = lv_obj_create(lvobj);
-    lv_obj_set_pos(box, 0, GUAGE_H);
-    lv_obj_set_size(box, lv_pct(100), GUAGE_H);
+    box = lv_obj_create(lvobj);
+    lv_obj_set_pos(box, 0, GUAGE_H + PAD_SMALL);
+    lv_obj_set_size(box, lv_pct(100), BAR_H);
+    etx_obj_add_style(box, styles->circle, LV_PART_MAIN);
     lv_obj_clear_flag(box, LV_OBJ_FLAG_CLICKABLE);
-    etx_solid_bg(box, COLOR_THEME_PRIMARY2_INDEX);
+    etx_solid_bg(box, COLOR_THEME_SECONDARY2_INDEX);
 
     bar = lv_obj_create(box);
     lv_obj_set_pos(bar, 0, 0);
+    etx_obj_add_style(bar, styles->circle, LV_PART_MAIN);
     lv_obj_clear_flag(bar, LV_OBJ_FLAG_CLICKABLE);
     etx_obj_add_style(bar, styles->bg_opacity_cover, LV_PART_MAIN);
 
@@ -92,8 +95,31 @@ class GaugeWidget : public Widget
     else
       lv_obj_clear_state(valueText->getLvObj(), LV_STATE_USER_1);
 
+    lastValue = -10000;  // size the bar again
+
+    // Tall cards: large value with the bar along the bottom
+    coord_t space = height() - cardPadding() * 2;
+    coord_t valueH = getFontHeight(FONT(XL));
+    bool tall = isCard() && space >= GUAGE_H + valueH + BAR_H + PAD_LARGE * 2;
+    auto valueObj = valueText->getLvObj();
+    if (tall != lastTall) {
+      lastTall = tall;
+      etx_font(valueObj, tall ? FONT_XL_INDEX : FONT_XS_INDEX);
+      lv_obj_set_style_text_align(valueObj, tall ? LV_TEXT_ALIGN_LEFT : LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    }
+    if (tall) {
+      coord_t barY = space - BAR_H;
+      lv_obj_set_pos(valueObj, 0, GUAGE_H + (barY - GUAGE_H - valueH) / 2);
+      lv_obj_set_height(valueObj, valueH);
+      lv_obj_set_y(box, barY);
+    } else {
+      lv_obj_set_pos(valueObj, 0, 0);
+      lv_obj_set_height(valueObj, GUAGE_H);
+      lv_obj_set_y(box, GUAGE_H + PAD_SMALL);
+    }
+
     etx_bg_color_from_flags(bar, widgetData->options[3].value.unsignedValue);
-    etx_txt_color(sourceText->getLvObj(), defaultTextColor());
+    etx_txt_color(sourceText->getLvObj(), isCard() ? COLOR_THEME_SECONDARY1_INDEX : defaultTextColor());
     etx_txt_color(valueText->getLvObj(), defaultTextColor());
   }
 
@@ -103,7 +129,9 @@ class GaugeWidget : public Widget
   int16_t lastValue = -10000;
   StaticText* sourceText = nullptr;
   DynamicNumber<int16_t>* valueText = nullptr;
+  lv_obj_t* box = nullptr;
   lv_obj_t* bar = nullptr;
+  int8_t lastTall = -1;
 
   void checkEvents() override
   {
@@ -115,12 +143,13 @@ class GaugeWidget : public Widget
     if (lastValue != newValue) {
       lastValue = newValue;
 
-      lv_coord_t w = (width() * lastValue) / 100;
-      lv_obj_set_size(bar, w, GUAGE_H);
+      coord_t space = width() - (isCard() ? cardPadding() * 2 : 0);
+      lv_obj_set_size(bar, (space * lastValue) / 100, BAR_H);
     }
   }
 
   static LAYOUT_VAL_SCALED(GUAGE_H, 16)
+  static LAYOUT_VAL_SCALED(BAR_H, 10)
   static LAYOUT_VAL_SCALED(ALIGN_MAX_W, 90)
 };
 

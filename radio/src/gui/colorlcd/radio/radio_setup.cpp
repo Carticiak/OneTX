@@ -81,13 +81,12 @@ class DateNumberEdit : public NumberEdit
   }
 };
 
-class DateTimeWindow : public Window
+class DateTimeWindow : public SetupCard
 {
  public:
   DateTimeWindow(Window* parent, const rect_t& rect) :
-      Window(parent, rect)
+      SetupCard(parent, rect)
   {
-    padAll(PAD_ZERO);
     build();
   }
 
@@ -163,9 +162,9 @@ class DateTimeWindow : public Window
     m_last_tm = m_tm;
 
     // Date
-    new StaticText(this, rect_t{PAD_TINY, PAD_TINY + PAD_MEDIUM, PageGroup::EDT_X - PAD_TINY - PAD_SMALL, EdgeTxStyles::STD_FONT_HEIGHT}, STR_DATE);
+    new SetupLine(this, 0, PageGroup::EDT_X, PAD_ZERO, STR_DATE, [=](Window* row, coord_t, coord_t) {
     year = new DateNumberEdit(
-        this, rect_t{PageGroup::EDT_X, PAD_TINY, DT_EDT_W, 0}, 2023, 2037,
+        row, rect_t{0, 0, DT_EDT_W, 0}, 2023, 2037,
         [=]() -> int32_t { return TM_YEAR_BASE + m_tm.tm_year; },
         [=](int32_t newValue) {
           m_last_tm.tm_year = m_tm.tm_year = newValue - TM_YEAR_BASE;
@@ -174,7 +173,7 @@ class DateTimeWindow : public Window
         });
 
     month = new DateNumberEdit(
-        this, rect_t{PageGroup::EDT_X + DT_EDT_W + PAD_TINY, PAD_TINY, DT_EDT_W, 0}, 1, 12,
+        row, rect_t{0, 0, DT_EDT_W, 0}, 1, 12,
         [=]() -> int32_t { return 1 + m_tm.tm_mon; },
         [=](int32_t newValue) {
           m_last_tm.tm_mon = m_tm.tm_mon = newValue - 1;
@@ -185,7 +184,7 @@ class DateTimeWindow : public Window
         [](int32_t value) { return formatNumberAsString(value, LEADING0); });
 
     day = new DateNumberEdit(
-        this, rect_t{PageGroup::EDT_X + 2 * DT_EDT_W + PAD_SMALL, PAD_TINY, DT_EDT_W, 0}, 1,
+        row, rect_t{0, 0, DT_EDT_W, 0}, 1,
         daysInMonth(), [=]() -> int32_t { return m_tm.tm_mday; },
         [=](int32_t newValue) {
           m_last_tm.tm_mday = m_tm.tm_mday = newValue;
@@ -194,10 +193,12 @@ class DateTimeWindow : public Window
     day->setDisplayHandler(
         [](int32_t value) { return formatNumberAsString(value, LEADING0, 2); });
 
+    });
+
     // Time
-    new StaticText(this, rect_t{PAD_TINY, DT_Y2 + PAD_MEDIUM, PageGroup::EDT_X - PAD_TINY - PAD_SMALL, EdgeTxStyles::STD_FONT_HEIGHT}, STR_TIME);
+    auto line = new SetupLine(this, 0, PageGroup::EDT_X, PAD_ZERO, STR_TIME, [=](Window* row, coord_t, coord_t) {
     hour = new DateNumberEdit(
-        this, rect_t{PageGroup::EDT_X, DT_Y2, DT_EDT_W, 0}, 0, 23,
+        row, rect_t{0, 0, DT_EDT_W, 0}, 0, 23,
         [=]() -> int32_t { return m_tm.tm_hour; },
         [=](int32_t newValue) {
           m_last_tm.tm_hour = m_tm.tm_hour = newValue;
@@ -207,7 +208,7 @@ class DateTimeWindow : public Window
         [](int32_t value) { return formatNumberAsString(value, LEADING0, 2); });
 
     minutes = new DateNumberEdit(
-        this, rect_t{PageGroup::EDT_X + DT_EDT_W + PAD_TINY, DT_Y2, DT_EDT_W, 0}, 0, 59,
+        row, rect_t{0, 0, DT_EDT_W, 0}, 0, 59,
         [=]() -> int32_t { return m_tm.tm_min; },
         [=](int32_t newValue) {
           m_last_tm.tm_min = m_tm.tm_min = newValue;
@@ -217,7 +218,7 @@ class DateTimeWindow : public Window
         [](int32_t value) { return formatNumberAsString(value, LEADING0, 2); });
 
     seconds = new DateNumberEdit(
-        this, rect_t{PageGroup::EDT_X + DT_EDT_W * 2 + PAD_SMALL, DT_Y2, DT_EDT_W, 0}, 0, 59,
+        row, rect_t{0, 0, DT_EDT_W, 0}, 0, 59,
         [=]() -> int32_t { return m_tm.tm_sec; },
         [=](int32_t newValue) {
           m_last_tm.tm_sec = m_tm.tm_sec = newValue;
@@ -225,6 +226,14 @@ class DateTimeWindow : public Window
         });
     seconds->setDisplayHandler(
         [](int value) { return formatNumberAsString(value, LEADING0, 2); });
+    });
+
+    for (auto row : children) {
+      row->setWidth(width() - PAD * 2);
+      addRow(row->height());
+    }
+    addDivider(line->getLvObj(), line->width());
+    rect.h = contentHeight();
   }
 };
 
@@ -767,12 +776,13 @@ static coord_t addKeyLockLine(Window* window, coord_t y, coord_t col2, PaddingSi
   const char* k2 = keysGetLabel((EnumKeys)KEYS_LOCK_KEY2);
   snprintf(keyLockLabel, sizeof(keyLockLabel), STR_KEY_LOCK_FMT,
            k1 ? k1 : "?", k2 ? k2 : "?");
-  Window* w = new SetupLine(window, y, col2, padding, keyLockLabel,
+  SetupCard* card = nullptr;
+  SetupLine::addToCard(card, window, y, col2, padding, keyLockLabel,
                              [=](Window* parent, coord_t x, coord_t y) {
                                new ToggleSwitch(parent, {x, y, 0, 0},
                                    GET_SET_DEFAULT(g_eeGeneral.keyLockEnabled));
                              });
-  return y + w->height() + padding;
+  return y + card->contentHeight() + SetupCard::GAP;
 }
 #endif
 
@@ -1065,8 +1075,8 @@ void RadioSetupPage::build(Window* window)
   Window * w;
 
   // Date & time picker including labels
-  w = new DateTimeWindow(window, {0, y, EdgeTxStyles::PAGE_W - padding * 2, EdgeTxStyles::UI_ELEMENT_HEIGHT * 2 + PAD_TINY * 2 + PAD_MEDIUM});
-  y += w->height() + padding;
+  w = new DateTimeWindow(window, {0, y, EdgeTxStyles::PAGE_W - padding * 2, 0});
+  y += w->height() + SetupCard::GAP;
 
   // Sub-pages
   w = new SetupButtonGroup(window, {0, y, EdgeTxStyles::PAGE_W - padding * 2, 0}, nullptr, BTN_COLS, PAD_TINY, {
@@ -1089,7 +1099,7 @@ void RadioSetupPage::build(Window* window)
     {STR_DEF(STR_QUICK_MENU_FAVORITES), []() { new QMFavoritesPage(); }, nullptr},
 #endif
   }, BTN_H);
-  y += w->height() + padding;
+  y += w->height() + SetupCard::GAP;
 
 #if defined(KEYS_LOCK_KEY1) && defined(KEYS_LOCK_KEY2)
   y = addKeyLockLine(window, y, PageGroup::EDT_X, padding);

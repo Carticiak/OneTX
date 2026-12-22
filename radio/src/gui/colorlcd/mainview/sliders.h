@@ -30,17 +30,16 @@ class MaskBitmap;
 class SliderIcon : public Window
 {
  public:
-  SliderIcon(Window* parent);
+  SliderIcon(Window* parent, coord_t size);
+
+  // The bar a trim or slider moves along
+  static lv_obj_t* createTrack(Window* parent, bool isVertical, coord_t thickness);
 
   static LAYOUT_VAL_SCALED_ODD(SLIDER_MASK_SIZE, 15)
   static constexpr coord_t SLIDER_ICON_SIZE = SLIDER_MASK_SIZE + 2;
 
  protected:
-  lv_obj_t* mask = nullptr;
-  lv_obj_t* shadow = nullptr;
-
-  static bool maskCreated;
-  static uint8_t maskBuffer[SLIDER_MASK_SIZE * SLIDER_MASK_SIZE];
+  lv_obj_t* thumb = nullptr;
 };
 
 class MainViewSlider : public Window
@@ -54,30 +53,28 @@ class MainViewSlider : public Window
 #else
   static LAYOUT_SIZE_SCALED_EVEN(SLIDER_SIZE, 160, 120)
 #endif
-#if LCD_W == 320
-  static constexpr coord_t SLIDER_TICK_SPACING = 3;
-#elif LCD_W == 800
-  static constexpr coord_t SLIDER_TICK_SPACING = 5;
+#if WIDE_LAYOUT
+  // Large screen: about as tall and wide as the cards beside them
+  static constexpr coord_t VSLIDER_SIZE = 332;
+  static constexpr coord_t HSLIDER_SIZE = 250;
 #else
-  static constexpr coord_t SLIDER_TICK_SPACING = 4;
+  static constexpr coord_t VSLIDER_SIZE = SLIDER_SIZE;
+  static constexpr coord_t HSLIDER_SIZE = SLIDER_SIZE;
 #endif
-  static constexpr coord_t HORIZONTAL_SLIDERS_WIDTH = SLIDER_SIZE + SliderIcon::SLIDER_ICON_SIZE;
-  static constexpr coord_t VERTICAL_SLIDERS_HEIGHT = SLIDER_SIZE + SliderIcon::SLIDER_ICON_SIZE;
-  static constexpr coord_t MASK_SHORT_DIM = SliderIcon::SLIDER_MASK_SIZE - 2;
+  static constexpr coord_t HORIZONTAL_SLIDERS_WIDTH = HSLIDER_SIZE + SliderIcon::SLIDER_ICON_SIZE;
+  static constexpr coord_t VERTICAL_SLIDERS_HEIGHT = VSLIDER_SIZE + SliderIcon::SLIDER_ICON_SIZE;
+  static LAYOUT_VAL_SCALED(TRACK_WIDTH, 3)
+  static LAYOUT_VAL_SCALED_ODD(THUMB_SIZE, 11)
 
  protected:
   uint8_t potIdx;
   int16_t value = 0;
   bool isVertical;
-  lv_obj_t* maskCanvas = nullptr;
   SliderIcon* sliderIcon = nullptr;
-  static std::vector<MaskBitmap*> tickMasks;
 
   void setPos();
 
   void checkEvents() override;
-
-  MaskBitmap* getTicksMask();
 };
 
 class MainViewHorizontalSlider : public MainViewSlider

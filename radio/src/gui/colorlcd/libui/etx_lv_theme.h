@@ -163,6 +163,9 @@ void etx_btn_style(lv_obj_t* obj, lv_style_selector_t selector = LV_PART_MAIN);
 void etx_std_ctrl_colors(lv_obj_t* obj,
                          lv_style_selector_t selector = LV_PART_MAIN);
 
+// Field shown as the plain value of a settings row, on the card itself
+void etx_field_row_style(lv_obj_t* obj);
+
 void etx_scrollbar(lv_obj_t* obj);
 
 void etx_padding(lv_obj_t* obj, PaddingSize padding,
@@ -178,6 +181,10 @@ void etx_header_bar(lv_obj_t* obj, coord_t height);
 
 // Rounded tile on a header bar, tinted slightly lighter than the bar.
 // Filled with COLOR_THEME_FOCUS_INDEX while LV_STATE_CHECKED is set.
+// Rounded card for pop-up menus and dialogs, and the title on it
+void etx_popup_card(lv_obj_t* obj, LcdColorIndex bg);
+void etx_popup_title(lv_obj_t* obj);
+
 void etx_header_tile(lv_obj_t* obj);
 
 void etx_font(lv_obj_t* obj, FontIndex fontIdx,
@@ -286,6 +293,7 @@ class EdgeTxStyles
   static const lv_style_t bg_opacity_cover;
   static const lv_style_t fg_opacity_transparent;
   static const lv_style_t fg_opacity_cover;
+  static constexpr coord_t CORNER_RADIUS = LAYOUT_SCALE(7);
   static const lv_style_t rounded;
   static const lv_style_t circle;
   static const lv_style_t disabled;
