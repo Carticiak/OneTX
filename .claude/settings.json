@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tools/onetx/setup.sh)",
+      "Bash(tools/onetx/build-fw.sh:*)",
+      "Bash(tools/onetx/sim.sh:*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/tools/onetx/session-start.sh", "timeout": 590 }
+        ]
+      }
+    ]
+  }
+}

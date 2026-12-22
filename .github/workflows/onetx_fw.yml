@@ -1,0 +1,57 @@
+---
+name: OneTX firmware
+# MK3 firmware on every push to onetx; all colour radios on request.
+on:
+  push:
+    branches: [onetx]
+    paths: ['radio/**', 'cmake/**', 'CMakeLists.txt', '.github/workflows/onetx_fw.yml']
+  pull_request:
+    branches: [onetx]
+    paths: ['radio/**', 'cmake/**', 'CMakeLists.txt']
+  workflow_dispatch:
+    inputs:
+      all_radios:
+        description: Build all 29 colour radios
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: >-
+          ${{ fromJSON(inputs.all_radios && '[
+          "tx16smk3","tx16s","t16;t18","t18h7","x10;x10express","x12s","f16","v15;v16","c14","h17",
+          "tx15","gx15","t15","t15h7","t15pro","t22","pl18;pl18ev;pl18u","st16",
+          "nv14;el18;nb4p","pa01","v12","gx10"]' || '["tx16smk3"]') }}
+    container:
+      image: ghcr.io/edgetx/edgetx-dev:2.12
+      volumes:
+        - ${{ github.workspace }}:/src
+    env:
+      FLAVOR: ${{ matrix.target }}
+      EDGETX_VERSION_SUFFIX: onetx
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Unit tests
+        if: matrix.target == 'tx16smk3'
+        run: ./tools/commit-tests.sh
+      - name: Build
+        run: ./tools/build-gh.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: onetx-${{ matrix.target }}
+          path: |
+            LICENSE
+            *.bin
+            *.uf2
+          retention-days: 30
+          if-no-files-found: error

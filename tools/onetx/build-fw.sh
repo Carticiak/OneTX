@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Build flashable firmware:  tools/onetx/build-fw.sh [target]   (default tx16smk3)
+# Incremental. Result goes to output/. Use --clean for a from-scratch build.
+set -euo pipefail
+. "$(dirname "$0")/env.sh"
+CLEAN=0; [ "${1:-}" = "--clean" ] && { CLEAN=1; shift; }
+T="${1:-tx16smk3}"; screen_size "$T" >/dev/null
+B="$ROOT/build/fw-$T"; [ $CLEAN = 1 ] && rm -rf "$B"
+BUILD_OPTIONS=""; get_target_build_options "$T"
+export EDGETX_VERSION_SUFFIX="${EDGETX_VERSION_SUFFIX:-onetx}"
+mkdir -p "$B" "$ROOT/output"
+cmake -S "$ROOT" -B "$B" $BUILD_OPTIONS -DCMAKE_BUILD_TYPE=Release -DCMAKE_RULE_MESSAGES=OFF -Wno-dev > "$B/configure.log" 2>&1 || { tail -30 "$B/configure.log"; exit 1; }
+cmake --build "$B" --target arm-none-eabi-configure >> "$B/configure.log" 2>&1 || { tail -30 "$B/configure.log"; exit 1; }
+cmake --build "$B/arm-none-eabi" --target firmware-size > "$B/build.log" 2>&1 || { grep -nE "error|Error|Killed" "$B/build.log" | head -30; echo "Full log: $B/build.log"; exit 1; }
+grep -A8 "^Totals" "$B/build.log" || true
+D=""; git -C "$ROOT" diff --quiet HEAD -- radio cmake CMakeLists.txt || D="-dirty"
+for ext in uf2 bin; do
+  if [ -f "$B/arm-none-eabi/firmware.$ext" ]; then
+    OUT="$ROOT/output/onetx-$T-$(git -C "$ROOT" rev-parse --short HEAD)$D.$ext"
+    cp "$B/arm-none-eabi/firmware.$ext" "$OUT"; ls -la "$OUT"; break
+  fi
+done
