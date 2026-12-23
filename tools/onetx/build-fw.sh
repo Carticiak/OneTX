@@ -16,6 +16,8 @@ export EDGETX_VERSION_SUFFIX="${EDGETX_VERSION_SUFFIX:-onetx}"
 mkdir -p "$B" "$ROOT/output"
 cmake -S "$ROOT" -B "$B" $BUILD_OPTIONS -DCMAKE_BUILD_TYPE=Release -DCMAKE_RULE_MESSAGES=OFF -Wno-dev > "$B/configure.log" 2>&1 || { tail -30 "$B/configure.log"; exit 1; }
 cmake --build "$B" --target arm-none-eabi-configure >> "$B/configure.log" 2>&1 || { tail -30 "$B/configure.log"; exit 1; }
+# Configure again, or an incremental build keeps the version of an older commit
+cmake "$B/arm-none-eabi" >> "$B/configure.log" 2>&1 || { tail -30 "$B/configure.log"; exit 1; }
 cmake --build "$B/arm-none-eabi" --target firmware-size > "$B/build.log" 2>&1 || { grep -nE "error|Error|Killed" "$B/build.log" | head -30; echo "Full log: $B/build.log"; exit 1; }
 grep -A8 "^Totals" "$B/build.log" || true
 D=""; git -C "$ROOT" diff --quiet HEAD -- radio cmake CMakeLists.txt || D="-dirty"
