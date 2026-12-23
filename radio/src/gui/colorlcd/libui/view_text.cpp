@@ -162,7 +162,8 @@ class TextViewer
     const char* ext =
         getFileExtension(name.c_str(), 0, 0, &nameLength, &extLength);
 
-    openFromEnd = !strcmp(ext, LOGS_EXT);
+    // No extension if a quick key opens the notes of a model without any
+    openFromEnd = ext && !strcmp(ext, LOGS_EXT);
   }
 
   bool openFile()

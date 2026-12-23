@@ -70,6 +70,8 @@ class QuickMenu : public NavWindow
   static void shutdownQuickMenu();
   static void selected();
   static void openPage(QMPage page);
+  // A quick key can be set to a screen that this model does not have
+  static bool isMissingScreen(QMPage page);
   static EdgeTxIcon subMenuIcon(QMPage page);
   static int pageIndex(QMPage page);
   static std::vector<std::string> menuPageNames(bool forFavorites);

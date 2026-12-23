@@ -71,7 +71,7 @@ HWSticks::HWSticks(Window* parent) : Window(parent, {0, 0, LV_PCT(100), LV_SIZE_
 
   auto max_sticks = adcGetMaxInputs(ADC_INPUT_MAIN);
   for (int i = 0; i < max_sticks; i++) {
-    new StaticText(this, {0, S_Y(i) + yo + PAD_MEDIUM, S_LBL_W, 0},
+    new StaticText(this, {0, S_Y(i) + yo + EdgeTxStyles::CTRL_LABEL_YO, S_LBL_W, 0},
                    analogGetCanonicalName(ADC_INPUT_MAIN, i));
     new HWInputEdit(this, (char*)analogGetCustomLabel(ADC_INPUT_MAIN, i),
                     LEN_ANA_NAME, S_NM_X, S_Y(i) + yo);
@@ -86,7 +86,7 @@ HWSticks::HWSticks(Window* parent) : Window(parent, {0, 0, LV_PCT(100), LV_SIZE_
   }
 
 #if defined(STICK_DEAD_ZONE)
-  new StaticText(this, {0, S_Y(max_sticks) + yo + PAD_MEDIUM}, STR_DEAD_ZONE);
+  new StaticText(this, {0, S_Y(max_sticks) + yo + EdgeTxStyles::CTRL_LABEL_YO}, STR_DEAD_ZONE);
   auto dz = new Choice(this, {S_INV_X, S_Y(max_sticks) + yo}, 0, 7,
                        GET_SET_DEFAULT(g_eeGeneral.stickDeadZone));
   dz->setTextHandler([](uint8_t value) {
@@ -101,7 +101,7 @@ HWSticks::HWSticks(Window* parent) : Window(parent, {0, 0, LV_PCT(100), LV_SIZE_
 #endif
   for (int a = 0; a < 2; a++) {
     int row = imuRow + a;
-    new StaticText(this, {0, S_Y(row) + yo + PAD_MEDIUM, S_LBL_W, 0},
+    new StaticText(this, {0, S_Y(row) + yo + EdgeTxStyles::CTRL_LABEL_YO, S_LBL_W, 0},
                    getStringAtIndex(STR_IMU_VSRCRAW, a));
     new ToggleSwitch(
           this, {S_INV_X, S_Y(row) + yo, S_INV_W, 0},
@@ -141,7 +141,7 @@ HWPots::HWPots(Window* parent) :
     // #if !defined(SIMU) && defined(RADIO_FAMILY_T16)
     //     if (!globalData.flyskygimbals && (i >= (NUM_POTS - 2))) continue;
     // #endif
-    new StaticText(this, {0, P_Y(i) + yo + PAD_MEDIUM, P_LBL_W, 0},
+    new StaticText(this, {0, P_Y(i) + yo + EdgeTxStyles::CTRL_LABEL_YO, P_LBL_W, 0},
                    adcGetInputLabel(ADC_INPUT_FLEX, i));
 
     new HWInputEdit(this, (char*)analogGetCustomLabel(ADC_INPUT_FLEX, i),
@@ -226,7 +226,7 @@ class HWSwitch
  public:
   HWSwitch(Window* parent, int swnum, coord_t y)
   {
-    new SwitchDynamicLabel(parent, swnum, PAD_TINY, y + PAD_SMALL, HWSwitches::SW_CTRL_W);
+    new SwitchDynamicLabel(parent, swnum, PAD_TINY, y + EdgeTxStyles::CTRL_LABEL_YO, HWSwitches::SW_CTRL_W);
     new HWInputEdit(parent, g_eeGeneral.getSwitchCustomName(swnum), LEN_SWITCH_NAME,
                     HWSwitches::SW_CTRL_W + PAD_SMALL, y);
 

@@ -26,9 +26,11 @@ class DynamicText;
 class Progress;
 
 #define DIALOG_DEFAULT_WIDTH ((coord_t)(LCD_W * 0.8))
-#define DIALOG_DEFAULT_HEIGHT ((coord_t)(LCD_H * 0.8))
+#define DIALOG_DEFAULT_HEIGHT ((coord_t)(LCD_H * 0.9))
 
 //-----------------------------------------------------------------------------
+
+class ScrollHint;
 
 class BaseDialog : public ModalWindow
 {
@@ -42,6 +44,7 @@ class BaseDialog : public ModalWindow
 
  protected:
   Window* form = nullptr;
+  ScrollHint* scrollHint = nullptr;
   StaticText* header = nullptr;
 
   void onCancel() override { deleteLater(); }

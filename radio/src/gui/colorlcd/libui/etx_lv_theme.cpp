@@ -205,7 +205,8 @@ static lv_color_t grey_filter_cb(const lv_color_filter_dsc_t* f,
                                  lv_color_t color, lv_opa_t opa)
 {
   LV_UNUSED(f);
-  return lv_color_mix(lv_palette_lighten(LV_PALETTE_GREY, 2), color, opa);
+  // Fade into the card
+  return lv_color_mix(makeLvColor(COLOR_THEME_PRIMARY2), color, opa);
 }
 
 const lv_color_filter_dsc_t grey_filter = {.filter_cb = grey_filter_cb,
@@ -213,7 +214,7 @@ const lv_color_filter_dsc_t grey_filter = {.filter_cb = grey_filter_cb,
 
 const lv_style_const_prop_t disabled_props[] = {
     LV_STYLE_CONST_COLOR_FILTER_DSC(&grey_filter),
-    LV_STYLE_CONST_COLOR_FILTER_OPA(LV_OPA_50),
+    LV_STYLE_CONST_COLOR_FILTER_OPA(LV_OPA_60),
     LV_STYLE_PROP_INV,
 };
 LV_STYLE_CONST_MULTI_INIT(EdgeTxStyles::disabled, disabled_props);
@@ -748,6 +749,8 @@ static void textarea_constructor(const lv_obj_class_t* class_p, lv_obj_t* obj)
   etx_bg_color(obj, COLOR_THEME_EDIT_INDEX, LV_PART_MAIN | LV_STATE_EDITED);
   etx_txt_color(obj, COLOR_THEME_PRIMARY2_INDEX,
                 LV_PART_MAIN | LV_STATE_EDITED);
+  // The field in a settings row is dimmed, the text being edited isn't
+  lv_obj_set_style_text_opa(obj, LV_OPA_COVER, LV_PART_MAIN);
 
   etx_obj_add_style(obj, styles->bg_opacity_50,
                     LV_PART_CURSOR | LV_STATE_EDITED);

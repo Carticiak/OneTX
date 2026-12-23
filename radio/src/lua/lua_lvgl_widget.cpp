@@ -19,6 +19,7 @@
  * GNU General Public License for more details.
  */
 
+#include "scroll_hint.h"
 #include "lua_widget.h"
 #include "color_picker.h"
 #include "edgetx.h"
@@ -2747,6 +2748,8 @@ class LvglDialog : public BaseDialog
     form->setHeight(h - EdgeTxStyles::LUA_ELEMENT_HEIGHT);
     lv_obj_set_style_max_height(form->getLvObj(), h - EdgeTxStyles::LUA_ELEMENT_HEIGHT, LV_PART_MAIN);
     header->padAll(PAD_SMALL);
+    scrollHint->deleteLater();
+    scrollHint = nullptr;
   }
 
   Window *getBody() { return form; }

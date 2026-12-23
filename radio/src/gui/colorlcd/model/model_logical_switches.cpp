@@ -263,6 +263,7 @@ class LogicalSwitchEditPage : public Page
   void buildBody(Window* window)
   {
     window->setFlexLayout();
+    window->padTop(PAD_SMALL);
     window->padLeft(PAD_SMALL);
     window->padRight(PAD_SMALL);
 

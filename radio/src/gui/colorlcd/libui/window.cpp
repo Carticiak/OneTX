@@ -106,6 +106,7 @@ void Window::eventHandler(lv_event_t *e)
       break;
     case LV_EVENT_FOCUSED:
       if (focusHandler) focusHandler(true);
+      for (auto w = this; w; w = w->getParent()) w->updateFocusRing();
       break;
     case LV_EVENT_DEFOCUSED:
       if (focusHandler) focusHandler(false);
@@ -725,11 +726,12 @@ void RowRing::check(lv_obj_t* row)
   auto obj = focused;
   while (obj && obj != row) obj = lv_obj_get_parent(obj);
 
-  bool show = false;
+  bool visible = false;
   if (obj) {
     lv_obj_t* field = nullptr;
-    show = countFields(row, field) == 1;
-    if (show) {
+    // Something else has to be in the row, or the field shows its own ring
+    visible = countFields(row, field) == 1 && lv_obj_get_child_cnt(row) > 1;
+    if (visible) {
       etx_hide_focus_ring(field, true);
     } else {
       // The row may have had only this field before
@@ -737,14 +739,45 @@ void RowRing::check(lv_obj_t* row)
         etx_hide_focus_ring(f, false);
     }
   }
-  if (show == shown) return;
 
-  if (!added) {
-    added = true;
+  if (!this->row && visible) {
+    this->row = row;
     lv_obj_add_event_cb(row, RowRing::draw, LV_EVENT_DRAW_POST, this);
+    lv_obj_add_event_cb(row, RowRing::rowDeleted, LV_EVENT_DELETE, this);
   }
-  shown = show;
-  lv_obj_invalidate(row);
+  show(visible);
+}
+
+RowRing* RowRing::active = nullptr;
+
+void RowRing::rowDeleted(lv_event_t* e)
+{
+  auto ring = (RowRing*)lv_event_get_user_data(e);
+  ring->row = nullptr;
+  if (active == ring) active = nullptr;
+}
+
+RowRing::~RowRing()
+{
+  if (row) {
+    lv_obj_remove_event_cb_with_user_data(row, RowRing::draw, this);
+    lv_obj_remove_event_cb_with_user_data(row, RowRing::rowDeleted, this);
+  }
+  if (active == this) active = nullptr;
+}
+
+void RowRing::show(bool visible)
+{
+  if (visible == shown) return;
+  if (visible) {
+    // Pages under a menu or dialog are not updated, so clear the last one here
+    if (active) active->show(false);
+    active = this;
+  } else if (active == this) {
+    active = nullptr;
+  }
+  shown = visible;
+  if (row) lv_obj_invalidate(row);
 }
 
 SetupLine::SetupLine(Window* parent, coord_t y, coord_t col2, PaddingSize padding, const char* title,

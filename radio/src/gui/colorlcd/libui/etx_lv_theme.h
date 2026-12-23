@@ -320,6 +320,8 @@ class EdgeTxStyles
 
   static LAYOUT_VAL_SCALED(STD_FONT_HEIGHT, 21)
   static LAYOUT_VAL_SCALED(UI_ELEMENT_HEIGHT, 36)
+  // Centers a label beside a control
+  static constexpr coord_t CTRL_LABEL_YO = (UI_ELEMENT_HEIGHT - STD_FONT_HEIGHT) / 2;
   // Stock EdgeTX size, so existing Lua scripts lay out as they were designed
   static LAYOUT_VAL_SCALED(LUA_ELEMENT_HEIGHT, 32)
   static LAYOUT_VAL_SCALED(MENU_HEADER_HEIGHT, 45)

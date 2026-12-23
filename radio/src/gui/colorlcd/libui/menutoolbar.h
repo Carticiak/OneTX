@@ -64,4 +64,7 @@ class MenuToolbar : public Window
                   const Choice::FilterFct& filterFunc, const char* title);
 
   rect_t getButtonRect(bool wideButton);
+
+  // Call after adding the buttons. invertBtn sits at the bottom, below the rest.
+  void fitButtons(MenuToolbarButton* invertBtn);
 };

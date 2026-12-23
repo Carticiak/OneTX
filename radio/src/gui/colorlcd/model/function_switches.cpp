@@ -44,11 +44,12 @@ class FunctionSwitch : public Window
       Window(parent, {0, 0, LCD_W - PAD_SMALL * 2, ROW_H}), switchIndex(sw)
   {
     padAll(PAD_TINY);
+    etx_popup_card(lvobj, COLOR_THEME_PRIMARY2_INDEX);
 
     std::string s(CHAR_SWITCH);
     s += switchGetDefaultName(switchIndex);
 
-    new StaticText(this, {PAD_LARGE, PAD_MEDIUM, SW_W, EdgeTxStyles::STD_FONT_HEIGHT}, s);
+    new StaticText(this, {PAD_LARGE, EdgeTxStyles::CTRL_LABEL_YO, SW_W, EdgeTxStyles::STD_FONT_HEIGHT}, s);
 
     new ModelTextEdit(this, {NM_X, 0, NM_W, 0},
                       g_model.cfsName(switchIndex), LEN_SWITCH_NAME);
@@ -291,8 +292,9 @@ class SwitchGroup : public Window
       Window(parent, {0, 0, LCD_W - PAD_SMALL * 2, ROW_H}), groupIndex(group)
   {
     padAll(PAD_TINY);
+    etx_popup_card(lvobj, COLOR_THEME_PRIMARY2_INDEX);
 
-    new StaticText(this, {0, PAD_MEDIUM, NM_W, EdgeTxStyles::STD_FONT_HEIGHT},
+    new StaticText(this, {PAD_LARGE, EdgeTxStyles::CTRL_LABEL_YO, NM_W, EdgeTxStyles::STD_FONT_HEIGHT},
                    STR_FUNCTION_SWITCH_GROUPS[groupIndex]);
 
     auto btn = new TextButton(
@@ -307,7 +309,7 @@ class SwitchGroup : public Window
         });
     btn->check(g_model.cfsGroupAlwaysOn(groupIndex));
 
-    new StaticText(this, {SL_X, PAD_MEDIUM, SL_W, EdgeTxStyles::STD_FONT_HEIGHT}, STR_SWITCH_STARTUP);
+    new StaticText(this, {SL_X, EdgeTxStyles::CTRL_LABEL_YO, SL_W, EdgeTxStyles::STD_FONT_HEIGHT}, STR_SWITCH_STARTUP);
 
     startChoice = new Choice(
         this, {ST_X, 0, ST_W, 0}, 0, switchGetMaxSwitches() + 1,

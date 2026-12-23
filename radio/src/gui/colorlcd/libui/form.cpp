@@ -96,9 +96,32 @@ FormLine::FormLine(Window* parent, FlexGridLayout& layout) :
   lv_obj_set_style_pad_hor(lvobj, PAD_LARGE, LV_PART_MAIN);
 }
 
+static bool hasContent(lv_obj_t* obj)
+{
+  if (lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN)) return false;
+  if (lv_obj_has_class(obj, &lv_label_class)) return lv_label_get_text(obj)[0] != 0;
+  uint32_t count = lv_obj_get_child_cnt(obj);
+  if (count == 0) return true;
+  for (uint32_t i = 0; i < count; i += 1)
+    if (hasContent(lv_obj_get_child(obj, i))) return true;
+  return false;
+}
+
 void FormLine::checkEvents()
 {
   ring.check(lvobj);
+
+  // No empty tile if nothing in the line is showing
+  bool nothing = true;
+  for (uint32_t i = 0; nothing && i < lv_obj_get_child_cnt(lvobj); i += 1)
+  {
+    nothing = !hasContent(lv_obj_get_child(lvobj, i));
+  }
+  if (nothing != empty) {
+    empty = nothing;
+    lv_obj_set_style_bg_opa(lvobj, empty ? LV_OPA_TRANSP : LV_OPA_COVER, LV_PART_MAIN);
+  }
+
   Window::checkEvents();
 }
 

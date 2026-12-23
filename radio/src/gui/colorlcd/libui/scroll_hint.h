@@ -23,7 +23,8 @@
 class ScrollHint : public ButtonBase
 {
  public:
-  ScrollHint(Window* parent, Window* body);
+  // floating: over a body that is placed and sized by a layout
+  ScrollHint(Window* parent, Window* body, bool floating = false);
 
 #if defined(DEBUG_WINDOWS)
   std::string getName() const override { return "ScrollHint"; }
@@ -41,9 +42,14 @@ class ScrollHint : public ButtonBase
   coord_t topInset = 0;
   bool snapping = false;
   bool checked_pad = false;
+  bool floating;
+  lv_obj_t* lastFocused = nullptr;
 
   void update();
   void pageDown();
   void snap();
+  bool focusedRow(lv_area_t* a);
+  void revealFocused();
+  coord_t bodyHeight() const { return lv_obj_get_height(body->getLvObj()); }
   static void onScroll(lv_event_t* e);
 };

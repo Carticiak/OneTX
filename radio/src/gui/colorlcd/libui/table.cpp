@@ -154,7 +154,8 @@ void TableField::table_event(const lv_obj_class_t* class_p, lv_event_t* e)
 
             rect_dsc.border_color = makeLvColor(COLOR_THEME_FOCUS);
             rect_dsc.border_opa = LV_OPA_100;
-            rect_dsc.border_width = lv_dpx(2);
+            rect_dsc.border_width = PAD_OUTLINE + 1;
+            rect_dsc.radius = EdgeTxStyles::CORNER_RADIUS;
 
             lv_area_t coords;
             lv_area_copy(&coords, &obj->coords);

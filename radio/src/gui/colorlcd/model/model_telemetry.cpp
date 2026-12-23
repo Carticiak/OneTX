@@ -217,6 +217,9 @@ class SensorButton : public ListLineButton
   }
 
  protected:
+  // Centered in the row
+  static constexpr coord_t TEXT_Y = (EdgeTxStyles::UI_ELEMENT_HEIGHT + PAD_SMALL - EdgeTxStyles::STD_FONT_HEIGHT) / 2 - PAD_BORDER;
+
   bool showId = false;
   lv_obj_t* numLabel = nullptr;
   lv_obj_t* idLabel = nullptr;
@@ -233,9 +236,11 @@ class SensorButton : public ListLineButton
       showId = g_model.showInstanceIds;
       if (showId) {
         lv_obj_clear_flag(idLabel, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_y(numLabel, PAD_TINY);
         lv_obj_add_state(numLabel, ETX_STATE_VALUE_SMALL_FONT);
       } else {
         lv_obj_add_flag(idLabel, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_y(numLabel, TEXT_Y);
         lv_obj_clear_state(numLabel, ETX_STATE_VALUE_SMALL_FONT);
       }
     }
@@ -254,7 +259,7 @@ class SensorButton : public ListLineButton
     lv_obj_enable_style_refresh(false);
 
     numLabel = tsStyle.newNum(lvobj, index);
-    lv_obj_set_pos(numLabel, PAD_TINY, PAD_TINY);
+    lv_obj_set_pos(numLabel, PAD_TINY, TEXT_Y);
 
     TelemetrySensor* sensor = &g_model.telemetrySensors[index];
     if (sensor->type == TELEM_TYPE_CUSTOM) {
@@ -268,16 +273,16 @@ class SensorButton : public ListLineButton
 
     strAppend(s, g_model.telemetrySensors[index].label, TELEM_LABEL_LEN);
     lv_obj_t* nm = tsStyle.newName(lvobj, s);
-    lv_obj_set_pos(nm, TSStyle::NUM_W + PAD_SMALL, PAD_MEDIUM/2);
+    lv_obj_set_pos(nm, TSStyle::NUM_W + PAD_SMALL, TEXT_Y);
 
     auto mask = getBuiltinIcon(ICON_DOT);
     fresh = lv_canvas_create(lvobj);
-    lv_obj_set_pos(fresh, TSStyle::NUM_W + TSStyle::NAME_W + PAD_MEDIUM, PAD_LARGE);
+    lv_obj_set_pos(fresh, TSStyle::NUM_W + TSStyle::NAME_W + PAD_MEDIUM, (height() - mask->height) / 2 - PAD_BORDER);
     lv_canvas_set_buffer(fresh, (void*)mask->data, mask->width, mask->height, LV_IMG_CF_ALPHA_8BIT);
     lv_obj_add_flag(fresh, LV_OBJ_FLAG_HIDDEN);
 
     valLabel = tsStyle.newValue(lvobj);
-    lv_obj_set_pos(valLabel, TSStyle::NUM_W + TSStyle::NAME_W + PAD_LARGE * 3, PAD_MEDIUM/2);
+    lv_obj_set_pos(valLabel, TSStyle::NUM_W + TSStyle::NAME_W + PAD_LARGE * 3, TEXT_Y);
 
     lv_obj_update_layout(lvobj);
   
@@ -410,6 +415,8 @@ class SensorEditWindow : public SubPage
 
   void checkEvents() override
   {
+    SubPage::checkEvents();
+
     uint32_t now = lv_tick_get();
     TelemetryItem& telemetryItem = telemetryItems[index];
 
@@ -987,12 +994,12 @@ void ModelTelemetryPage::build(Window* window)
   line->padLeft(PAD_LARGE);
   new StaticText(line, rect_t{}, STR_RANGE);
 
-  auto vMin = new NumberEdit(line, {0, 0, NUM_EDIT_W, 0}, -17, 17,
+  auto vMin = new NumberEdit(line, {0, 0, NUM_EDIT_W - PAD_SMALL, 0}, -17, 17,
                              GET_SET_WITH_OFFSET(g_model.varioData.min, -10));
   vMin->setAvailableHandler(
       [](int val) { return val < g_model.varioData.max + 10; });
 
-  auto vMax = new NumberEdit(line, {0, 0, NUM_EDIT_W, 0}, -17, 17,
+  auto vMax = new NumberEdit(line, {0, 0, NUM_EDIT_W - PAD_SMALL, 0}, -17, 17,
                              GET_SET_WITH_OFFSET(g_model.varioData.max, 10));
   vMax->setAvailableHandler(
       [](int val) { return g_model.varioData.min - 10 < val; });
@@ -1002,13 +1009,13 @@ void ModelTelemetryPage::build(Window* window)
   new StaticText(line, rect_t{}, STR_CENTER);
 
   auto cMin = new NumberEdit(
-      line, rect_t{0, 0, NUM_EDIT_W, 0}, -15, 15,
+      line, rect_t{0, 0, NUM_EDIT_W - PAD_SMALL, 0}, -15, 15,
       GET_SET_WITH_OFFSET(g_model.varioData.centerMin, -5), PREC1);
   cMin->setAvailableHandler(
       [](int val) { return val < g_model.varioData.centerMax + 5; });
 
   auto cMax = new NumberEdit(
-      line, rect_t{0, 0, NUM_EDIT_W, 0}, -15, 15,
+      line, rect_t{0, 0, NUM_EDIT_W - PAD_SMALL, 0}, -15, 15,
       GET_SET_WITH_OFFSET(g_model.varioData.centerMax, 5), PREC1);
   cMax->setAvailableHandler(
       [](int val) { return g_model.varioData.centerMin - 5 < val; });

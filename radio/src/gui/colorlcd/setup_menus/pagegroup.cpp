@@ -648,7 +648,7 @@ void PageGroupBase::doKeyShortcut(event_t event)
   QMPage pg = g_eeGeneral.getKeyShortcut(event);
   if (pg == QM_OPEN_QUICK_MENU) {
     if (!quickMenu) openMenu();
-  } else {
+  } else if (!QuickMenu::isMissingScreen(pg)) {
     if (QuickMenu::subMenuIcon(pg) == icon) {
       setCurrentTab(QuickMenu::pageIndex(pg));
     } else {

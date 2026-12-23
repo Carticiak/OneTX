@@ -109,6 +109,7 @@ class SourceChoiceMenuToolbar : public MenuToolbar
         return choice->inverted;
       });
     }
+    fitButtons(invertBtn);
   }
 
   void invertChoice()

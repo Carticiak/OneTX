@@ -757,6 +757,7 @@ class ManageModelsSetupPage : public SubPage
 
   void checkEvents() override
   {
+    SubPage::checkEvents();
     multiSelectMatch->show(!g_eeGeneral.labelSingleSelect);
     favSelectMatch->show(!g_eeGeneral.labelSingleSelect && (g_eeGeneral.labelMultiMode != 0));
   }

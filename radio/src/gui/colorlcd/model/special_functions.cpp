@@ -647,7 +647,7 @@ void FunctionEditPage::updateSpecialFunctionOneWindow()
 
 void FunctionEditPage::buildBody(Window *form)
 {
-  form->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_LARGE);
+  form->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_TINY);
 
   FlexGridLayout grid(col_dsc, row_dsc, PAD_TINY);
 

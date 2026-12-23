@@ -96,6 +96,8 @@ class OutputLineButton : public ListLineButton
     lv_obj_refresh_style(lvobj, LV_PART_ANY, LV_STYLE_PROP_ANY);
 
     refresh();
+    // Loaded while drawing: anything moved has to be in place now
+    lv_obj_update_layout(lvobj);
   }
 
  public:
@@ -123,11 +125,13 @@ class OutputLineButton : public ListLineButton
       s = strAppend(s, STR_CH);
       strAppendUnsigned(s, index + 1);
       lv_label_set_text(source, chanStr);
+      lv_obj_set_y(source, SRC_Y);
     } else {
 #if !NARROW_LAYOUT
       lv_obj_clear_state(source, ETX_STATE_NAME_FONT_SMALL);
 #endif
       lv_label_set_text(source, getSourceString(MIXSRC_FIRST_CH + index));
+      lv_obj_set_y(source, MIN_Y);  // in line with the values
     }
     if (output->revert) {
       lv_obj_clear_flag(revert, LV_OBJ_FLAG_HIDDEN);

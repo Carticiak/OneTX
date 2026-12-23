@@ -115,22 +115,23 @@ LV_STYLE_CONST_MULTI_INIT(slider_knob, slider_knob_props);
 
 static void slider_constructor(const lv_obj_class_t* class_p, lv_obj_t* obj)
 {
-  etx_solid_bg(obj, COLOR_THEME_SECONDARY1_INDEX);
+  // Grey track, filled up to the thumb
+  etx_solid_bg(obj, COLOR_THEME_SECONDARY2_INDEX);
   etx_obj_add_style(obj, styles->rounded, LV_PART_MAIN);
-  etx_bg_color(obj, COLOR_THEME_FOCUS_INDEX, LV_PART_MAIN | LV_STATE_FOCUSED);
-  etx_bg_color(obj, COLOR_THEME_EDIT_INDEX,
-               LV_PART_MAIN | LV_STATE_FOCUSED | LV_STATE_EDITED);
 
+  etx_solid_bg(obj, COLOR_THEME_SECONDARY1_INDEX, LV_PART_INDICATOR);
+  etx_obj_add_style(obj, styles->rounded, LV_PART_INDICATOR);
   etx_bg_color(obj, COLOR_THEME_FOCUS_INDEX,
                LV_PART_INDICATOR | LV_STATE_FOCUSED);
   etx_bg_color(obj, COLOR_THEME_EDIT_INDEX,
                LV_PART_INDICATOR | LV_STATE_FOCUSED | LV_STATE_EDITED);
 
-  etx_solid_bg(obj, COLOR_THEME_PRIMARY2_INDEX, LV_PART_KNOB);
+  etx_solid_bg(obj, COLOR_THEME_SECONDARY1_INDEX, LV_PART_KNOB);
   etx_obj_add_style(obj, slider_knob, LV_PART_KNOB);
-  etx_obj_add_style(obj, styles->border_color[COLOR_THEME_SECONDARY1_INDEX], LV_PART_MAIN);
-  etx_obj_add_style(obj, styles->border_color[COLOR_THEME_FOCUS_INDEX],
-                    LV_PART_KNOB | LV_STATE_FOCUSED);
+  etx_obj_add_style(obj, styles->border_color[COLOR_THEME_PRIMARY2_INDEX], LV_PART_KNOB);
+  etx_bg_color(obj, COLOR_THEME_FOCUS_INDEX, LV_PART_KNOB | LV_STATE_FOCUSED);
+  etx_bg_color(obj, COLOR_THEME_EDIT_INDEX,
+               LV_PART_KNOB | LV_STATE_FOCUSED | LV_STATE_EDITED);
 
   etx_obj_add_style(obj, styles->disabled, LV_PART_MAIN | LV_STATE_DISABLED);
   etx_obj_add_style(obj, styles->disabled, LV_PART_KNOB | LV_STATE_DISABLED);
@@ -211,22 +212,23 @@ LV_STYLE_CONST_MULTI_INIT(vslider_knob, vslider_knob_props);
 
 static void vslider_constructor(const lv_obj_class_t* class_p, lv_obj_t* obj)
 {
-  etx_solid_bg(obj, COLOR_THEME_SECONDARY1_INDEX);
+  // Grey track, filled up to the thumb
+  etx_solid_bg(obj, COLOR_THEME_SECONDARY2_INDEX);
   etx_obj_add_style(obj, styles->rounded, LV_PART_MAIN);
-  etx_bg_color(obj, COLOR_THEME_FOCUS_INDEX, LV_PART_MAIN | LV_STATE_FOCUSED);
-  etx_bg_color(obj, COLOR_THEME_EDIT_INDEX,
-               LV_PART_MAIN | LV_STATE_FOCUSED | LV_STATE_EDITED);
 
+  etx_solid_bg(obj, COLOR_THEME_SECONDARY1_INDEX, LV_PART_INDICATOR);
+  etx_obj_add_style(obj, styles->rounded, LV_PART_INDICATOR);
   etx_bg_color(obj, COLOR_THEME_FOCUS_INDEX,
                LV_PART_INDICATOR | LV_STATE_FOCUSED);
   etx_bg_color(obj, COLOR_THEME_EDIT_INDEX,
                LV_PART_INDICATOR | LV_STATE_FOCUSED | LV_STATE_EDITED);
 
-  etx_obj_add_style(obj, styles->bg_opacity_cover, LV_PART_KNOB);
+  etx_solid_bg(obj, COLOR_THEME_SECONDARY1_INDEX, LV_PART_KNOB);
   etx_obj_add_style(obj, vslider_knob, LV_PART_KNOB);
-  etx_obj_add_style(obj, styles->border_color[COLOR_THEME_SECONDARY1_INDEX], LV_PART_MAIN);
-  etx_obj_add_style(obj, styles->border_color[COLOR_THEME_FOCUS_INDEX],
-                    LV_PART_KNOB | LV_STATE_FOCUSED);
+  etx_obj_add_style(obj, styles->border_color[COLOR_THEME_PRIMARY2_INDEX], LV_PART_KNOB);
+  etx_bg_color(obj, COLOR_THEME_FOCUS_INDEX, LV_PART_KNOB | LV_STATE_FOCUSED);
+  etx_bg_color(obj, COLOR_THEME_EDIT_INDEX,
+               LV_PART_KNOB | LV_STATE_FOCUSED | LV_STATE_EDITED);
 
   etx_obj_add_style(obj, styles->disabled, LV_PART_MAIN | LV_STATE_DISABLED);
   etx_obj_add_style(obj, styles->disabled, LV_PART_KNOB | LV_STATE_DISABLED);

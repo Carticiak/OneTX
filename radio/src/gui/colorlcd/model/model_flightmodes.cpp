@@ -244,6 +244,8 @@ class FlightModeBtn : public ListLineButton
     lv_obj_refresh_style(lvobj, LV_PART_ANY, LV_STYLE_PROP_ANY);
 
     refresh();
+    // Loaded while drawing: anything moved has to be in place now
+    lv_obj_update_layout(lvobj);
   }
 
   bool isActive() const override { return (getFlightMode() == index); }
@@ -255,6 +257,9 @@ class FlightModeBtn : public ListLineButton
     uint8_t mode = g_model.flightModeData[index].trim[t].mode;
     bool checked = (mode != TRIM_MODE_NONE);
     bool showValue = (index == 0) || ((mode & 1) || (mode >> 1 == index));
+
+    // Center the mode if there is no value under it
+    lv_obj_set_y(fmTrimMode[t], (checked && showValue) ? TRIM_Y : TRIM_Y + TRIM_H / 2);
 
     if (checked && showValue)
       lv_label_set_text(fmTrimValue[t],

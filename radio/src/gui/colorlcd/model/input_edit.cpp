@@ -127,6 +127,8 @@ InputEditWindow::InputEditWindow(int8_t input, uint8_t index) :
       [=]() -> int { return getValue(expoAddress(index)->srcRaw); });
 #else
   body->padAll(PAD_SMALL);
+  // Keep the settings clear of the curve
+  body->padRight(INPUT_EDIT_CURVE_WIDTH + PAD_LARGE + PAD_SMALL);
   buildBody(body);
 
   preview = new Curve(

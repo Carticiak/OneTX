@@ -48,6 +48,8 @@ Black-and-white screen:
 - Warning screens are redrawn as cards, still with a red edge around the whole screen.
 - Pre-start checklist: readable in dark themes, larger tick boxes, and you can tap the whole line.
 - Fixed widgets sometimes being partly drawn after startup or a model change.
+- Disabled options are dimmed instead of pale, so they no longer stand out in dark themes.
+- Fixed two EdgeTX crashes: a quick key set to Model Notes on a model with no notes, and one set to a screen the model doesn't have.
 - Rounder corners, taller controls and centred text in fields and lists.
 
 ### Known issues

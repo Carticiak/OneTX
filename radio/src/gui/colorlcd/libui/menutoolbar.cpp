@@ -118,6 +118,22 @@ rect_t MenuToolbar::getButtonRect(bool wideButton)
   return {x, y, w, EdgeTxStyles::UI_ELEMENT_HEIGHT};
 }
 
+// Make sure every button can be seen: use flatter ones if there are too many
+// rows for the height of the screen
+void MenuToolbar::fitButtons(MenuToolbarButton* invertBtn)
+{
+  coord_t rows = (nxtBtnPos + filterColumns - 1) / filterColumns + (invertBtn ? 1 : 0);
+  constexpr coord_t maxH = LCD_H * 9 / 10 - PAD_SMALL * 2;
+  coord_t h = min<coord_t>(EdgeTxStyles::UI_ELEMENT_HEIGHT, (maxH + PAD_SMALL) / rows - PAD_SMALL);
+
+  for (auto child : children) {
+    if (child != invertBtn)
+      child->setTop(child->top() / (EdgeTxStyles::UI_ELEMENT_HEIGHT + PAD_SMALL) * (h + PAD_SMALL));
+    child->setHeight(h);
+  }
+  setHeight(rows * (h + PAD_SMALL) + PAD_SMALL);
+}
+
 bool MenuToolbar::filterMenu(MenuToolbarButton* btn, int16_t filtermin,
                              int16_t filtermax,
                              const Choice::FilterFct& filterFunc,

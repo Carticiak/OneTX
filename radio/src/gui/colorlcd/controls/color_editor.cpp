@@ -390,7 +390,7 @@ class ThemeColorType : public ColorType
 
   void makeButton(Window* parent, uint16_t color)
   {
-    auto btn = new TextButton(parent, {0, 0, BTN_W, 0}, "");
+    auto btn = new TextButton(parent, {0, 0, BTN_W, BTN_H}, "");
     etx_bg_color(btn->getLvObj(), (LcdColorIndex)color);
     btn->setPressHandler([=]() {
       m_color = color;
@@ -414,6 +414,8 @@ class ThemeColorType : public ColorType
   }
 
   static LAYOUT_VAL_SCALED(BTN_W, 44)
+  // Five rows have to fit in the editor
+  static LAYOUT_VAL_SCALED(BTN_H, 28)
 };
 
 // Color editor that shows the system fixed colors as buttons
@@ -441,7 +443,7 @@ class FixedColorType : public ColorType
 
   void makeButton(Window* parent, uint16_t color)
   {
-    auto btn = new TextButton(parent, {0, 0, BTN_W, 0}, "");
+    auto btn = new TextButton(parent, {0, 0, BTN_W, BTN_H}, "");
     etx_bg_color(btn->getLvObj(), (LcdColorIndex)color);
     btn->setPressHandler([=]() {
       m_color = color;
@@ -452,6 +454,7 @@ class FixedColorType : public ColorType
   }
 
   static LAYOUT_VAL_SCALED(BTN_W, 42)
+  static LAYOUT_VAL_SCALED(BTN_H, 32)
 };
 
 /////////////////////////////////////////////////////////////////////////

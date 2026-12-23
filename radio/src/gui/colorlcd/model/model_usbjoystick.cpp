@@ -281,7 +281,8 @@ class USBChannelEditWindow : public Page
   void buildBody(Window* form)
   {
     FlexGridLayout grid(ch_col_dsc, row_dsc, PAD_TINY);
-    form->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_ZERO);
+    form->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_TINY);
+    form->padAll(PAD_SMALL);
 
     USBJoystickChData* cch = usbJChAddress(channel);
 
@@ -495,6 +496,7 @@ ModelUSBJoystickPage::ModelUSBJoystickPage() : Page(ICON_MODEL_USB, PAD_BORDER)
   header->setTitle2(STR_USBJOYSTICK_LABEL);
 
   body->setFlexLayout();
+  body->padAll(PAD_SMALL);
   FlexGridLayout grid(line_col_dsc, row_dsc, PAD_TINY);
 
   // Extended mode

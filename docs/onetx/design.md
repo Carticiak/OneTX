@@ -89,6 +89,12 @@ Settings are rows on rounded cards (`SetupCard`, `SetupLine`, `SetupButtonGroup`
 
 The FOCUS ring goes around the whole row (`RowRing`), also in dialogs. Rows with several fields, such as Date, keep the ring on the field so you can see which one is selected.
 
+The selected row must never be under the arrow: `ScrollHint::revealFocused()` scrolls it into view. A page that overrides `checkEvents()` has to call the base class, or its rings and arrow stop updating.
+
+Disabled controls fade into the card (`PRIMARY2`, 60%). Text being edited is always at full strength.
+
+The filter buttons beside source and switch lists get flatter when there are too many rows for the screen (`MenuToolbar::fitButtons()`).
+
 ## Main screen
 
 - Built-in widgets are PRIMARY2 cards (`Widget::isCard()`), inset by PAD_SMALL inside their zone. Zone sizes are unchanged. Lua widgets get the whole zone and no card, because they draw their own background. Controls that scripts create keep stock sizes (`LUA_ELEMENT_HEIGHT`), so compare with stock before changing shared controls.

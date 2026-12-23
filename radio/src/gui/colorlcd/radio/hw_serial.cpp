@@ -31,7 +31,7 @@ SerialConfigWindow::SerialConfigWindow(Window *parent, FlexGridLayout& grid)
     if (!port || !port->name) continue;
 
     auto line = parent->newLine(grid);
-    (new StaticText(line, rect_t{}, port->name))->padLeft(PAD_SMALL);
+    new StaticText(line, rect_t{}, port->name);
 
     auto box = new Window(line, rect_t{});
     box->padAll(PAD_TINY);
@@ -63,7 +63,6 @@ SerialConfigWindow::SerialConfigWindow(Window *parent, FlexGridLayout& grid)
     if (port_nr != SP_VCP) {
         grid.setColSpan(2);
         auto line = parent->newLine(grid);
-        line->padLeft(PAD_LARGE * 2);
         line->padBottom(PAD_MEDIUM);
         new StaticText(line, rect_t{}, STR_TTL_WARNING, COLOR_THEME_WARNING_INDEX);
         grid.setColSpan(1);

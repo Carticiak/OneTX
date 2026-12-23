@@ -109,9 +109,11 @@ class FormLine : public Window
   FormLine(Window* parent, FlexGridLayout& layout);
 
   void checkEvents() override;
+  void updateFocusRing() override { ring.check(lvobj); }
 
  protected:
   RowRing ring;
+  bool empty = false;
   FlexGridLayout& layout;
 
   void addChild(Window* window) override;

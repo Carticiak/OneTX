@@ -147,6 +147,9 @@ class Window
   void padColumn(coord_t pad);
 
   virtual void onEvent(event_t event);
+  // The focus moved to something inside this window
+  virtual void updateFocusRing() {}
+
   virtual void onClicked();
   virtual void onCancel();
   virtual bool onLongPress();
@@ -196,6 +199,8 @@ class Window
   void disable() { enable(false); }
 
   void disableForcedScroll() { noForcedScroll = true; }
+  bool isNoForcedScroll() const { return noForcedScroll; }
+  void setNoForcedScroll(bool value) { noForcedScroll = value; }
 
   void pushLayer(bool hideParent = false);
   void popLayer();
@@ -337,13 +342,18 @@ struct SetupLineDef {
 class RowRing
 {
  public:
+  ~RowRing();
   void check(lv_obj_t* row);
 
  protected:
-  bool added = false;
+  lv_obj_t* row = nullptr;
   bool shown = false;
+  static RowRing* active;
+
+  void show(bool visible);
 
   static void draw(lv_event_t* e);
+  static void rowDeleted(lv_event_t* e);
 };
 
 // One settings row: label on the left, field on the right. In a SetupCard it is
@@ -364,6 +374,7 @@ class SetupLine : public Window
   // A tap anywhere on the row opens its field
   void onClicked() override;
   void checkEvents() override;
+  void updateFocusRing() override { if (hasTitle) ring.check(lvobj); }
 
  protected:
   RowRing ring;

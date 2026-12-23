@@ -344,8 +344,16 @@ void QuickMenu::selected()
     instance->onSelect(true);
 }
 
+bool QuickMenu::isMissingScreen(QMPage page)
+{
+  return page > QM_UI_SCREEN1 && page <= QM_UI_SCREEN10 &&
+         customScreens[page - QM_UI_SCREEN1] == nullptr;
+}
+
 void QuickMenu::openPage(QMPage page)
 {
+  if (isMissingScreen(page)) return;
+
   for (int i = FIRST_SEARCH_IDX; qmTopItems[i].icon != EDGETX_ICONS_COUNT; i += 1) {
     if (qmTopItems[i].pageAction == QM_ACTION) {
       if (qmTopItems[i].qmPage == page) {

@@ -23,6 +23,7 @@
 #include "progress.h"
 #include "etx_lv_theme.h"
 #include "keyboard_base.h"
+#include "scroll_hint.h"
 
 //-----------------------------------------------------------------------------
 
@@ -60,6 +61,8 @@ BaseDialog::BaseDialog(const char* title,
   form = new BaseDialogForm(content, width, flexLayout);
   if (maxHeight != LV_SIZE_CONTENT)
     lv_obj_set_style_max_height(form->getLvObj(), maxHeight - EdgeTxStyles::UI_ELEMENT_HEIGHT, LV_PART_MAIN);
+
+  scrollHint = new ScrollHint(content, form, true);
 }
 
 void BaseDialog::setTitle(const char* title)

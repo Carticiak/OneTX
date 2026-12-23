@@ -73,6 +73,7 @@ class SwitchChoiceMenuToolbar : public MenuToolbar
       invertChoice();
       return choice->inverted;
     });
+    fitButtons(invertBtn);
   }
 
   void invertChoice()
