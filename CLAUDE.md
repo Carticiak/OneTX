@@ -20,6 +20,7 @@ The look is specified in `docs/onetx/design.md`, with pictures in `docs/onetx/mo
     tools/onetx/setup.sh                      # install tools (cloud sessions do this automatically)
     tools/onetx/build-fw.sh tx16smk3          # flashable firmware -> output/
     tools/onetx/build-fw.sh --blue tx16smk3   # same, with a blue power button instead of green
+    tools/onetx/stock-bootloader.py official.uf2 onetx.uf2 out.uf2   # keep the official bootloader (UF2 radios); do this for files people flash
     tools/onetx/sim.sh build tx16smk3         # simulator
     tools/onetx/sim.sh run tx16smk3 key:m shot:model-setup
     tools/onetx/sim.sh test tx16smk3          # unit tests
