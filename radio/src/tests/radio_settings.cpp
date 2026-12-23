@@ -115,7 +115,6 @@ TEST_F(RadioSettingsFsTest, ValidChecksumWithManuallyEditedSurvivesSave)
 // Radio settings that cannot be read are replaced by defaults: the models on
 // the SD card must survive it.
 
-extern bool simuCreateDefaultSettings;
 
 #if defined(STORAGE_MODELSLIST)
   #define CURRENT_MODEL_FILE "MODELS/" DEFAULT_MODEL_FILENAME
@@ -133,12 +132,10 @@ class RadioSettingsResetTest : public RadioSettingsFsTest
     fs::create_directories(scratchDir / "MODELS", ec);
     ASSERT_FALSE(ec);
     // As in the web simulator: no alert (they wait for a key)
-    simuCreateDefaultSettings = true;
   }
 
   void TearDown() override
   {
-    simuCreateDefaultSettings = false;
     RadioSettingsFsTest::TearDown();
   }
 
