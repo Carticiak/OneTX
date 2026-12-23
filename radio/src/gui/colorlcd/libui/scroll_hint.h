@@ -18,8 +18,9 @@
 #include "button.h"
 
 // Strip with a down arrow over the bottom of a scrolling page, shown while
-// there is more below. It covers any row that would be cut in half, and a tap
-// moves on one page.
+// there is more below, and one with an up arrow over the top while there is
+// more above. They cover any row that would be cut in half, and a tap moves
+// one page.
 class ScrollHint : public ButtonBase
 {
  public:
@@ -32,6 +33,9 @@ class ScrollHint : public ButtonBase
 
   void checkEvents() override;
 
+  // Take both arrows off a page that doesn't want them
+  void remove();
+
   // Call after filling the page again
   void pageBuilt(coord_t topInset = 0);
 
@@ -39,6 +43,7 @@ class ScrollHint : public ButtonBase
 
  protected:
   Window* body;
+  ButtonBase* upStrip = nullptr;
   coord_t topInset = 0;
   bool snapping = false;
   bool checked_pad = false;
@@ -47,6 +52,10 @@ class ScrollHint : public ButtonBase
 
   void update();
   void pageDown();
+  void pageUp();
+  void pageMove(bool up);
+  void place(Window* strip, coord_t y, coord_t h);
+  coord_t topLine() const;
   void snap();
   bool focusedRow(lv_area_t* a);
   void revealFocused();

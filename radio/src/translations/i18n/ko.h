@@ -1046,6 +1046,7 @@
 #define TR_USB_CHARGE                 "전원 켜짐 시 충전"
 #define TR_JACK_MODE                      "잭 모드"
 #define TR_VOICE_LANGUAGE                 "음성 언어"
+#define TR_LARGE_MENU_TEXT             "Large menu text"
 #define TR_TEXT_LANGUAGE               "Text language"
 #define TR_UNITS_SYSTEM                   "단위 체계"
 #define TR_UNITS_PPM                      "PPM 단위"

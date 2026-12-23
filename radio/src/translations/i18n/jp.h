@@ -1001,6 +1001,7 @@
 #define TR_USB_CHARGE                 "電源オン時に充電"
 #define TR_JACK_MODE                   "Jackモード"
 #define TR_VOICE_LANGUAGE              "音声言語"
+#define TR_LARGE_MENU_TEXT             "Large menu text"
 #define TR_TEXT_LANGUAGE               "Text language"
 #define TR_UNITS_SYSTEM                "ユニット"
 #define TR_UNITS_PPM                   "PPMユニット"

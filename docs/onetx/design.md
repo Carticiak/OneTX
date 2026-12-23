@@ -89,7 +89,11 @@ Settings are rows on rounded cards (`SetupCard`, `SetupLine`, `SetupButtonGroup`
 
 The FOCUS ring goes around the whole row (`RowRing`), also in dialogs. Rows with several fields, such as Date, keep the ring on the field so you can see which one is selected.
 
-The selected row must never be under the arrow: `ScrollHint::revealFocused()` scrolls it into view. A page that overrides `checkEvents()` has to call the base class, or its rings and arrow stop updating.
+`ScrollHint` also shows an up arrow over the top while there is more above. Tapping an arrow continues exactly where the visible part ended (`pageMove()`).
+
+OneTX's own settings (`onetx_settings.h`) are saved in `RADIO/onetx.yml`, never in EdgeTX's `radio.yml`.
+
+The selected row must never be under an arrow: `ScrollHint::revealFocused()` scrolls it into view. A page that overrides `checkEvents()` has to call the base class, or its rings and arrow stop updating.
 
 Disabled controls fade into the card (`PRIMARY2`, 60%). Text being edited is always at full strength.
 

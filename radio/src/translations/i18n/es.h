@@ -997,6 +997,7 @@
 #define TR_USB_CHARGE                 "Cargar con radio ON"
 #define TR_JACK_MODE                    "Modo Jack"
 #define TR_VOICE_LANGUAGE                   "Idioma voces"
+#define TR_LARGE_MENU_TEXT             "Large menu text"
 #define TR_TEXT_LANGUAGE               "Text language"
 #define TR_UNITS_SYSTEM                 "Unidades"
 #define TR_UNITS_PPM                   "PPM Units"

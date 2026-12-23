@@ -2748,7 +2748,7 @@ class LvglDialog : public BaseDialog
     form->setHeight(h - EdgeTxStyles::LUA_ELEMENT_HEIGHT);
     lv_obj_set_style_max_height(form->getLvObj(), h - EdgeTxStyles::LUA_ELEMENT_HEIGHT, LV_PART_MAIN);
     header->padAll(PAD_SMALL);
-    scrollHint->deleteLater();
+    scrollHint->remove();
     scrollHint = nullptr;
   }
 

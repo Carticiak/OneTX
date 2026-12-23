@@ -1004,6 +1004,7 @@
 #define TR_USB_CHARGE                 "Зарядка при вкл. пульте"
 #define TR_JACK_MODE                   "Режим разъема"
 #define TR_VOICE_LANGUAGE              "Язык озвучки"
+#define TR_LARGE_MENU_TEXT             "Large menu text"
 #define TR_TEXT_LANGUAGE               "Text language"
 #define TR_UNITS_SYSTEM                "Единицы"
 #define TR_UNITS_PPM                   "PPM Един"

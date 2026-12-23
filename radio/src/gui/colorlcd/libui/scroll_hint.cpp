@@ -65,6 +65,17 @@ static coord_t cutTop(lv_obj_t* obj, lv_coord_t y, bool wholeCards)
   return y;
 }
 
+// The same for the upper edge: bottom of everything that crosses the line
+static coord_t cutBottom(lv_obj_t* obj, lv_coord_t y)
+{
+  while (auto row = findCutRow(obj, y, false)) {
+    lv_area_t r;
+    lv_obj_get_coords(row, &r);
+    y = r.y2 + 1;
+  }
+  return y;
+}
+
 ScrollHint::ScrollHint(Window* parent, Window* body, bool floating) :
     ButtonBase(parent, {body->left(), body->top() + body->height() - STRIP_H, body->width(), STRIP_H},
                [=]() -> uint8_t {
@@ -74,18 +85,34 @@ ScrollHint::ScrollHint(Window* parent, Window* body, bool floating) :
                window_create),
     body(body), floating(floating)
 {
-  if (floating) lv_obj_add_flag(lvobj, LV_OBJ_FLAG_FLOATING);
-  setWindowFlag(NO_FOCUS);
-  etx_solid_bg(lvobj, COLOR_THEME_SECONDARY3_INDEX);
+  upStrip = new ButtonBase(parent, {body->left(), body->top(), body->width(), STRIP_H},
+                           [=]() -> uint8_t {
+                             pageUp();
+                             return 0;
+                           },
+                           window_create);
 
-  auto arrow = etx_label_create(lvobj);
-  etx_txt_color(arrow, COLOR_THEME_PRIMARY1_INDEX);
-  lv_label_set_text(arrow, LV_SYMBOL_DOWN);
-  lv_obj_align(arrow, LV_ALIGN_BOTTOM_MID, 0, 0);
+  for (auto strip : {(ButtonBase*)this, upStrip}) {
+    auto obj = strip->getLvObj();
+    if (floating) lv_obj_add_flag(obj, LV_OBJ_FLAG_FLOATING);
+    strip->setWindowFlag(NO_FOCUS);
+    etx_solid_bg(obj, COLOR_THEME_SECONDARY3_INDEX);
+
+    auto arrow = etx_label_create(obj);
+    etx_txt_color(arrow, COLOR_THEME_PRIMARY1_INDEX);
+    lv_label_set_text(arrow, strip == upStrip ? LV_SYMBOL_UP : LV_SYMBOL_DOWN);
+    lv_obj_align(arrow, strip == upStrip ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID, 0, 0);
+    strip->hide();
+  }
 
   lv_obj_add_event_cb(body->getLvObj(), onScroll, LV_EVENT_SCROLL, this);
   lv_obj_add_event_cb(body->getLvObj(), onScroll, LV_EVENT_SCROLL_END, this);
-  hide();
+}
+
+void ScrollHint::remove()
+{
+  upStrip->deleteLater();
+  deleteLater();
 }
 
 void ScrollHint::pageBuilt(coord_t inset)
@@ -117,27 +144,92 @@ void ScrollHint::update()
   if (more) {
     lv_area_t a;
     lv_obj_get_coords(obj, &a);
-    coord_t h = a.y2 - cutTop(obj, a.y2 - STRIP_H + 1, true) + 1;
-    if (floating) {
-      lv_area_t p;
-      auto parentObj = lv_obj_get_parent(lvobj);
-      lv_obj_get_coords(parentObj, &p);
-      setRect({(coord_t)(a.x1 - p.x1 - lv_obj_get_style_pad_left(parentObj, LV_PART_MAIN)),
-               (coord_t)(a.y2 + 1 - h - p.y1 - lv_obj_get_style_pad_top(parentObj, LV_PART_MAIN)),
-               lv_area_get_width(&a), h});
-    } else if (h != height()) {
-      setTop(body->top() + body->height() - h);
-      setHeight(h);
-    }
+    coord_t y = cutTop(obj, a.y2 - STRIP_H + 1, true);
+    place(this, y, a.y2 - y + 1);
   }
   show(more);
+
+  bool above = lv_obj_get_scroll_y(obj) > 0 && !upStrip->deleted();
+  if (above) {
+    lv_area_t a;
+    lv_obj_get_coords(obj, &a);
+    coord_t y = a.y1 + topInset;
+    place(upStrip, y, cutBottom(obj, topLine()) - y);
+  }
+  upStrip->show(above);
 }
 
-void ScrollHint::pageDown()
+// First line that is clear of the up arrow
+coord_t ScrollHint::topLine() const
 {
-  // The covered row comes next
-  lv_obj_scroll_by_bounded(body->getLvObj(), 0, -(bodyHeight() - height() - topInset), LV_ANIM_OFF);
+  lv_area_t a;
+  lv_obj_get_coords(body->getLvObj(), &a);
+  return a.y1 + topInset + STRIP_H;
+}
+
+// y is on the screen
+void ScrollHint::place(Window* strip, coord_t y, coord_t h)
+{
+  auto obj = body->getLvObj();
+  lv_area_t a;
+  lv_obj_get_coords(obj, &a);
+    if (floating) {
+      lv_area_t p;
+      auto parentObj = lv_obj_get_parent(strip->getLvObj());
+      lv_obj_get_coords(parentObj, &p);
+      strip->setRect({(coord_t)(a.x1 - p.x1 - lv_obj_get_style_pad_left(parentObj, LV_PART_MAIN)),
+               (coord_t)(y - p.y1 - lv_obj_get_style_pad_top(parentObj, LV_PART_MAIN)),
+               lv_area_get_width(&a), h});
+    } else {
+      coord_t top = body->top() + y - a.y1;
+      if (top != strip->top()) strip->setTop(top);
+      if (h != strip->height()) strip->setHeight(h);
+    }
+}
+
+void ScrollHint::pageDown() { pageMove(false); }
+
+void ScrollHint::pageUp() { pageMove(true); }
+
+// Move one page. The row that was covered by the arrow comes next, and nothing
+// in between may be skipped: what the arrows cover depends on the rows.
+void ScrollHint::pageMove(bool up)
+{
+  auto obj = body->getLvObj();
+  // Edges of the visible part, as a position on the page
+  auto edge = [=](bool top) -> coord_t {
+    lv_area_t a, s;
+    lv_obj_get_coords(obj, &a);
+    coord_t y = top ? a.y1 + topInset : a.y2 + 1;
+    auto strip = top ? upStrip : this;
+    if (strip->isVisible()) {
+      lv_obj_get_coords(strip->getLvObj(), &s);
+      y = top ? s.y2 + 1 : s.y1;
+    }
+    return y + lv_obj_get_scroll_y(obj);
+  };
+  auto scroll = [=](coord_t dy) {
+    lv_obj_scroll_by_bounded(obj, 0, dy, LV_ANIM_OFF);
+    update();
+    lv_obj_update_layout(lv_obj_get_parent(obj));
+  };
+
+  coord_t last = edge(up);
+  coord_t start = lv_obj_get_scroll_y(obj);
+  coord_t page = max<coord_t>(bodyHeight() - topInset - STRIP_H * 2, STRIP_H * 2);
+  scroll(up ? page : -page);
   snap();
+
+  for (int i = 0; i < 4; i += 1) {
+    coord_t gap = up ? last - edge(false) : edge(true) - last;
+    if (gap <= 0) break;
+    snapping = true;
+    scroll(up ? -gap : gap);
+    snapping = false;
+  }
+
+  // Always get somewhere
+  if (lv_obj_get_scroll_y(obj) == start) scroll(up ? page / 2 : -page / 2);
   update();
 }
 
@@ -168,11 +260,15 @@ void ScrollHint::revealFocused()
 
   auto obj = body->getLvObj();
   lv_area_t a, f;
-  if (lv_obj_get_scroll_bottom(obj) <= STRIP_H || !focusedRow(&f)) return;
+  if (!focusedRow(&f)) return;
+  if (lv_area_get_height(&f) > bodyHeight() - STRIP_H * 2 - topInset) return;
   lv_obj_get_coords(obj, &a);
   coord_t below = f.y2 - (a.y2 - STRIP_H);
-  if (below <= 0 || lv_area_get_height(&f) > bodyHeight() - STRIP_H - topInset) return;
-  lv_obj_scroll_by_bounded(obj, 0, -below, LV_ANIM_OFF);
+  coord_t above = topLine() - f.y1;
+  if (below > 0 && lv_obj_get_scroll_bottom(obj) > STRIP_H)
+    lv_obj_scroll_by_bounded(obj, 0, -below, LV_ANIM_OFF);
+  else if (above > 0 && lv_obj_get_scroll_y(obj) > 0)
+    lv_obj_scroll_by_bounded(obj, 0, above, LV_ANIM_OFF);
 }
 
 // Line up the top of the page with a row
@@ -184,7 +280,7 @@ void ScrollHint::snap()
 
   lv_area_t a;
   lv_obj_get_coords(obj, &a);
-  auto y = a.y1 + topInset + PAD_TINY;
+  auto y = topLine() + PAD_TINY;
   auto row = findCutRow(obj, y, false);
   if (!row) return;
   lv_area_t r;
@@ -196,7 +292,7 @@ void ScrollHint::snap()
   lv_area_t f;
   if (focusedRow(&f)) {
     if (f.y1 < a.y2 && f.y2 + up > a.y2 - STRIP_H) moveDown = false;
-    if (f.y2 > a.y1 && f.y1 - down < a.y1 + topInset) moveDown = true;
+    if (f.y2 > a.y1 && f.y1 - down < topLine()) moveDown = true;
   }
 
   // A nudge near the end must not trigger the jump to the end

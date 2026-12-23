@@ -1002,6 +1002,7 @@
 #define TR_USB_CHARGE                 "Carregar com rádio ON"
 #define TR_JACK_MODE                   "Jack mode"
 #define TR_VOICE_LANGUAGE              "Idoma da Voz"
+#define TR_LARGE_MENU_TEXT             "Large menu text"
 #define TR_TEXT_LANGUAGE               "Text language"
 #define TR_UNITS_SYSTEM                "Unidades"
 #define TR_UNITS_PPM                   "Unidade PPM"

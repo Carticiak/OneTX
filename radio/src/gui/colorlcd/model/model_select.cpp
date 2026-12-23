@@ -226,13 +226,30 @@ class ModelsPageBody : public Window
     if (y != row) lv_obj_scroll_to_y(self->lvobj, row, LV_ANIM_OFF);
   }
 
-  bool hasMoreBelow() const { return lv_obj_get_scroll_bottom(lvobj) > PAD_SMALL; }
+  bool hasMore(bool up) const
+  {
+    return (up ? lv_obj_get_scroll_y(lvobj) : lv_obj_get_scroll_bottom(lvobj)) > PAD_SMALL;
+  }
 
-  void pageDown()
+  void pageMove(bool up)
   {
     coord_t page = (ModelLabelsWindow::DRAWER_H + TILE_GAP) / rowHeight() * rowHeight();
-    lv_obj_scroll_by_bounded(lvobj, 0, -page, LV_ANIM_OFF);
+    lv_obj_scroll_by_bounded(lvobj, 0, up ? page : -page, LV_ANIM_OFF);
   }
+
+#if LANDSCAPE
+  // The space around the tiles goes to the arrow, or is split between them if
+  // there is more in both directions
+  void placeTiles()
+  {
+    constexpr coord_t space = ModelLabelsWindow::MDLS_Y + ModelLabelsWindow::FOOTER_H;
+    coord_t y = !hasMore(true) ? ModelLabelsWindow::MDLS_Y
+                : hasMore(false) ? space / 2 : ModelLabelsWindow::FOOTER_H;
+    if (y != top()) setTop(y);
+  }
+#else
+  void placeTiles() {}
+#endif
 
   void update()
   {
@@ -366,6 +383,7 @@ class ModelsPageBody : public Window
 
   void checkEvents() override
   {
+    placeTiles();
     for (auto c : children) {
       if (((ModelButton*)c)->loadImage()) {
         return;
@@ -636,32 +654,40 @@ class LabelFilterButton : public TextButton
   }
 };
 
-// Arrow below the tiles while there are more models further down
+// Arrows while there are more models: below and above the tiles, or next to
+// each other in the footer on portrait screens
 class DrawerArrow : public ButtonBase
 {
  public:
-  DrawerArrow(Window* parent, const rect_t& rect, ModelsPageBody* drawer) :
+  DrawerArrow(Window* parent, const rect_t& rect, ModelsPageBody* drawer, bool up) :
       ButtonBase(parent, rect, [=]() -> uint8_t {
-        drawer->pageDown();
+        drawer->pageMove(up);
         return 0;
       }, window_create),
-      drawer(drawer)
+      drawer(drawer), up(up)
   {
     auto arrow = etx_label_create(lvobj);
     etx_txt_color(arrow, COLOR_THEME_PRIMARY1_INDEX);
-    lv_label_set_text(arrow, LV_SYMBOL_DOWN);
+    lv_label_set_text(arrow, up ? LV_SYMBOL_UP : LV_SYMBOL_DOWN);
     lv_obj_center(arrow);
     hide();
   }
 
   void checkEvents() override
   {
-    show(drawer->hasMoreBelow());
+#if LANDSCAPE
+    coord_t y = up ? 0 : drawer->bottom();
+    coord_t h = up ? drawer->top() : ModelLabelsWindow::MDLS_Y + ModelLabelsWindow::FOOTER_H - drawer->top();
+    if (y != top()) setTop(y);
+    if (h != height()) setHeight(h);
+#endif
+    show(drawer->hasMore(up));
     ButtonBase::checkEvents();
   }
 
  protected:
   ModelsPageBody* drawer;
+  bool up;
 };
 
 // Drops down from the filter button: label list and sort order
@@ -964,10 +990,14 @@ void ModelLabelsWindow::buildBody(Window *window)
 
   #if LANDSCAPE
   constexpr coord_t arrowX = (LCD_W - ARROW_W) / 2;
+  new DrawerArrow(window, {arrowX, 0, ARROW_W, MDLS_Y}, mdlselector, true);
+  new DrawerArrow(window, {arrowX, MDLS_Y + MDLS_H, ARROW_W, FOOTER_H}, mdlselector, false);
 #else
-  constexpr coord_t arrowX = (FILTER_BTN_X + FILTER_BTN_W + LAYOUT_BTN_X - ARROW_W) / 2;
+  constexpr coord_t arrowX = FILTER_BTN_X + FILTER_BTN_W;
+  constexpr coord_t arrowW = (LAYOUT_BTN_X - arrowX) / 2;
+  new DrawerArrow(window, {arrowX, MDLS_Y + MDLS_H, arrowW, FOOTER_H}, mdlselector, true);
+  new DrawerArrow(window, {arrowX + arrowW, MDLS_Y + MDLS_H, arrowW, FOOTER_H}, mdlselector, false);
 #endif
-  new DrawerArrow(window, {arrowX, MDLS_Y + MDLS_H, ARROW_W, FOOTER_H}, mdlselector);
   updateFilteredLabels(modelslabels.filteredLabels(), false);
 }
 

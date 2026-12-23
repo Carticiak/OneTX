@@ -1005,6 +1005,7 @@
 #define TR_USB_CHARGE                 "טעינה כאשר השלט פועל"
 #define TR_JACK_MODE                   "מצב שקע"
 #define TR_VOICE_LANGUAGE              "שפת שמע"
+#define TR_LARGE_MENU_TEXT             "Large menu text"
 #define TR_TEXT_LANGUAGE               "שפת הטקסט"
 #define TR_UNITS_SYSTEM                "יחידות"
 #define TR_UNITS_PPM                   "יחידות PPM"

@@ -1001,6 +1001,7 @@
 #define TR_USB_CHARGE                 "Nabíjení za chodu"
 #define TR_JACK_MODE                   "Režim Jack"
 #define TR_VOICE_LANGUAGE              "Jazyk hlasu"
+#define TR_LARGE_MENU_TEXT             "Large menu text"
 #define TR_TEXT_LANGUAGE               "Text language"
 #define TR_UNITS_SYSTEM                "Jednotky"
 #define TR_UNITS_PPM                   "PPM jednotky"

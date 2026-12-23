@@ -1001,6 +1001,7 @@
 #define TR_USB_CHARGE                 "Laden wenn Sender an"
 #define TR_JACK_MODE                   "Klinken-Modus"
 #define TR_VOICE_LANGUAGE              "Sprachansagen"
+#define TR_LARGE_MENU_TEXT             "Large menu text"
 #define TR_TEXT_LANGUAGE               "Textsprache"
 #define TR_UNITS_SYSTEM                "Einheiten"
 #define TR_UNITS_PPM                   "PPM Einheiten"

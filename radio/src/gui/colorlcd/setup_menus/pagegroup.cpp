@@ -21,6 +21,7 @@
 
 #include "pagegroup.h"
 
+#include "onetx_settings.h"
 #include "theme_manager.h"
 #include "etx_lv_theme.h"
 #include "view_main.h"
@@ -107,8 +108,6 @@ class SideMenuItem : public ButtonBase
     auto label = etx_label_create(lvobj, FONT_XS_INDEX);
     lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
     lv_label_set_text(label, replaceAll(page->getTitle(), "\n", " ").c_str());
-    lv_obj_set_size(label, width() - PAD_LARGE * 2, LINE_H);
-    lv_obj_align(label, LV_ALIGN_LEFT_MID, PAD_LARGE, 0);
     // Set on the label too: checked is not passed on to children
     etx_txt_color(label, COLOR_THEME_PRIMARY1_INDEX);
     etx_txt_color(label, COLOR_THEME_PRIMARY2_INDEX, LV_STATE_CHECKED);
@@ -116,8 +115,18 @@ class SideMenuItem : public ButtonBase
 
     line = lv_obj_create(lvobj);
     etx_solid_bg(line, COLOR_THEME_SECONDARY2_INDEX);
-    lv_obj_set_pos(line, PAD_LARGE, height() - 1);
-    lv_obj_set_size(line, width() - PAD_LARGE * 2, 1);
+    setTextSize(false);
+  }
+
+  // Large: the size used on the pages. It needs most of the width.
+  void setTextSize(bool large)
+  {
+    coord_t pad = large ? PAD_SMALL : PAD_LARGE;
+    etx_font(text, large ? FONT_STD_INDEX : FONT_XS_INDEX);
+    lv_obj_set_size(text, width() - pad - (large ? 0 : pad), large ? (coord_t)EdgeTxStyles::STD_FONT_HEIGHT : LINE_H);
+    lv_obj_align(text, LV_ALIGN_LEFT_MID, pad, 0);
+    lv_obj_set_pos(line, pad, height() - 1);
+    lv_obj_set_size(line, width() - pad * 2, 1);
   }
 
 #if defined(DEBUG_WINDOWS)
@@ -181,10 +190,20 @@ class PageGroupSideMenu : public Window
           return 0;
         },
         window_create);
-    auto arrow = etx_label_create(more->getLvObj());
-    etx_txt_color(arrow, COLOR_THEME_PRIMARY1_INDEX);
-    lv_label_set_text(arrow, LV_SYMBOL_DOWN);
-    lv_obj_center(arrow);
+    less = new ButtonBase(
+        this, {0, 0, EdgeTxStyles::SIDE_MENU_W, PAD_SMALL},
+        [=]() -> uint8_t {
+          scrollToRow(firstRow() - ROWS);
+          return 0;
+        },
+        window_create);
+    for (auto strip : {more, less}) {
+      auto arrow = etx_label_create(strip->getLvObj());
+      etx_txt_color(arrow, COLOR_THEME_PRIMARY1_INDEX);
+      lv_label_set_text(arrow, strip == more ? LV_SYMBOL_DOWN : LV_SYMBOL_UP);
+      lv_obj_center(arrow);
+      strip->hide();
+    }
   }
 
 #if defined(DEBUG_WINDOWS)
@@ -194,7 +213,9 @@ class PageGroupSideMenu : public Window
   void addPage(PageGroupItem* page)
   {
     int idx = items.size();
-    auto item = new SideMenuItem(list, {0, 0, EdgeTxStyles::SIDE_MENU_W - PAD_SMALL * 2, ROW_H}, page);
+    updateTextSize();
+    auto item = new SideMenuItem(list, {0, 0, list->width(), ROW_H}, page);
+    item->setTextSize(largeText);
     item->setPressHandler([=]() -> uint8_t {
       menu->setCurrentTab(idx);
       return idx == current;
@@ -203,8 +224,29 @@ class PageGroupSideMenu : public Window
     updateLayout();
   }
 
+  // Large text gets some extra width from the margin, so that the page itself
+  // stays as it is
+  void updateTextSize()
+  {
+    bool large = onetxSettings().largeMenuText;
+    if (large == largeText) return;
+    largeText = large;
+
+    coord_t extra = large ? EdgeTxStyles::SIDE_MENU_X - PAD_SMALL : 0;
+    coord_t w = EdgeTxStyles::SIDE_MENU_W + extra;
+    setRect({(coord_t)(EdgeTxStyles::SIDE_MENU_X - extra), MENU_Y, w, MENU_H});
+    less->setWidth(w);
+    more->setWidth(w);
+    list->setWidth(w - PAD_SMALL * 2);
+    for (auto item : items) {
+      item->setWidth(w - PAD_SMALL * 2);
+      item->setTextSize(large);
+    }
+  }
+
   void setCurrent(int idx)
   {
+    updateTextSize();
     current = idx;
     for (int i = 0; i < (int)items.size(); i += 1) items[i]->select(i == idx);
     updateLayout();
@@ -220,6 +262,7 @@ class PageGroupSideMenu : public Window
 
   void checkEvents() override
   {
+    updateTextSize();
     updateLayout();
     Window::checkEvents();
   }
@@ -234,9 +277,11 @@ class PageGroupSideMenu : public Window
   PageGroupBase* menu;
   Window* list = nullptr;
   ButtonBase* more = nullptr;
+  ButtonBase* less = nullptr;
   std::vector<SideMenuItem*> items;
   int current = -1;
   int rows = 0;
+  bool largeText = false;
 
   int firstRow() const
   {
@@ -247,6 +292,7 @@ class PageGroupSideMenu : public Window
   {
     row = max(0, min(row, rows - ROWS));
     lv_obj_scroll_to_y(list->getLvObj(), row * ROW_H, LV_ANIM_OFF);
+    updateArrows();
   }
 
   static void onScrollEnd(lv_event_t* e)
@@ -273,7 +319,24 @@ class PageGroupSideMenu : public Window
     }
     if (last) last->showLine(false);
     rows = row;
-    more->show(firstRow() + ROWS < rows);
+    updateArrows();
+  }
+
+  // The list always shows the same number of whole rows. The space that is left
+  // goes to the arrow, or to both arrows if there is more in both directions.
+  void updateArrows()
+  {
+    bool up = firstRow() > 0, down = firstRow() + ROWS < rows;
+    constexpr coord_t listH = ROWS * ROW_H, space = MENU_H - listH;
+    coord_t y = !up ? (coord_t)PAD_SMALL : down ? space / 2 : space - PAD_SMALL;
+    if (y != list->top()) {
+      list->setTop(y);
+      less->setHeight(y);
+      more->setTop(y + listH);
+      more->setHeight(space - y);
+    }
+    less->show(up);
+    more->show(down);
   }
 };
 #endif

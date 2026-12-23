@@ -29,6 +29,7 @@
 
 #include "input_mapping.h"
 #include "edgetx.h"
+#include "onetx_settings.h"
 #include "page.h"
 #include "storage/modelslist.h"
 #include "tasks/mixer_task.h"
@@ -933,6 +934,20 @@ static SetupLineDef setupLines[] = {
             s += languagePacks[value]->name();
             return s;
           });
+    }
+  },
+#endif
+#if SIDE_MENU
+  {
+    // Text size of the page list on the left
+    STR_DEF(STR_LARGE_MENU_TEXT),
+    [](Window* parent, coord_t x, coord_t y) {
+      new ToggleSwitch(parent, {x, y, 0, 0},
+                       GET_DEFAULT(onetxSettings().largeMenuText),
+                       [](uint8_t newValue) {
+                         onetxSettings().largeMenuText = newValue;
+                         onetxSettings().save();
+                       });
     }
   },
 #endif

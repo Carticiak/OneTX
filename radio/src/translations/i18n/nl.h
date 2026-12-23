@@ -999,6 +999,7 @@
 #define TR_USB_CHARGE                 "Laden als zender aan"
 #define TR_JACK_MODE                    "Jack Mode"
 #define TR_VOICE_LANGUAGE           "Taal"
+#define TR_LARGE_MENU_TEXT             "Large menu text"
 #define TR_TEXT_LANGUAGE               "Text language"
 #define TR_UNITS_SYSTEM         "Eenheden"
 #define TR_UNITS_PPM                   "PPM Units"
