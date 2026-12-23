@@ -33,7 +33,7 @@ Black-and-white screen:
 
 ### What's new
 
-- BurntKermit is the default theme. EdgeTX Default is still built in, and other EdgeTX themes still work.
+- BurntKermit is the default theme. It has a plain dark background; to use a picture, put `background_800x480.png` (your screen's size) in `THEMES/BurntKermit` on the SD card. EdgeTX Default is still built in, and other EdgeTX themes still work.
 - Header bars are dark and follow the theme, with a line separating them from the page.
 - Default widget text changes colour to stay readable on the theme behind it. Colours you chose yourself are kept.
 - The top bar, settings tabs and page headers use evenly spaced rounded tiles, with a back arrow on settings pages. Value and Timer widgets are centred in their tile, and Value's "Left" alignment shows as centred there.

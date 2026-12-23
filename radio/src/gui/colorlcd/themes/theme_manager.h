@@ -88,6 +88,8 @@ class ThemeFile
 
     void applyColors();
     void applyBackground();
+    // Use the EdgeTX picture if the theme has none of its own
+    virtual bool hasDefaultBackground() const { return true; }
 
     void deSerialize();
 };

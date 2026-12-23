@@ -269,7 +269,7 @@ void ThemeFile::applyBackground()
 
   // Use EdgeTxTheme default background
   // TODO: This needs to be made user configurable
-  instance->setBackgroundImage("");
+  instance->setBackgroundImage("", hasDefaultBackground());
 }
 
 void ThemeFile::applyTheme()
@@ -526,6 +526,10 @@ class BurntKermitTheme : public ThemeFile
     for (uint8_t i = COLOR_THEME_PRIMARY1_INDEX; i < THEME_COLOR_COUNT - 1; i += 1)
       colorList.emplace_back(ColorEntry{(LcdColorIndex)i, burntKermitColors[i]});
   }
+
+ protected:
+  // Plain, unless there is a picture in THEMES/BurntKermit
+  bool hasDefaultBackground() const override { return false; }
 };
 
 // The first BUILTIN_THEME_COUNT entries are built in; entry 0 is the default

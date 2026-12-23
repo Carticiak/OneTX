@@ -98,7 +98,7 @@ void MainWindow::shutdown()
   backgroundBitmap = nullptr;
 }
 
-void MainWindow::setBackgroundImage(const char* fileName)
+void MainWindow::setBackgroundImage(const char* fileName, bool useDefault)
 {
   // ensure you delete old bitmap
   if (backgroundBitmap != nullptr) {
@@ -110,12 +110,12 @@ void MainWindow::setBackgroundImage(const char* fileName)
 
   backgroundImageFileName = fileName;
 
-  // Try to load bitmap. If this fails backgroundBitmap will be NULL and default
-  // will be loaded in update() method
+  // Try to load bitmap. If this fails use the default one, or a plain
+  // background if the theme doesn't want that
   backgroundBitmap =
       BitmapBuffer::loadBitmap(backgroundImageFileName.c_str(), BMP_RGB565);
 
-  if (!backgroundBitmap) {
+  if (!backgroundBitmap && useDefault) {
     backgroundBitmap = BitmapBuffer::loadBitmap(
         THEMES_PATH "/EdgeTX/background.png", BMP_RGB565);
   }

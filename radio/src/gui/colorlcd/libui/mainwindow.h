@@ -50,7 +50,7 @@ class MainWindow: public Window
 
   void run(bool trash=true);
 
-  void setBackgroundImage(const char* fileName);
+  void setBackgroundImage(const char* fileName, bool useDefault = true);
     bool hasBackgroundImage() const { return backgroundBitmap != nullptr; }
 
   void shutdown();
