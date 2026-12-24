@@ -10,37 +10,37 @@ OneTX is EdgeTX 2.12.6 with a tidier interface. This is the first test release. 
 
 ## Download
 
-Download `onetx-firmware-v2.12.6-onetx-rc1.zip` below and unzip it. It holds one file per radio, named like the EdgeTX ones. Use only the file for your exact radio.
+Download `onetx-firmware-v2.12.6-onetx-rc1.zip` below and unzip it. It holds one file per radio, with the radio's name in the file name. Use only the file for your exact radio.
 
-| Brand | Radio | File starts with |
+| Brand | Radio | File |
 |---|---|---|
-| Fatfish | F16 | `f16-` |
-| Flysky | EL18 | `el18-` |
-| | NB4+ | `nb4p-` |
-| | NV14 | `nv14-` |
-| | PL18 | `pl18-` |
-| | PL18EV | `pl18ev-` |
-| | PL18U | `pl18u-` |
-| | ST16 | `st16-` |
-| FrSky | Horus X10 | `x10-` |
-| | Horus X10 Express | `x10express-` |
-| | Horus X12s | `x12s-` |
-| HelloRadioSky | V15 | `v15-` |
-| | V16 | `v16-` |
-| iFlight | Commando 14 | `c14-` |
-| Jumper | T15 | `t15-` |
-| | T15 H7 | `t15h7-` |
-| | T15 Pro | `t15pro-` |
-| | T16 | `t16-` |
-| | T18 | `t18-` |
-| | T18 H7 | `t18h7-` |
-| | T22 | `t22-` |
-| RadioMaster | GX10 | `gx10-` |
-| | GX15 | `gx15-` |
-| | TX15 | `tx15-` |
-| | TX16S (also MKII) | `tx16s-` |
-| | TX16S MK3 | `tx16smk3-` |
-| Senduwing | H17 | `h17-` |
+| Fatfish | F16 | `Fatfish-F16-OneTX-rc1.bin` |
+| Flysky | EL18 | `Flysky-EL18-OneTX-rc1.bin` |
+| | NB4+ | `Flysky-NB4-Plus-OneTX-rc1.bin` |
+| | NV14 | `Flysky-NV14-OneTX-rc1.bin` |
+| | PL18 | `Flysky-PL18-OneTX-rc1.bin` |
+| | PL18EV | `Flysky-PL18EV-OneTX-rc1.bin` |
+| | PL18U | `Flysky-PL18U-OneTX-rc1.bin` |
+| | ST16 | `Flysky-ST16-OneTX-rc1.uf2` |
+| FrSky | Horus X10 | `FrSky-Horus-X10-OneTX-rc1.bin` |
+| | Horus X10 Express | `FrSky-Horus-X10-Express-OneTX-rc1.bin` |
+| | Horus X12s | `FrSky-Horus-X12s-OneTX-rc1.bin` |
+| HelloRadioSky | V15 | `HelloRadioSky-V15-OneTX-rc1.uf2` |
+| | V16 | `HelloRadioSky-V16-OneTX-rc1.bin` |
+| iFlight | Commando 14 | `iFlight-Commando-14-OneTX-rc1.uf2` |
+| Jumper | T15 | `Jumper-T15-OneTX-rc1.bin` |
+| | T15 H7 | `Jumper-T15-H7-OneTX-rc1.uf2` |
+| | T15 Pro | `Jumper-T15-Pro-OneTX-rc1.uf2` |
+| | T16 | `Jumper-T16-OneTX-rc1.bin` |
+| | T18 | `Jumper-T18-OneTX-rc1.bin` |
+| | T18 H7 | `Jumper-T18-H7-OneTX-rc1.uf2` |
+| | T22 | `Jumper-T22-OneTX-rc1.uf2` |
+| RadioMaster | GX10 | `RadioMaster-GX10-OneTX-rc1.uf2` |
+| | GX15 | `RadioMaster-GX15-OneTX-rc1.uf2` |
+| | TX15 | `RadioMaster-TX15-OneTX-rc1.uf2` |
+| | TX16S (also MKII) | `RadioMaster-TX16S-OneTX-rc1.bin` |
+| | TX16S MK3 | `RadioMaster-TX16S-MK3-OneTX-rc1.uf2` |
+| Senduwing | H17 | `Senduwing-H17-OneTX-rc1.uf2` |
 
 **If your radio isn't in this list, don't install OneTX on it.** Black-and-white radios, and the Flysky PA01 and HelloRadioSky V12, aren't supported. Please stay on [EdgeTX](https://edgetx.org).
 

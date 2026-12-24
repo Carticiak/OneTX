@@ -2,7 +2,7 @@
 # Build the release files for all supported radios:  tools/onetx/release.sh <tag> <official.zip>
 #   e.g. tools/onetx/release.sh v2.12.6-onetx-rc1 edgetx-firmware-v2.12.6.zip
 # Makes output/release/onetx-firmware-<tag>.zip, laid out like the EdgeTX one: a
-# <radio>-<commit> file per radio, fw.json and LICENSE. The radios are those in fw.json.
+# file per radio (named by pack-release.py), fw.json and LICENSE. The radios are those in fw.json.
 # The bootloaders come from the official EdgeTX zip. Run it again to continue after a stop.
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
@@ -20,7 +20,6 @@ for T in $(python3 -c "import json; print(*[t[1][:-1] for t in json.load(open('f
 done
 N=$(ls "$S" | grep -c -E "\.(bin|uf2)$"); W=$(python3 -c "import json; print(len(json.load(open('fw.json'))['targets']))")
 [ "$N" = "$W" ] || { echo "$N of $W radios are ready"; exit 1; }
-cp fw.json LICENSE "$S/"
 OUT="$R/onetx-firmware-$EDGETX_VERSION_TAG.zip"; rm -f "$OUT"
-(cd "$S" && zip -q "$OUT" *)
+python3 tools/onetx/pack-release.py "$S" "$EDGETX_VERSION_TAG" "$OUT"
 echo "$OUT"
