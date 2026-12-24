@@ -715,6 +715,56 @@ static SetupLineDef viewOptionsPageSetupLines[] = {
   },
 };
 
+#if defined(STATUS_LED_COLORS)
+class StatusLedPage : public SubPage
+{
+ public:
+  StatusLedPage() : SubPage(ICON_RADIO_SETUP, STR_MAIN_MENU_RADIO_SETTINGS, STR_STATUS_LED)
+  {
+    body->setFlexLayout();
+
+#if defined(STATUS_LED_PWM_TIMER)
+    setupLine(STR_BRIGHTNESS, [=](Window* parent, coord_t x, coord_t y) {
+          auto slider = new Slider(parent, lv_pct(50), 1, STATUS_LED_BRIGHT_MAX,
+                                   GET_DEFAULT(onetxSettings().ledBrightness),
+                                   [=](int32_t newValue) {
+                                     onetxSettings().ledBrightness = newValue;
+                                     changed = true;
+                                   });
+          slider->setPos(x, y);
+        });
+#endif
+    colorLine(STR_STATUS_LED_READY, STATUS_LED_PHASE_READY, &onetxSettings().ledReady);
+    colorLine(STR_STATUS_LED_EMIT, STATUS_LED_PHASE_EMIT, &onetxSettings().ledEmit);
+    colorLine(STR_STATUS_LED_ERROR, STATUS_LED_PHASE_ERROR, &onetxSettings().ledError);
+  }
+
+  void deleteLater(bool detach = true, bool trash = true) override
+  {
+    if (changed) onetxSettings().save();
+    changed = false;
+    SubPage::deleteLater(detach, trash);
+  }
+
+ protected:
+  bool changed = false;
+
+  void colorLine(const char* title, uint8_t phase, int* setting)
+  {
+    setupLine(title, [=](Window* parent, coord_t x, coord_t y) {
+          auto choice = new Choice(parent, {x, y, 0, 0}, STR_STATUS_LED_COLORS,
+                                   STATUS_LED_COLOR_RED, STATUS_LED_COLOR_BLUE,
+                                   GET_DEFAULT(statusLedPhaseColor(phase)),
+                                   [=](int32_t newValue) {
+                                     *setting = newValue;
+                                     changed = true;
+                                   });
+          choice->setAvailableHandler(statusLedColorAvailable);
+        });
+  }
+};
+#endif
+
 class ManageModelsSetupPage : public SubPage
 {
  public:
@@ -1107,6 +1157,9 @@ void RadioSetupPage::build(Window* window)
 #endif
     {STR_DEF(STR_ALARMS_LABEL), []() { new SubPage(ICON_RADIO_SETUP, STR_MAIN_MENU_RADIO_SETTINGS, STR_ALARMS_LABEL, alarmsPageSetupLines, DIM(alarmsPageSetupLines)); }},
     {STR_DEF(STR_BACKLIGHT_LABEL), []() { new BacklightPage(); }},
+#if defined(STATUS_LED_COLORS)
+    {STR_DEF(STR_STATUS_LED), []() { new StatusLedPage(); }},
+#endif
     {STR_DEF(STR_GPS), []() { new SubPage(ICON_RADIO_SETUP, STR_MAIN_MENU_RADIO_SETTINGS, STR_GPS, gpsPageSetupLines, DIM(gpsPageSetupLines)); }},
     {STR_DEF(STR_ENABLED_FEATURES), []() { new SubPage(ICON_RADIO_SETUP, STR_MAIN_MENU_RADIO_SETTINGS, STR_ENABLED_FEATURES, viewOptionsPageSetupLines, DIM(viewOptionsPageSetupLines)); }},
     {STR_DEF(STR_MAIN_MENU_MANAGE_MODELS), []() { new ManageModelsSetupPage(); }},

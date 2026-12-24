@@ -197,6 +197,8 @@ bool rotaryEncoderPollingCycle();
 // for KEY_LONG_DELAY toggles the key lock. While locked, key events are
 // suppressed; trims/sticks/switches still work.
 bool areKeysLocked();
+// Locked by the "No Keys" special function rather than by the key combo
+bool areKeysLockedByFunction();
 bool consumeKeysLockToggleEvent();
 
 #if defined(USE_HATS_AS_KEYS)

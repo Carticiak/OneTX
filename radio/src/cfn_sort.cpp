@@ -42,6 +42,7 @@ Functions cfn_sorted[] = {
   /* 教练 */ FUNC_TRAINER,
   /* 截屏 */ FUNC_SCREENSHOT,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* 禁用触摸 */ FUNC_DISABLE_TOUCH,
 #endif
   /* 竞速模式 */ FUNC_RACING_MODE,
@@ -69,6 +70,7 @@ Functions cfn_sorted[] = {
   /* Vario传感器 */ FUNC_VARIO,
 #elif defined(TRANSLATIONS_CZ)
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* Deaktivace dotyku */ FUNC_DISABLE_TOUCH,
 #endif
   /* Hlasitost */ FUNC_VOLUME,
@@ -119,6 +121,7 @@ Functions cfn_sorted[] = {
   /* Baggrund musik || */ FUNC_BACKGND_MUSIC_PAUSE,
   /* Højdemåler */ FUNC_VARIO,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* Ikke berøringsaktiv */ FUNC_DISABLE_TOUCH,
 #endif
   /* Inst. Trim */ FUNC_INSTANT_TRIM,
@@ -164,6 +167,7 @@ Functions cfn_sorted[] = {
 #endif
   /* Inst. Trim */ FUNC_INSTANT_TRIM,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* Kein Touch */ FUNC_DISABLE_TOUCH,
 #endif
   /* Lautstr. */ FUNC_VOLUME,
@@ -220,6 +224,7 @@ Functions cfn_sorted[] = {
   /* Luz Fondo */ FUNC_BACKLIGHT,
 #endif
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* No Touch */ FUNC_DISABLE_TOUCH,
 #endif
   /* Oir pista */ FUNC_PLAY_TRACK,
@@ -258,6 +263,7 @@ Functions cfn_sorted[] = {
   /* Lua Script */ FUNC_PLAY_SCRIPT,
   /* ModuleBind */ FUNC_BIND,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* No Touch */ FUNC_DISABLE_TOUCH,
 #endif
   /* Play Sound */ FUNC_PLAY_SOUND,
@@ -302,6 +308,7 @@ Functions cfn_sorted[] = {
 #endif
   /* Musique */ FUNC_BACKGND_MUSIC,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* Non Tactile */ FUNC_DISABLE_TOUCH,
 #endif
   /* Pause Musique */ FUNC_BACKGND_MUSIC_PAUSE,
@@ -352,6 +359,7 @@ Functions cfn_sorted[] = {
   /* לחץ מתג מותאם */ FUNC_PUSH_CUST_SWITCH,
 #endif
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* ללא מסך מגע */ FUNC_DISABLE_TOUCH,
 #endif
   /* מגבר שמע כבוי */ FUNC_DISABLE_AUDIO_AMP,
@@ -373,6 +381,7 @@ Functions cfn_sorted[] = {
   /* Azzera */ FUNC_RESET,
   /* BindModulo */ FUNC_BIND,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* Disab. touch */ FUNC_DISABLE_TOUCH,
 #endif
   /* Ignora */ FUNC_OVERRIDE_CHANNEL,
@@ -452,6 +461,7 @@ Functions cfn_sorted[] = {
   /* 上書き */ FUNC_OVERRIDE_CHANNEL,
   /* 設定 */ FUNC_SET_TIMER,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* 非タッチ */ FUNC_DISABLE_TOUCH,
 #endif
 #elif defined(TRANSLATIONS_KO)
@@ -489,6 +499,7 @@ Functions cfn_sorted[] = {
 #endif
   /* 타이머 설정 */ FUNC_SET_TIMER,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* 터치 비활성화 */ FUNC_DISABLE_TOUCH,
 #endif
 #if defined(DEBUG)
@@ -516,6 +527,7 @@ Functions cfn_sorted[] = {
   /* Lua Script */ FUNC_PLAY_SCRIPT,
   /* ModuleBind */ FUNC_BIND,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* No Touch */ FUNC_DISABLE_TOUCH,
 #endif
   /* Override */ FUNC_OVERRIDE_CHANNEL,
@@ -558,6 +570,7 @@ Functions cfn_sorted[] = {
   /* Muz. tła */ FUNC_BACKGND_MUSIC,
   /* Muz. tła || */ FUNC_BACKGND_MUSIC_PAUSE,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* No Touch */ FUNC_DISABLE_TOUCH,
 #endif
 #if !defined(OLED_SCREEN)
@@ -606,6 +619,7 @@ Functions cfn_sorted[] = {
 #endif
   /* ModCorrida */ FUNC_RACING_MODE,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* No Touch */ FUNC_DISABLE_TOUCH,
 #endif
 #if defined(FUNCTION_SWITCHES)
@@ -661,6 +675,7 @@ Functions cfn_sorted[] = {
   /* Режим гонка */ FUNC_RACING_MODE,
   /* Сброс */ FUNC_RESET,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* Сенсор вык */ FUNC_DISABLE_TOUCH,
 #endif
   /* Скриншот */ FUNC_SCREENSHOT,
@@ -675,6 +690,7 @@ Functions cfn_sorted[] = {
   /* Belysning */ FUNC_BACKLIGHT,
 #endif
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* Ej pekskärm */ FUNC_DISABLE_TOUCH,
 #endif
   /* Haptisk */ FUNC_HAPTIC,
@@ -741,6 +757,7 @@ Functions cfn_sorted[] = {
 #endif
   /* 測距模式 */ FUNC_RANGECHECK,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* 禁用觸摸 */ FUNC_DISABLE_TOUCH,
 #endif
   /* 競速模式 */ FUNC_RACING_MODE,
@@ -776,6 +793,7 @@ Functions cfn_sorted[] = {
   /* Підсил. вимк. */ FUNC_DISABLE_AUDIO_AMP,
   /* Режим перегонів */ FUNC_RACING_MODE,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* Сенсор вимк. */ FUNC_DISABLE_TOUCH,
 #endif
   /* Скид. */ FUNC_RESET,
@@ -817,6 +835,7 @@ Functions cfn_sorted[] = {
   /* Lua Script */ FUNC_PLAY_SCRIPT,
   /* ModuleBind */ FUNC_BIND,
 #if defined(COLORLCD)
+  /* No Keys */ FUNC_DISABLE_KEYS,
   /* No Touch */ FUNC_DISABLE_TOUCH,
 #endif
   /* Override */ FUNC_OVERRIDE_CHANNEL,

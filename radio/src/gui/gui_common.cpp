@@ -649,6 +649,10 @@ bool isAssignableFunctionAvailable(int function, bool modelFunctions)
     case FUNC_RGB_LED:
       return false;
 #endif
+#if defined(COLORLCD) && !(defined(KEYS_LOCK_KEY1) && defined(KEYS_LOCK_KEY2))
+    case FUNC_DISABLE_KEYS:
+      return false;
+#endif
 #if !defined(DEBUG)
     case FUNC_TEST:
       return false;

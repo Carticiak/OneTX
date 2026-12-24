@@ -279,7 +279,8 @@ void checkKeysLock()
     const char* k2 = keysGetLabel((EnumKeys)KEYS_LOCK_KEY2);
     snprintf(lockedBuf, sizeof(lockedBuf), STR_KEYS_LOCKED_FMT,
              k1 ? k1 : "?", k2 ? k2 : "?");
-    lockedMsg = lockedBuf;
+    // The combo doesn't release a lock held by a special function
+    if (!areKeysLockedByFunction()) lockedMsg = lockedBuf;
 #endif
 #if defined(COLORLCD)
     POPUP_BUBBLE(areKeysLocked() ? lockedMsg : STR_KEYS_UNLOCKED, 1500);
@@ -561,6 +562,9 @@ void perMain()
   }
 
   checkBacklight();
+#if defined(STATUS_LED_COLORS)
+  checkStatusLed();
+#endif
 
 #if defined(USE_HATS_AS_KEYS)
   checkHatsAsKeys();

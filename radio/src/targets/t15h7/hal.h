@@ -365,6 +365,11 @@ USART6: EXTMODULE_USART
 #define LED_RED_GPIO                  GPIO_PIN(GPIOA, 8)
 #define LED_GREEN_GPIO                GPIO_PIN(GPIOJ, 13)
 #define LED_BLUE_GPIO                 GPIO_PIN(GPIOG, 7)
+// Dims the status LED
+#define STATUS_LED_PWM_TIMER              TIM7
+#define STATUS_LED_PWM_TIMER_FREQ         (PERI1_FREQUENCY * TIMER_MULT_APB1)
+#define STATUS_LED_PWM_TIMER_IRQn         TIM7_IRQn
+#define STATUS_LED_PWM_TIMER_IRQHandler   TIM7_IRQHandler
 
 // Internal Module
 #define INTMODULE_PWR_GPIO              GPIO_PIN(GPIOI, 1)

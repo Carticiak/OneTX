@@ -242,6 +242,7 @@
 #define TR_SF_SCREENSHOT               "Skærm klip"
 #define TR_SF_RACING_MODE              "Ræs tilstand"
 #define TR_SF_DISABLE_TOUCH            "Ikke berøringsaktiv"
+#define TR_SF_DISABLE_KEYS             "No Keys"
 #define TR_SF_DISABLE_AUDIO_AMP        TR("Sluk audio amp", "Sluk audio amplifier")
 #define TR_SF_SET_SCREEN               TR_BW_COL("Vis skærm", "Vælg hoved skærm")
 #define TR_SF_PUSH_CUST_SWITCH         TR("Tryk BK", "Tryk bruger kontakt")
@@ -1010,6 +1011,13 @@
 #define TR_JACK_MODE                   "Jack tilstand"
 #define TR_VOICE_LANGUAGE              "Stemme sprog"
 #define TR_LARGE_MENU_TEXT             "Large menu text"
+#define TR_STATUS_LED                  "Status-LED"
+#define TR_STATUS_LED_ERROR            "Fejl"
+#define TR_STATUS_LED_READY            "Klar"
+#define TR_STATUS_LED_EMIT             "Sender"
+#define TR_STATUS_LED_COLORS_1         "Rød"
+#define TR_STATUS_LED_COLORS_2         "Grøn"
+#define TR_STATUS_LED_COLORS_3         "Blå"
 #define TR_TEXT_LANGUAGE               "Text language"
 #define TR_UNITS_SYSTEM                "Enheder"
 #define TR_UNITS_PPM                   "PPM enheder"

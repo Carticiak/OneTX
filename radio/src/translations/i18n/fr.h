@@ -244,6 +244,7 @@
 #define TR_SF_SCREENSHOT               "Photo Écran"
 #define TR_SF_RACING_MODE              "Racing Mode"
 #define TR_SF_DISABLE_TOUCH            "Non Tactile"
+#define TR_SF_DISABLE_KEYS             "No Keys"
 #define TR_SF_DISABLE_AUDIO_AMP        "Désact. Ampli Audio"
 #define TR_SF_SET_SCREEN               TR_BW_COL("Aff. écran", "Définir Écran Princ.")
 #define TR_SF_PUSH_CUST_SWITCH         "Push CS"
@@ -1004,6 +1005,13 @@
 #define TR_JACK_MODE                   "Mode Jack"
 #define TR_VOICE_LANGUAGE               TR("Langue voix", "Langue annonces vocales")
 #define TR_LARGE_MENU_TEXT             "Large menu text"
+#define TR_STATUS_LED                  "LED d'état"
+#define TR_STATUS_LED_ERROR            "Erreur"
+#define TR_STATUS_LED_READY            "Prêt"
+#define TR_STATUS_LED_EMIT             "Émission"
+#define TR_STATUS_LED_COLORS_1         "Rouge"
+#define TR_STATUS_LED_COLORS_2         "Vert"
+#define TR_STATUS_LED_COLORS_3         "Bleu"
 #define TR_TEXT_LANGUAGE               "Text language"
 #define TR_UNITS_SYSTEM                "Unités"
 #define TR_UNITS_PPM                   "PPM Units"

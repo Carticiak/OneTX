@@ -1178,3 +1178,9 @@
 #define STR_KEYS_LOCKED currentLangStrings->STR_KEYS_LOCKED
 #define STR_KEYS_LOCKED_FMT currentLangStrings->STR_KEYS_LOCKED_FMT
 #define STR_KEYS_UNLOCKED currentLangStrings->STR_KEYS_UNLOCKED
+#define STR_SF_DISABLE_KEYS currentLangStrings->STR_SF_DISABLE_KEYS
+#define STR_STATUS_LED currentLangStrings->STR_STATUS_LED
+#define STR_STATUS_LED_ERROR currentLangStrings->STR_STATUS_LED_ERROR
+#define STR_STATUS_LED_READY currentLangStrings->STR_STATUS_LED_READY
+#define STR_STATUS_LED_EMIT currentLangStrings->STR_STATUS_LED_EMIT
+#define STR_STATUS_LED_COLORS currentLangStrings->STR_STATUS_LED_COLORS

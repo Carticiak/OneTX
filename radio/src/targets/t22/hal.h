@@ -396,6 +396,11 @@ TIM17:	  ROTARY_ENCODER_TIMER
 #define LED_RED2_GPIO                     GPIO_PIN(GPIOJ, 12)
 #define LED_GREEN_GPIO                    GPIO_PIN(GPIOB, 13)
 #define LED_BLUE_GPIO                     GPIO_PIN(GPIOB, 12)
+// Dims the status LED
+#define STATUS_LED_PWM_TIMER              TIM7
+#define STATUS_LED_PWM_TIMER_FREQ         (PERI1_FREQUENCY * TIMER_MULT_APB1)
+#define STATUS_LED_PWM_TIMER_IRQn         TIM7_IRQn
+#define STATUS_LED_PWM_TIMER_IRQHandler   TIM7_IRQHandler
 
 // Internal Module
 #define INTMODULE_PWR_GPIO              GPIO_PIN(GPIOI, 1)

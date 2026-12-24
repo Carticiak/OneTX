@@ -139,4 +139,31 @@ TEST_F(KeyLockTest, LockedKeyPressIsSuppressed)
   EXPECT_TRUE(consumeKeysLockToggleEvent());
 }
 
+#if defined(COLORLCD)
+TEST_F(KeyLockTest, SpecialFunctionHoldsLock)
+{
+  g_eeGeneral.keyLockEnabled = 0;
+  auto& cfn = g_model.customFn[0];
+  cfn.func = FUNC_DISABLE_KEYS;
+  cfn.swtch = SWSRC_ON;
+  cfn.active = 1;
+  evalFunctions(g_model.customFn, modelFunctionsContext);
+  keysPollingCycle();
+  EXPECT_TRUE(areKeysLocked());
+  EXPECT_TRUE(consumeKeysLockToggleEvent());
+
+  // The key combo can't release it
+  g_eeGeneral.keyLockEnabled = 1;
+  holdComboFor(LOCK_POLL_HOLD);
+  EXPECT_TRUE(areKeysLocked());
+  releaseAllKeys();
+
+  cfn.active = 0;
+  evalFunctions(g_model.customFn, modelFunctionsContext);
+  keysPollingCycle();
+  EXPECT_FALSE(areKeysLocked());
+  EXPECT_TRUE(consumeKeysLockToggleEvent());
+}
+#endif
+
 #endif  // KEYS_LOCK_KEY1 && KEYS_LOCK_KEY2

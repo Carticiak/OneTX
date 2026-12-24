@@ -432,6 +432,11 @@ DFSDM1: PDM microphone (CKOUT on PD3, channel 3 / filter 0 on PE4)
 #define LED_RED_GPIO                      GPIO_PIN(GPIOI, 8)   // PI.08
 #define LED_GREEN_GPIO                    GPIO_PIN(GPIOI, 11)  // PI.11
 #define LED_BLUE_GPIO                     GPIO_PIN(GPIOI, 10)  // PI.10
+// Dims the status LED
+#define STATUS_LED_PWM_TIMER              TIM7
+#define STATUS_LED_PWM_TIMER_FREQ         (PERI1_FREQUENCY * TIMER_MULT_APB1)
+#define STATUS_LED_PWM_TIMER_IRQn         TIM7_IRQn
+#define STATUS_LED_PWM_TIMER_IRQHandler   TIM7_IRQHandler
 
 // Internal Module
 #define INTMODULE_PWR_GPIO                GPIO_PIN(GPIOB, 13) // PB.13

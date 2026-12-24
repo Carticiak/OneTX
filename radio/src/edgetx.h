@@ -439,6 +439,7 @@ enum FunctionsActive {
   FUNCTION_BACKLIGHT,
   FUNCTION_RACING_MODE,
   FUNCTION_DISABLE_TOUCH,
+  FUNCTION_DISABLE_KEYS,
   FUNCTION_DISABLE_AUDIO_AMP,
 };
 
@@ -577,7 +578,12 @@ constexpr uint8_t OPENTX_START_NO_SPLASH = 0x01;
 constexpr uint8_t OPENTX_START_NO_CALIBRATION = 0x02;
 constexpr uint8_t OPENTX_START_NO_CHECKS = 0x04;
 
-#if defined(STATUS_LEDS)
+#include "hal/status_led.h"
+
+#if defined(STATUS_LED_COLORS)
+  #define LED_ERROR_BEGIN()            statusLedSetPhase(STATUS_LED_PHASE_ERROR)
+  #define LED_ERROR_END()              statusLedSetPhase(STATUS_LED_PHASE_READY)
+#elif defined(STATUS_LEDS)
   #define LED_ERROR_BEGIN()            ledRed()
   // Green "ready to use" if available, unless overridden by user or mfg preference
 #if !defined(POWER_LED_BLUE) && (defined(LED_GREEN_GPIO) || defined(LED_STRIP_GPIO))

@@ -1976,6 +1976,17 @@ static void r_customFn(void* user, uint8_t* data, uint32_t bitoffs,
 
   } break;
 
+#if defined(COLORLCD)
+  case FUNC_DISABLE_TOUCH:
+    // EdgeTX 2.12 reads a function it doesn't know as "override channel 1".
+    // So "No Keys" is stored as a "No Touch" that EdgeTX sees as disabled.
+    if (l_sep == 4 && !strncmp(val, "keys", 4))
+      CFN_FUNC(cfn) = func = FUNC_DISABLE_KEYS;
+    else
+      eat_comma = false;
+    break;
+#endif
+
   default:
     eat_comma = false;
     break;
@@ -2165,6 +2176,12 @@ static bool w_customFn(void* user, uint8_t* data, uint32_t bitoffs,
       break;
     }
     break;
+
+#if defined(COLORLCD)
+  case FUNC_DISABLE_KEYS:
+    if (!wf(opaque, "keys", 4)) return false;
+    break;
+#endif
 
   default:
     add_comma = false;

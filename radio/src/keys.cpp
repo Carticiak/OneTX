@@ -190,7 +190,12 @@ static bool s_keys_locked = false;
 static bool s_keys_lock_notify = false;
 static uint8_t s_keys_lock_combo_cnt = 0;
 
-bool areKeysLocked() { return s_keys_locked; }
+// Lock held by the "No Keys" special function: it follows its switch, and the
+// key combo can't release it.
+static bool s_keys_locked_by_function = false;
+
+bool areKeysLocked() { return s_keys_locked || s_keys_locked_by_function; }
+bool areKeysLockedByFunction() { return s_keys_locked_by_function; }
 
 bool consumeKeysLockToggleEvent()
 {
@@ -200,6 +205,7 @@ bool consumeKeysLockToggleEvent()
 }
 #else
 bool areKeysLocked() { return false; }
+bool areKeysLockedByFunction() { return false; }
 bool consumeKeysLockToggleEvent() { return false; }
 #endif
 
@@ -512,6 +518,14 @@ uint8_t keysPollingCycle()
 #endif
 
 #if !defined(BOOT) && defined(KEYS_LOCK_KEY1) && defined(KEYS_LOCK_KEY2)
+#if defined(COLORLCD)
+  bool functionLock = isFunctionActive(FUNCTION_DISABLE_KEYS);
+  if (functionLock != s_keys_locked_by_function) {
+    s_keys_locked_by_function = functionLock;
+    s_keys_lock_notify = true;
+  }
+#endif
+
   // Combo keys (from hal.h) long-pressed together toggle the key lock; killing
   // the per-key events while both are held prevents their individual actions
   // from firing.
@@ -523,7 +537,7 @@ uint8_t keysPollingCycle()
       keys[KEYS_LOCK_KEY1].killEvents();
       keys[KEYS_LOCK_KEY2].killEvents();
       if (s_keys_lock_combo_cnt < 0xFF) s_keys_lock_combo_cnt++;
-      if (s_keys_lock_combo_cnt == KEY_LONG_DELAY) {
+      if (s_keys_lock_combo_cnt == KEY_LONG_DELAY && !s_keys_locked_by_function) {
         s_keys_locked = !s_keys_locked;
         s_keys_lock_notify = true;
       }
@@ -543,7 +557,7 @@ uint8_t keysPollingCycle()
       evt = keyMapping(evt | i);
 #if !defined(BOOT) && defined(KEYS_LOCK_KEY1) && defined(KEYS_LOCK_KEY2)
       if (evt) {
-        if (!s_keys_locked) {
+        if (!areKeysLocked()) {
           pushEvent(evt);
         } else if ((evt & _MSK_KEY_FLAGS) == _MSK_KEY_FIRST) {
           // Re-show the "Keys locked" toast on each new key press while locked.

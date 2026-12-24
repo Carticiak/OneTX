@@ -18,7 +18,13 @@
 // Settings that only OneTX has. They are kept in their own file on the SD card,
 // so the radio settings stay the same as in EdgeTX.
 struct OneTxSettings {
-  bool largeMenuText = false;
+  int largeMenuText = 0;
+
+  // Power button light: StatusLedColor, and 1 to 10
+  int ledError = 0;
+  int ledReady = 0;
+  int ledEmit = 0;
+  int ledBrightness = 10;
 
   void save() const;
 };

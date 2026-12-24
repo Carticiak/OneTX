@@ -447,6 +447,11 @@ void evalFunctions(CustomFunctionData * functions, CustomFunctionsContext & func
             newActiveFunctions |= (1u << FUNCTION_DISABLE_TOUCH);
             break;
 #endif
+#if defined(COLORLCD)
+          case FUNC_DISABLE_KEYS:
+            newActiveFunctions |= (1u << FUNCTION_DISABLE_KEYS);
+            break;
+#endif
 #if defined(AUDIO_MUTE_GPIO)
           case FUNC_DISABLE_AUDIO_AMP:
             newActiveFunctions |= (1u << FUNCTION_DISABLE_AUDIO_AMP);
@@ -584,6 +589,8 @@ const char* funcGetLabel(uint8_t func)
 #if defined(COLORLCD)
   case FUNC_DISABLE_TOUCH:
     return STR_SF_DISABLE_TOUCH;
+  case FUNC_DISABLE_KEYS:
+    return STR_SF_DISABLE_KEYS;
 #endif
   case FUNC_SET_SCREEN:
     return STR_SF_SET_SCREEN;

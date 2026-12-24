@@ -112,3 +112,51 @@ TEST(Model, legacySwitchWarningState)
   EXPECT_EQ(g_model.getSwitchWarning(0), 1);  // SA up
   EXPECT_EQ(g_model.getSwitchWarning(1), 3);  // SB down
 }
+
+#if defined(COLORLCD)
+static bool appendText(void* opaque, const char* str, size_t len)
+{
+  ((std::string*)opaque)->append(str, len);
+  return true;
+}
+
+// EdgeTX 2.12 must not see a function it doesn't know: it would take it for a
+// channel override
+TEST(Model, keyLockFunction)
+{
+  memclear(&g_model, sizeof(g_model));
+  g_model.customFn[0].swtch = SWSRC_ON;
+  g_model.customFn[0].func = FUNC_DISABLE_KEYS;
+  g_model.customFn[0].active = 1;
+
+  std::string text;
+  YamlTreeWalker tree;
+  tree.reset(get_modeldata_nodes(), (uint8_t*)&g_model);
+  EXPECT_TRUE(tree.generate(appendText, &text));
+  EXPECT_NE(text.find("func: DISABLE_TOUCH"), std::string::npos);
+  EXPECT_NE(text.find("def: \"keys,1\""), std::string::npos);
+
+  memclear(&g_model, sizeof(g_model));
+  loadModelYamlStr(text.c_str());
+  EXPECT_EQ(g_model.customFn[0].func, FUNC_DISABLE_KEYS);
+  EXPECT_EQ(g_model.customFn[0].active, 1);
+
+  // As written by EdgeTX 3.0
+  auto pos = text.find("DISABLE_TOUCH");
+  text.replace(pos, 13, "DISABLE_KEYS");
+  pos = text.find("keys,1");
+  text.replace(pos, 6, "1");
+  memclear(&g_model, sizeof(g_model));
+  loadModelYamlStr(text.c_str());
+  EXPECT_EQ(g_model.customFn[0].func, FUNC_DISABLE_KEYS);
+  EXPECT_EQ(g_model.customFn[0].active, 1);
+
+  // The normal "No Touch" stays what it is
+  pos = text.find("DISABLE_KEYS");
+  text.replace(pos, 12, "DISABLE_TOUCH");
+  memclear(&g_model, sizeof(g_model));
+  loadModelYamlStr(text.c_str());
+  EXPECT_EQ(g_model.customFn[0].func, FUNC_DISABLE_TOUCH);
+  EXPECT_EQ(g_model.customFn[0].active, 1);
+}
+#endif
