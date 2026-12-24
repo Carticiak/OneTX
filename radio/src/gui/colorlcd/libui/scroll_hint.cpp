@@ -42,7 +42,7 @@ static lv_obj_t* findCutRow(lv_obj_t* obj, lv_coord_t y, bool wholeCards)
     lv_area_t a;
     lv_obj_get_coords(child, &a);
     if (a.y1 >= y || a.y2 < y) continue;
-    if (lv_area_get_height(&a) <= MAX_ROW_H) return child;
+    if (lv_area_get_height(&a) <= MAX_ROW_H || lv_obj_has_flag(child, ScrollHint::WHOLE_ROW)) return child;
     // Don't leave just the top edge or the title of a card showing, unless its
     // first row is the selected one
     if (wholeCards && a.y1 > y - EdgeTxStyles::UI_ELEMENT_HEIGHT * 3 / 2 &&
@@ -53,30 +53,77 @@ static lv_obj_t* findCutRow(lv_obj_t* obj, lv_coord_t y, bool wholeCards)
   return nullptr;
 }
 
+static bool isTable(lv_obj_t* obj) { return lv_obj_has_class(obj, &lv_table_class); }
+
+// Area of a row of a table, on the screen
+static void tableRowArea(lv_obj_t* obj, uint16_t row, lv_area_t* r)
+{
+  auto table = (lv_table_t*)obj;
+  lv_obj_get_coords(obj, r);
+  coord_t y = r->y1 + lv_obj_get_style_border_width(obj, LV_PART_MAIN) +
+              lv_obj_get_style_pad_top(obj, LV_PART_MAIN) - lv_obj_get_scroll_y(obj);
+  for (uint16_t i = 0; i < row; i += 1) y += table->row_h[i];
+  r->y1 = y;
+  r->y2 = y + table->row_h[row] - 1;
+}
+
+// Text that fills a page: find the line of text
+static bool findCutLine(lv_obj_t* obj, lv_coord_t y, lv_area_t* r)
+{
+  uint32_t count = lv_obj_get_child_cnt(obj);
+  for (uint32_t i = 0; i < count; i += 1) {
+    auto child = lv_obj_get_child(obj, i);
+    if (lv_obj_has_flag(child, LV_OBJ_FLAG_HIDDEN)) continue;
+    lv_obj_get_coords(child, r);
+    if (r->y1 >= y || r->y2 < y) continue;
+    if (!lv_obj_has_class(child, &lv_label_class)) return findCutLine(child, y, r);
+    coord_t lineH = lv_font_get_line_height(lv_obj_get_style_text_font(child, LV_PART_MAIN)) +
+                    lv_obj_get_style_text_line_space(child, LV_PART_MAIN);
+    coord_t top = r->y1 + lv_obj_get_style_pad_top(child, LV_PART_MAIN);
+    if (lineH <= 0 || y <= top) return false;
+    r->y1 = top + (y - top) / lineH * lineH;
+    r->y2 = r->y1 + lineH - 1;
+    return r->y1 < y;
+  }
+  return false;
+}
+
+// Area of the row that crosses the given line
+static bool findCutArea(lv_obj_t* obj, lv_coord_t y, bool wholeCards, lv_area_t* r)
+{
+  if (isTable(obj)) {
+    uint16_t rows = ((lv_table_t*)obj)->row_cnt;
+    for (uint16_t i = 0; i < rows; i += 1) {
+      tableRowArea(obj, i, r);
+      if (r->y1 < y && r->y2 >= y) return true;
+    }
+    return false;
+  }
+  if (auto row = findCutRow(obj, y, wholeCards)) {
+    lv_obj_get_coords(row, r);
+    return true;
+  }
+  return findCutLine(obj, y, r);
+}
+
 // Top of everything that crosses the given line. Rows without a tile of their
 // own have a label and controls that start at different heights.
 static coord_t cutTop(lv_obj_t* obj, lv_coord_t y, bool wholeCards)
 {
-  while (auto row = findCutRow(obj, y, wholeCards)) {
-    lv_area_t r;
-    lv_obj_get_coords(row, &r);
-    y = r.y1;
-  }
+  lv_area_t r;
+  while (findCutArea(obj, y, wholeCards, &r)) y = r.y1;
   return y;
 }
 
 // The same for the upper edge: bottom of everything that crosses the line
 static coord_t cutBottom(lv_obj_t* obj, lv_coord_t y)
 {
-  while (auto row = findCutRow(obj, y, false)) {
-    lv_area_t r;
-    lv_obj_get_coords(row, &r);
-    y = r.y2 + 1;
-  }
+  lv_area_t r;
+  while (findCutArea(obj, y, false, &r)) y = r.y2 + 1;
   return y;
 }
 
-ScrollHint::ScrollHint(Window* parent, Window* body, bool floating) :
+ScrollHint::ScrollHint(Window* parent, Window* body, bool floating, LcdColorIndex bgColor) :
     ButtonBase(parent, {body->left(), body->top() + body->height() - STRIP_H, body->width(), STRIP_H},
                [=]() -> uint8_t {
                  pageDown();
@@ -96,7 +143,13 @@ ScrollHint::ScrollHint(Window* parent, Window* body, bool floating) :
     auto obj = strip->getLvObj();
     if (floating) lv_obj_add_flag(obj, LV_OBJ_FLAG_FLOATING);
     strip->setWindowFlag(NO_FOCUS);
-    etx_solid_bg(obj, COLOR_THEME_SECONDARY3_INDEX);
+    if (isTable(body->getLvObj())) {
+      // On the card of the list
+      etx_solid_bg(obj, COLOR_THEME_PRIMARY2_INDEX);
+      etx_obj_add_style(obj, styles->rounded, LV_PART_MAIN);
+    } else {
+      etx_solid_bg(obj, bgColor);
+    }
 
     auto arrow = etx_label_create(obj);
     etx_txt_color(arrow, COLOR_THEME_PRIMARY1_INDEX);
@@ -123,7 +176,8 @@ void ScrollHint::pageBuilt(coord_t inset)
 
 void ScrollHint::checkEvents()
 {
-  if (!checked_pad && !body->deleted()) {
+  // The length of a list can change
+  if ((!checked_pad || floating) && !body->deleted()) {
     checked_pad = true;
     // Only pages that scroll: others may fill the space exactly
     auto obj = body->getLvObj();
@@ -237,6 +291,12 @@ void ScrollHint::pageMove(bool up)
 bool ScrollHint::focusedRow(lv_area_t* a)
 {
   auto obj = body->getLvObj();
+  if (isTable(obj)) {
+    auto table = (lv_table_t*)obj;
+    if (table->row_act >= table->row_cnt) return false;
+    tableRowArea(obj, table->row_act, a);
+    return true;
+  }
   lv_obj_t* row = nullptr;
   bool rowDone = false;
   for (auto o = lv_group_get_focused(lv_group_get_default()); o; o = lv_obj_get_parent(o)) {
@@ -255,10 +315,12 @@ bool ScrollHint::focusedRow(lv_area_t* a)
 void ScrollHint::revealFocused()
 {
   auto focused = lv_group_get_focused(lv_group_get_default());
-  if (focused == lastFocused) return;
-  lastFocused = focused;
-
   auto obj = body->getLvObj();
+  uint16_t row = isTable(obj) ? ((lv_table_t*)obj)->row_act : 0;
+  if (focused == lastFocused && row == lastRow) return;
+  lastFocused = focused;
+  lastRow = row;
+
   lv_area_t a, f;
   if (!focusedRow(&f)) return;
   if (lv_area_get_height(&f) > bodyHeight() - STRIP_H * 2 - topInset) return;
@@ -281,10 +343,8 @@ void ScrollHint::snap()
   lv_area_t a;
   lv_obj_get_coords(obj, &a);
   auto y = topLine() + PAD_TINY;
-  auto row = findCutRow(obj, y, false);
-  if (!row) return;
   lv_area_t r;
-  lv_obj_get_coords(row, &r);
+  if (!findCutArea(obj, y, false, &r)) return;
   coord_t up = y - r.y1, down = r.y2 + 1 - y;
 
   // Moving down must not push the selected field under the arrow

@@ -21,6 +21,7 @@ for step in "$@"; do
             for i in 1 2 3 4 5 6 7 8 9 10; do xdotool mousemove $((OX + (a + (c - a) * i / 10) * DW / W)) $((OY + (b + (d - b) * i / 10) * DH / H)); sleep 0.04; done
             xdotool mouseup 1; sleep 0.8 ;;
     key:*)  xdotool keydown "$arg"; sleep 0.15; xdotool keyup "$arg"; sleep 0.6 ;;
+    wheel:*) for ((i = 0; i < ${arg#-}; i++)); do xdotool key $([ "$arg" -lt 0 ] && echo Up || echo Down); sleep 0.12; done; sleep 0.4 ;;
     wait:*) sleep "$arg" ;;
     shot:*) import -window root -crop "${DW}x${DH}+${OX}+${OY}" +repage -resize "${W}x${H}!" "$SHOTS/$arg.png"; echo "$SHOTS/$arg.png" ;;
     *) echo "Unknown step: $step"; exit 1 ;;

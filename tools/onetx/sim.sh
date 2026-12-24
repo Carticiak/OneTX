@@ -4,7 +4,7 @@
 #   tools/onetx/sim.sh run   [target] step...
 #   tools/onetx/sim.sh test  [target]          (unit tests)
 #   tools/onetx/sim.sh reset [target]          (forget the simulated radio's settings)
-# Steps, in screen pixels:  tap:X,Y  hold:X,Y  drag:X1,Y1,X2,Y2  key:NAME  wait:SECONDS  shot:NAME
+# Steps, in screen pixels:  tap:X,Y  hold:X,Y  drag:X1,Y1,X2,Y2  key:NAME  wheel:N (negative: back)  wait:SECONDS  shot:NAME
 #   Keys are X11 names: Return (ENTER), Escape (RTN), m (MDL), s (SYS), t (TELE), Prior/Next (PAGE)
 # Screenshots land in output/shots/<target>/NAME.png at the radio's real resolution.
 set -euo pipefail

@@ -22,6 +22,7 @@
 #include "model_templates.h"
 
 #include "standalone_lua.h"
+#include "scroll_hint.h"
 #include "etx_lv_theme.h"
 #include "lib_file.h"
 
@@ -48,6 +49,8 @@ TemplatePage::TemplatePage() : Page(ICON_MODEL_SELECT, PAD_ZERO)
                         LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_SPACE_BETWEEN);
   lv_obj_set_grid_cell(listWindow->getLvObj(), LV_GRID_ALIGN_STRETCH, 0, 1,
                        LV_GRID_ALIGN_START, 0, 1);
+
+  new ScrollHint(line, listWindow, true, COLOR_THEME_PRIMARY2_INDEX);
 
   infoLabel = etx_label_create(line->getLvObj());
   lv_label_set_text(infoLabel, "");

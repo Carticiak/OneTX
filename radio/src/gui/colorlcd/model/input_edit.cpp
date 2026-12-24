@@ -27,6 +27,7 @@
 #include "source_numberedit.h"
 #include "input_source.h"
 #include "edgetx.h"
+#include "scroll_hint.h"
 #include "etx_lv_theme.h"
 #include "switchchoice.h"
 #include "fm_matrix.h"
@@ -115,6 +116,7 @@ InputEditWindow::InputEditWindow(int8_t input, uint8_t index) :
 
   auto form = new Window(box, rect_t{});
   buildBody(form);
+  new ScrollHint(body, box, true);
 
   preview = new Curve(
       body, rect_t{(LCD_W - INPUT_EDIT_CURVE_WIDTH) / 2, body->height() - INPUT_EDIT_CURVE_HEIGHT - PAD_TINY, INPUT_EDIT_CURVE_WIDTH, INPUT_EDIT_CURVE_HEIGHT},

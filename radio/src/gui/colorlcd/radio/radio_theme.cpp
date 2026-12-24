@@ -27,6 +27,7 @@
 #include "edgetx.h"
 #include "page.h"
 #include "preview_window.h"
+#include "scroll_hint.h"
 #include "etx_lv_theme.h"
 
 class ThemeColorPreview : public Window
@@ -412,6 +413,7 @@ class ThemeEditPage : public Page
     _cList = new ColorList(form, r, _theme.getColorList());
     _cList->setLongPressHandler([=]() { editColorPage(); });
     _cList->setPressHandler([=]() { editColorPage(); });
+    new ScrollHint(form, _cList, true);
 
 #if LANDSCAPE
     r.w = form->width() - ColorEditPage::COLOR_LIST_SIZE - 3 * PAD_SMALL;
@@ -597,6 +599,7 @@ void ThemeSetupPage::setupListbox(Window *window, rect_t r,
     displayThemeMenu(window, tp);
   });
   listBox->setPressHandler([=]() { setSelected(tp); });
+  new ScrollHint(window, listBox, true);
 }
 
 void ThemeSetupPage::build(Window *window)

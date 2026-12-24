@@ -32,6 +32,7 @@
 #include "file_preview.h"
 #include "file_browser.h"
 #include "progress.h"
+#include "scroll_hint.h"
 #include "etx_lv_theme.h"
 #include "fullscreen_dialog.h"
 #include "lib_file.h"
@@ -261,6 +262,7 @@ void RadioSdManagerPage::build(Window * window)
   lv_table_t* table = (lv_table_t*)browser->getLvObj();
   if (table->row_cnt > 0 && table->row_h[0] > 0)
     browser->setHeight(browser->height() / table->row_h[0] * table->row_h[0]);
+  new ScrollHint(window, browser, true);
 }
 
 void RadioSdManagerPage::checkEvents()

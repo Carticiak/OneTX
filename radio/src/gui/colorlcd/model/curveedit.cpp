@@ -22,6 +22,7 @@
 #include "curveedit.h"
 
 #include "edgetx.h"  // TODO for applyCustomCurve
+#include "scroll_hint.h"
 #include "etx_lv_theme.h"
 
 #define SET_DIRTY() storageDirty(EE_MODEL)
@@ -123,19 +124,24 @@ class CurveDataEdit : public Window
     for (int i = 0; i < curvePointsCount; i += 5) {
       int count = 5;
       if (i + count > curvePointsCount) count = curvePointsCount - i;
-      curvePointsRow(this, y, i, count, curvePointsCount,
+      // Keeps the number, X and Y of a point together when scrolling
+      auto row = new Window(this, {0, y, width(), ROW_HEIGHT});
+      row->setWindowFlag(NO_FOCUS);
+      row->padAll(PAD_ZERO);
+      lv_obj_add_flag(row->getLvObj(), ScrollHint::WHOLE_ROW);
+      curvePointsRow(row, 0, i, count, curvePointsCount,
                      curve.type == CURVE_TYPE_CUSTOM);
       y += ROW_HEIGHT;
     }
   }
 
-  static LAYOUT_VAL_SCALED(ROW_HEIGHT, 82)
 #if WIDE_LAYOUT
   static LAYOUT_VAL_SCALED(NUM_BTN_WIDTH, 50)
 #else
   static LAYOUT_VAL_SCALED(NUM_BTN_WIDTH, 47)
 #endif
   static LAYOUT_VAL_SCALED(NUM_HDR_HEIGHT, 15)
+  static constexpr coord_t ROW_HEIGHT = NUM_HDR_HEIGHT + EdgeTxStyles::UI_ELEMENT_HEIGHT * 2 + PAD_TINY * 2;
   static LAYOUT_VAL_SCALED(PTNUM_X, 15)
   static LAYOUT_VAL_SCALED(PTNUM_H, 13)
   static constexpr coord_t PT_EDIT_WIDTH = PTNUM_X + (NUM_BTN_WIDTH + PAD_TINY) * 5;
@@ -392,6 +398,7 @@ void CurveEditWindow::buildBody(Window* window)
           0, 0, box->width(),
           box->height() - (EdgeTxStyles::UI_ELEMENT_HEIGHT + PAD_TINY * 2) * 2},
       index);
+  new ScrollHint(iLine, curveDataEdit, true, COLOR_THEME_PRIMARY2_INDEX);
 
   // Curve editor
   lv_obj_set_flex_align(line->getLvObj(), LV_FLEX_ALIGN_CENTER,

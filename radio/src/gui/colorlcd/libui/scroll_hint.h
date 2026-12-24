@@ -25,7 +25,8 @@ class ScrollHint : public ButtonBase
 {
  public:
   // floating: over a body that is placed and sized by a layout
-  ScrollHint(Window* parent, Window* body, bool floating = false);
+  ScrollHint(Window* parent, Window* body, bool floating = false,
+             LcdColorIndex bgColor = COLOR_THEME_SECONDARY3_INDEX);
 
 #if defined(DEBUG_WINDOWS)
   std::string getName() const override { return "ScrollHint"; }
@@ -41,6 +42,9 @@ class ScrollHint : public ButtonBase
 
   static LAYOUT_VAL_SCALED(STRIP_H, 20)
 
+  // For a tall row that must not be cut
+  static constexpr lv_obj_flag_t WHOLE_ROW = LV_OBJ_FLAG_USER_1;
+
  protected:
   Window* body;
   ButtonBase* upStrip = nullptr;
@@ -49,6 +53,7 @@ class ScrollHint : public ButtonBase
   bool checked_pad = false;
   bool floating;
   lv_obj_t* lastFocused = nullptr;
+  uint16_t lastRow = 0;
 
   void update();
   void pageDown();

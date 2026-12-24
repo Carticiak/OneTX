@@ -25,6 +25,7 @@
 #include "hal/module_port.h"
 #include "edgetx.h"
 #include "options.h"
+#include "scroll_hint.h"
 #include "etx_lv_theme.h"
 
 #if defined(CROSSFIRE)
@@ -434,6 +435,7 @@ void RadioVersionPage::build(Window* window)
 #endif
 
   new StaticText(textBox, {0, 0, LV_PCT(100), LV_SIZE_CONTENT}, version);
+  new ScrollHint(infoBox, textBox, true);
 
   // Module and receivers versions
   new TextButton(infoBox, {0, 0, LV_PCT(100), 0},
