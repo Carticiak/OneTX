@@ -15,112 +15,28 @@
 
 #include "scroll_hint.h"
 
+#include <math.h>
+
+#include <algorithm>
+
 #include "etx_lv_theme.h"
-
-static bool hasFocusAbove(lv_obj_t* obj, lv_coord_t y)
-{
-  auto focused = lv_group_get_focused(lv_group_get_default());
-  for (auto o = focused; o; o = lv_obj_get_parent(o)) {
-    if (o != obj) continue;
-    lv_area_t f;
-    lv_obj_get_coords(focused, &f);
-    return f.y2 < y;
-  }
-  return false;
-}
-
-// Find the row that crosses the given screen line. Larger objects are cards or
-// containers, so look inside those.
-static lv_obj_t* findCutRow(lv_obj_t* obj, lv_coord_t y, bool wholeCards)
-{
-  constexpr coord_t MAX_ROW_H = EdgeTxStyles::UI_ELEMENT_HEIGHT * 2;
-
-  uint32_t count = lv_obj_get_child_cnt(obj);
-  for (uint32_t i = 0; i < count; i += 1) {
-    auto child = lv_obj_get_child(obj, i);
-    if (lv_obj_has_flag(child, LV_OBJ_FLAG_HIDDEN)) continue;
-    lv_area_t a;
-    lv_obj_get_coords(child, &a);
-    if (a.y1 >= y || a.y2 < y) continue;
-    if (lv_area_get_height(&a) <= MAX_ROW_H || lv_obj_has_flag(child, ScrollHint::WHOLE_ROW)) return child;
-    // Don't leave just the top edge or the title of a card showing, unless its
-    // first row is the selected one
-    if (wholeCards && a.y1 > y - EdgeTxStyles::UI_ELEMENT_HEIGHT * 3 / 2 &&
-        !hasFocusAbove(child, y)) return child;
-    auto row = findCutRow(child, y, wholeCards);
-    if (row) return row;
-  }
-  return nullptr;
-}
 
 static bool isTable(lv_obj_t* obj) { return lv_obj_has_class(obj, &lv_table_class); }
 
-// Area of a row of a table, on the screen
-static void tableRowArea(lv_obj_t* obj, uint16_t row, lv_area_t* r)
+static bool isCard(lv_obj_t* obj)
 {
-  auto table = (lv_table_t*)obj;
-  lv_obj_get_coords(obj, r);
-  coord_t y = r->y1 + lv_obj_get_style_border_width(obj, LV_PART_MAIN) +
-              lv_obj_get_style_pad_top(obj, LV_PART_MAIN) - lv_obj_get_scroll_y(obj);
-  for (uint16_t i = 0; i < row; i += 1) y += table->row_h[i];
-  r->y1 = y;
-  r->y2 = y + table->row_h[row] - 1;
+  return lv_obj_get_style_radius(obj, LV_PART_MAIN) > 0 &&
+         lv_obj_get_style_bg_opa(obj, LV_PART_MAIN) >= LV_OPA_COVER;
 }
 
-// Text that fills a page: find the line of text
-static bool findCutLine(lv_obj_t* obj, lv_coord_t y, lv_area_t* r)
+static bool hasField(lv_obj_t* obj)
 {
+  if (lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN)) return false;
+  if (lv_obj_get_group(obj)) return true;
   uint32_t count = lv_obj_get_child_cnt(obj);
-  for (uint32_t i = 0; i < count; i += 1) {
-    auto child = lv_obj_get_child(obj, i);
-    if (lv_obj_has_flag(child, LV_OBJ_FLAG_HIDDEN)) continue;
-    lv_obj_get_coords(child, r);
-    if (r->y1 >= y || r->y2 < y) continue;
-    if (!lv_obj_has_class(child, &lv_label_class)) return findCutLine(child, y, r);
-    coord_t lineH = lv_font_get_line_height(lv_obj_get_style_text_font(child, LV_PART_MAIN)) +
-                    lv_obj_get_style_text_line_space(child, LV_PART_MAIN);
-    coord_t top = r->y1 + lv_obj_get_style_pad_top(child, LV_PART_MAIN);
-    if (lineH <= 0 || y <= top) return false;
-    r->y1 = top + (y - top) / lineH * lineH;
-    r->y2 = r->y1 + lineH - 1;
-    return r->y1 < y;
-  }
+  for (uint32_t i = 0; i < count; i += 1)
+    if (hasField(lv_obj_get_child(obj, i))) return true;
   return false;
-}
-
-// Area of the row that crosses the given line
-static bool findCutArea(lv_obj_t* obj, lv_coord_t y, bool wholeCards, lv_area_t* r)
-{
-  if (isTable(obj)) {
-    uint16_t rows = ((lv_table_t*)obj)->row_cnt;
-    for (uint16_t i = 0; i < rows; i += 1) {
-      tableRowArea(obj, i, r);
-      if (r->y1 < y && r->y2 >= y) return true;
-    }
-    return false;
-  }
-  if (auto row = findCutRow(obj, y, wholeCards)) {
-    lv_obj_get_coords(row, r);
-    return true;
-  }
-  return findCutLine(obj, y, r);
-}
-
-// Top of everything that crosses the given line. Rows without a tile of their
-// own have a label and controls that start at different heights.
-static coord_t cutTop(lv_obj_t* obj, lv_coord_t y, bool wholeCards)
-{
-  lv_area_t r;
-  while (findCutArea(obj, y, wholeCards, &r)) y = r.y1;
-  return y;
-}
-
-// The same for the upper edge: bottom of everything that crosses the line
-static coord_t cutBottom(lv_obj_t* obj, lv_coord_t y)
-{
-  lv_area_t r;
-  while (findCutArea(obj, y, false, &r)) y = r.y2 + 1;
-  return y;
 }
 
 ScrollHint::ScrollHint(Window* parent, Window* body, bool floating, LcdColorIndex bgColor) :
@@ -149,6 +65,9 @@ ScrollHint::ScrollHint(Window* parent, Window* body, bool floating, LcdColorInde
       etx_obj_add_style(obj, styles->rounded, LV_PART_MAIN);
     } else {
       etx_solid_bg(obj, bgColor);
+      lv_obj_add_event_cb(obj, onDraw, LV_EVENT_DRAW_MAIN_END, this);
+      lv_obj_add_event_cb(obj, onDraw, LV_EVENT_REFR_EXT_DRAW_SIZE, this);
+      lv_obj_refresh_ext_draw_size(obj);
     }
 
     auto arrow = etx_label_create(obj);
@@ -158,12 +77,16 @@ ScrollHint::ScrollHint(Window* parent, Window* body, bool floating, LcdColorInde
     strip->hide();
   }
 
+  // The jump to either end of the page is not wanted here
+  body->setNoForcedScroll(true);
   lv_obj_add_event_cb(body->getLvObj(), onScroll, LV_EVENT_SCROLL, this);
   lv_obj_add_event_cb(body->getLvObj(), onScroll, LV_EVENT_SCROLL_END, this);
 }
 
 void ScrollHint::remove()
 {
+  body->setNoForcedScroll(false);
+  if (extraPad) body->padBottom(basePad);
   upStrip->deleteLater();
   deleteLater();
 }
@@ -171,203 +94,450 @@ void ScrollHint::remove()
 void ScrollHint::pageBuilt(coord_t inset)
 {
   topInset = inset;
-  checked_pad = false;
+  basePad = -1;
+  extraPad = 0;
+  length = -1;
+  position = scrollY();
 }
 
-void ScrollHint::checkEvents()
-{
-  // The length of a list can change
-  if ((!checked_pad || floating) && !body->deleted()) {
-    checked_pad = true;
-    // Only pages that scroll: others may fill the space exactly
-    auto obj = body->getLvObj();
-    if (lv_obj_get_scroll_bottom(obj) > 0 && lv_obj_get_style_pad_bottom(obj, LV_PART_MAIN) < STRIP_H)
-      body->padBottom(STRIP_H);
-  }
-  if (!body->deleted()) revealFocused();
-  update();
-  ButtonBase::checkEvents();
-}
-
-void ScrollHint::update()
-{
-  if (deleted() || body->deleted()) return;
-
-  auto obj = body->getLvObj();
-  bool more = lv_obj_get_scroll_bottom(obj) > STRIP_H;
-  if (more) {
-    lv_area_t a;
-    lv_obj_get_coords(obj, &a);
-    coord_t y = cutTop(obj, a.y2 - STRIP_H + 1, true);
-    place(this, y, a.y2 - y + 1);
-  }
-  show(more);
-
-  bool above = lv_obj_get_scroll_y(obj) > 0 && !upStrip->deleted();
-  if (above) {
-    lv_area_t a;
-    lv_obj_get_coords(obj, &a);
-    coord_t y = a.y1 + topInset;
-    place(upStrip, y, cutBottom(obj, topLine()) - y);
-  }
-  upStrip->show(above);
-}
-
-// First line that is clear of the up arrow
-coord_t ScrollHint::topLine() const
-{
-  lv_area_t a;
-  lv_obj_get_coords(body->getLvObj(), &a);
-  return a.y1 + topInset + STRIP_H;
-}
-
-// y is on the screen
-void ScrollHint::place(Window* strip, coord_t y, coord_t h)
+coord_t ScrollHint::maxScroll() const
 {
   auto obj = body->getLvObj();
-  lv_area_t a;
-  lv_obj_get_coords(obj, &a);
-    if (floating) {
-      lv_area_t p;
-      auto parentObj = lv_obj_get_parent(strip->getLvObj());
-      lv_obj_get_coords(parentObj, &p);
-      strip->setRect({(coord_t)(a.x1 - p.x1 - lv_obj_get_style_pad_left(parentObj, LV_PART_MAIN)),
-               (coord_t)(y - p.y1 - lv_obj_get_style_pad_top(parentObj, LV_PART_MAIN)),
-               lv_area_get_width(&a), h});
-    } else {
-      coord_t top = body->top() + y - a.y1;
-      if (top != strip->top()) strip->setTop(top);
-      if (h != strip->height()) strip->setHeight(h);
-    }
+  return max<coord_t>(lv_obj_get_scroll_y(obj) + lv_obj_get_scroll_bottom(obj), 0);
 }
 
-void ScrollHint::pageDown() { pageMove(false); }
+//-----------------------------------------------------------------------------
+// Rows
 
-void ScrollHint::pageUp() { pageMove(true); }
-
-// Move one page. The row that was covered by the arrow comes next, and nothing
-// in between may be skipped: what the arrows cover depends on the rows.
-void ScrollHint::pageMove(bool up)
+// Text that fills a page
+void ScrollHint::addLines(lv_obj_t* label, coord_t top)
 {
-  auto obj = body->getLvObj();
-  // Edges of the visible part, as a position on the page
-  auto edge = [=](bool top) -> coord_t {
-    lv_area_t a, s;
-    lv_obj_get_coords(obj, &a);
-    coord_t y = top ? a.y1 + topInset : a.y2 + 1;
-    auto strip = top ? upStrip : this;
-    if (strip->isVisible()) {
-      lv_obj_get_coords(strip->getLvObj(), &s);
-      y = top ? s.y2 + 1 : s.y1;
-    }
-    return y + lv_obj_get_scroll_y(obj);
-  };
-  auto scroll = [=](coord_t dy) {
-    lv_obj_scroll_by_bounded(obj, 0, dy, LV_ANIM_OFF);
-    update();
-    lv_obj_update_layout(lv_obj_get_parent(obj));
-  };
-
-  coord_t last = edge(up);
-  coord_t start = lv_obj_get_scroll_y(obj);
-  coord_t page = max<coord_t>(bodyHeight() - topInset - STRIP_H * 2, STRIP_H * 2);
-  scroll(up ? page : -page);
-  snap();
-
-  for (int i = 0; i < 4; i += 1) {
-    coord_t gap = up ? last - edge(false) : edge(true) - last;
-    if (gap <= 0) break;
-    snapping = true;
-    scroll(up ? -gap : gap);
-    snapping = false;
-  }
-
-  // Always get somewhere
-  if (lv_obj_get_scroll_y(obj) == start) scroll(up ? page / 2 : -page / 2);
-  update();
+  coord_t lineH = lv_font_get_line_height(lv_obj_get_style_text_font(label, LV_PART_MAIN)) +
+                  lv_obj_get_style_text_line_space(label, LV_PART_MAIN);
+  coord_t end = top + lv_obj_get_height(label);
+  if (lineH <= 0) return;
+  for (coord_t y = top + lv_obj_get_style_pad_top(label, LV_PART_MAIN); y + lineH <= end; y += lineH)
+    rows.push_back({y, (coord_t)(y + lineH), false, y});
 }
 
-// Area of the row that holds the selected field, if that is on this page
-bool ScrollHint::focusedRow(lv_area_t* a)
+// offset: from the screen to the page
+void ScrollHint::addRows(lv_obj_t* obj, coord_t offset)
 {
-  auto obj = body->getLvObj();
+  constexpr coord_t MAX_ROW_H = EdgeTxStyles::UI_ELEMENT_HEIGHT * 2;
+
   if (isTable(obj)) {
     auto table = (lv_table_t*)obj;
-    if (table->row_act >= table->row_cnt) return false;
-    tableRowArea(obj, table->row_act, a);
-    return true;
-  }
-  lv_obj_t* row = nullptr;
-  bool rowDone = false;
-  for (auto o = lv_group_get_focused(lv_group_get_default()); o; o = lv_obj_get_parent(o)) {
-    if (o == obj) {
-      if (row) lv_obj_get_coords(row, a);
-      return row != nullptr;
+    lv_area_t a;
+    lv_obj_get_coords(obj, &a);
+    coord_t y = a.y1 + offset - lv_obj_get_scroll_y(obj) +
+                lv_obj_get_style_border_width(obj, LV_PART_MAIN) +
+                lv_obj_get_style_pad_top(obj, LV_PART_MAIN);
+    for (uint16_t i = 0; i < table->row_cnt; i += 1) {
+      rows.push_back({y, (coord_t)(y + table->row_h[i]), true, y});
+      y += table->row_h[i];
     }
-    if (row && lv_obj_get_height(o) > EdgeTxStyles::UI_ELEMENT_HEIGHT * 2) rowDone = true;
-    if (!rowDone) row = o;
+    return;
   }
-  return false;
+
+  uint32_t count = lv_obj_get_child_cnt(obj);
+  for (uint32_t i = 0; i < count; i += 1) {
+    auto child = lv_obj_get_child(obj, i);
+    if (lv_obj_has_flag(child, LV_OBJ_FLAG_HIDDEN) || lv_obj_has_flag(child, LV_OBJ_FLAG_FLOATING)) continue;
+    lv_area_t a;
+    lv_obj_get_coords(child, &a);
+    coord_t top = a.y1 + offset, h = lv_area_get_height(&a);
+    if (h <= 0) continue;
+    // Header that stays at the top
+    if (topInset && obj == body->getLvObj() && top == scrollY() && h == topInset) continue;
+
+    // Larger objects are cards or containers, unless they are one big button
+    bool whole = h <= MAX_ROW_H || lv_obj_has_flag(child, WHOLE_ROW) ||
+                 (lv_obj_get_group(child) && h <= height() - topInset - STRIP_H * 2);
+    if (whole) {
+      // A card with a single row: that row must stop where the others do
+      coord_t pad = 0;
+      if (isCard(child) && !lv_obj_get_group(child) && lv_obj_get_child_cnt(child) &&
+          !lv_obj_has_class(lv_obj_get_child(child, 0), &lv_label_class))
+        pad = lv_obj_get_style_pad_top(child, LV_PART_MAIN);
+      rows.push_back({(coord_t)(top + pad), (coord_t)(top + h), hasField(child), top});
+    } else if (lv_obj_has_class(child, &lv_label_class)) {
+      addLines(child, top);
+    } else {
+      size_t first = rows.size();
+      addRows(child, offset);
+      if (rows.size() > first && isCard(child)) {
+        auto byTop = [](const Row& a, const Row& b) { return a.top < b.top; };
+        std::sort(rows.begin() + first, rows.end(), byTop);
+        rows[first].edge = top;
+        rows.back().bottom = max<coord_t>(rows.back().bottom, top + h);
+      }
+    }
+  }
 }
 
-// LVGL scrolls until the field itself is in view, but the arrow covers the
-// whole row if the edge of it is below the line
-void ScrollHint::revealFocused()
+void ScrollHint::collect()
 {
-  auto focused = lv_group_get_focused(lv_group_get_default());
   auto obj = body->getLvObj();
-  uint16_t row = isTable(obj) ? ((lv_table_t*)obj)->row_act : 0;
-  if (focused == lastFocused && row == lastRow) return;
-  lastFocused = focused;
-  lastRow = row;
-
-  lv_area_t a, f;
-  if (!focusedRow(&f)) return;
-  if (lv_area_get_height(&f) > bodyHeight() - STRIP_H * 2 - topInset) return;
-  lv_obj_get_coords(obj, &a);
-  coord_t below = f.y2 - (a.y2 - STRIP_H);
-  coord_t above = topLine() - f.y1;
-  if (below > 0 && lv_obj_get_scroll_bottom(obj) > STRIP_H)
-    lv_obj_scroll_by_bounded(obj, 0, -below, LV_ANIM_OFF);
-  else if (above > 0 && lv_obj_get_scroll_y(obj) > 0)
-    lv_obj_scroll_by_bounded(obj, 0, above, LV_ANIM_OFF);
-}
-
-// Line up the top of the page with a row
-void ScrollHint::snap()
-{
-  if (snapping) return;
-  auto obj = body->getLvObj();
-  if (lv_obj_get_scroll_y(obj) <= 0 || lv_obj_get_scroll_bottom(obj) <= 0) return;
-
   lv_area_t a;
   lv_obj_get_coords(obj, &a);
-  auto y = topLine() + PAD_TINY;
-  lv_area_t r;
-  if (!findCutArea(obj, y, false, &r)) return;
-  coord_t up = y - r.y1, down = r.y2 + 1 - y;
 
-  // Moving down must not push the selected field under the arrow
-  bool moveDown = up <= down;
-  lv_area_t f;
-  if (focusedRow(&f)) {
-    if (f.y1 < a.y2 && f.y2 + up > a.y2 - STRIP_H) moveDown = false;
-    if (f.y2 > a.y1 && f.y1 - down < topLine()) moveDown = true;
+  rows.clear();
+  addRows(obj, scrollY() - a.y1);
+  std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) { return a.top < b.top; });
+
+  // Things next to each other are one row
+  size_t n = 0;
+  for (size_t i = 1; i < rows.size(); i += 1) {
+    auto& row = rows[n];
+    auto next = rows[i];
+    coord_t overlap = min(row.bottom, next.bottom) - next.top;
+    if (overlap > min(row.bottom - row.top, next.bottom - next.top) / 4) {
+      row.bottom = max(row.bottom, next.bottom);
+      row.focusable |= next.focusable;
+      row.edge = min(row.edge, next.edge);
+    } else {
+      next.top = max(next.top, row.bottom);
+      n += 1;
+      rows[n] = next;
+    }
+  }
+  if (!rows.empty()) rows.resize(n + 1);
+
+  // A title stays with the row below it
+  for (int i = (int)rows.size() - 2; i >= 0; i -= 1) {
+    if (!rows[i].focusable && rows[i + 1].focusable &&
+        rows[i].bottom - rows[i].top < EdgeTxStyles::UI_ELEMENT_HEIGHT * 3 / 4) {
+      rows[i + 1].top = rows[i].top;
+      rows[i + 1].edge = min(rows[i].edge, rows[i].top);
+      rows.erase(rows.begin() + i);
+    }
   }
 
-  // A nudge near the end must not trigger the jump to the end
-  snapping = true;
-  bool noJump = body->isNoForcedScroll();
-  body->setNoForcedScroll(true);
-  lv_obj_scroll_by_bounded(obj, 0, moveDown ? up : -down, LV_ANIM_OFF);
-  body->setNoForcedScroll(noJump);
-  snapping = false;
+  length = maxScroll();
+  age = 0;
+}
+
+// Scroll position that has the row right below the up arrow
+coord_t ScrollHint::stop(int row) const
+{
+  return row > 0 ? max<coord_t>(rows[row].top - firstLine(), 0) : 0;
+}
+
+int ScrollHint::nearest(coord_t y) const
+{
+  int best = 0;
+  for (int i = 1; i < (int)rows.size(); i += 1)
+    if (abs(stop(i) - y) < abs(stop(best) - y)) best = i;
+  return best;
+}
+
+// Room below the last row, so that the end of the page is a stop as well
+void ScrollHint::updatePadding()
+{
+  auto obj = body->getLvObj();
+  if (basePad < 0) basePad = lv_obj_get_style_pad_bottom(obj, LV_PART_MAIN);
+
+  // Without any padding below
+  coord_t end = lv_obj_get_scroll_y(obj) + lv_obj_get_scroll_bottom(obj) - basePad - extraPad;
+  coord_t extra = 0;
+  if (end + basePad > 0 && !rows.empty()) {
+    extra = max<coord_t>(STRIP_H - basePad, 0);
+    for (int i = 0; i < (int)rows.size(); i += 1) {
+      if (stop(i) >= end) {
+        extra = stop(i) - end - basePad;
+        break;
+      }
+    }
+  }
+  if (extra != extraPad) {
+    extraPad = extra;
+    moving = true;
+    body->padBottom(basePad + extraPad);
+    lv_obj_update_layout(obj);
+    moving = false;
+    length = maxScroll();
+  }
+}
+
+//-----------------------------------------------------------------------------
+// Moving
+
+bool ScrollHint::selectionMoved() const
+{
+  auto obj = body->getLvObj();
+  return lv_group_get_focused(lv_group_get_default()) != lastFocused ||
+         (isTable(obj) && ((lv_table_t*)obj)->row_act != lastRow);
+}
+
+int ScrollHint::focusedRow() const
+{
+  auto obj = body->getLvObj();
+  auto focused = lv_group_get_focused(lv_group_get_default());
+  if (isTable(obj)) {
+    auto table = (lv_table_t*)obj;
+    return table->row_act < table->row_cnt ? table->row_act : -1;
+  }
+  for (auto o = focused; o; o = lv_obj_get_parent(o)) {
+    if (o != obj || focused == obj) continue;
+    lv_area_t a, f;
+    lv_obj_get_coords(obj, &a);
+    lv_obj_get_coords(focused, &f);
+    coord_t y = (f.y1 + f.y2) / 2 - a.y1 + scrollY();
+    for (int i = 0; i < (int)rows.size(); i += 1)
+      if (y >= rows[i].top && y < rows[i].bottom) return i;
+  }
+  return -1;
+}
+
+// First row to show, so that the given one is in view. Moves as little as possible.
+int ScrollHint::bringIntoView(int first, int row) const
+{
+  if (row <= first) {
+    first = row;
+    // Titles above it can't be selected
+    while (first > 0 && !rows[first - 1].focusable &&
+           rows[row].bottom <= lastLine(stop(first - 1))) first -= 1;
+    return first;
+  }
+  // The same for text at the end of the page
+  int last = row;
+  while (last + 1 < (int)rows.size() && !rows[last + 1].focusable) last += 1;
+  if (last + 1 < (int)rows.size() || rows[last].bottom - rows[row].top > height() / 2) last = row;
+  while (first < row && rows[last].bottom > lastLine(stop(first))) first += 1;
+  return first;
+}
+
+void ScrollHint::moveTo(coord_t y)
+{
+  y = max<coord_t>(min(y, maxScroll()), 0);
+  position = y;
+  if (y != scrollY()) {
+    moving = true;
+    lv_obj_scroll_to_y(body->getLvObj(), y, LV_ANIM_OFF);
+    moving = false;
+  }
+}
+
+// After the page or the selection has changed, or was scrolled by something else
+void ScrollHint::settle()
+{
+  auto obj = body->getLvObj();
+  bool newFocus = selectionMoved();
+  lastFocused = lv_group_get_focused(lv_group_get_default());
+  lastRow = isTable(obj) ? ((lv_table_t*)obj)->row_act : 0;
+  collect();
+  updatePadding();
+  if (rows.empty() || maxScroll() == 0) {
+    position = scrollY();
+    return;
+  }
+
+  // LVGL scrolls to a new selection in its own way: start from where it was
+  // The same if it scrolled away from the selection while measuring the page
+  if (!newFocus) {
+    int row = focusedRow();
+    auto visible = [=](coord_t y) {
+      return row >= 0 && rows[row].bottom <= lastLine(y) && (y == 0 || rows[row].top >= y + firstLine());
+    };
+    if (dropped || !visible(position) || visible(scrollY())) position = scrollY();
+  }
+  dropped = false;
+  int row = newFocus ? focusedRow() : -1;
+  int first = nearest(position);
+
+  // Inside something that doesn't fit on the screen
+  if (row < 0 && first < (int)rows.size() && abs(stop(first) - position) > EdgeTxStyles::UI_ELEMENT_HEIGHT * 2) {
+    moveTo(position);
+    return;
+  }
+
+  if (row >= 0) first = bringIntoView(first, row);
+  moveTo(stop(first));
+}
+
+void ScrollHint::pageDown()
+{
+  collect();
+  coord_t y = scrollY();
+  for (int i = 0; i < (int)rows.size(); i += 1) {
+    if (rows[i].bottom <= lastLine(y)) continue;
+    if (stop(i) > y) {
+      moveTo(stop(i));
+      update();
+      return;
+    }
+    break;
+  }
+  moveTo(y + max<coord_t>(height() - topInset - STRIP_H * 2, STRIP_H));
+  update();
+}
+
+void ScrollHint::pageUp()
+{
+  collect();
+  coord_t y = scrollY();
+  int row = (int)rows.size() - 1;
+  while (row >= 0 && rows[row].top >= y + firstLine()) row -= 1;
+  if (row >= 0 && rows[row].bottom - rows[row].top <= height() - topInset - STRIP_H * 2) {
+    int first = row;
+    while (first > 0 && rows[row].bottom <= stop(first - 1) + height() - STRIP_H) first -= 1;
+    moveTo(stop(first));
+  } else {
+    moveTo(y - max<coord_t>(height() - topInset - STRIP_H * 2, STRIP_H));
+  }
+  update();
 }
 
 void ScrollHint::onScroll(lv_event_t* e)
 {
   auto self = (ScrollHint*)lv_event_get_user_data(e);
-  if (self->deleted() || lv_event_get_target(e) != self->body->getLvObj()) return;
-  if (lv_event_get_code(e) == LV_EVENT_SCROLL_END) self->snap();
+  auto obj = self->body->getLvObj();
+  if (self->deleted() || self->moving || lv_event_get_target(e) != obj) return;
+
+  if (lv_event_get_code(e) == LV_EVENT_SCROLL && lv_obj_is_scrolling(obj)) {
+    self->dragged = true;
+  } else if (self->dragged) {
+    if (lv_event_get_code(e) != LV_EVENT_SCROLL_END) return;
+    self->dragged = false;
+    self->dropped = true;
+    self->settle();
+  } else if (self->selectionMoved()) {
+    self->settle();
+  } else {
+    // LVGL also scrolls to the top and back to measure a page. If the page is
+    // really somewhere else afterwards, checkEvents() sees it.
+    return;
+  }
   self->update();
+}
+
+void ScrollHint::checkEvents()
+{
+  if (!deleted() && !body->deleted()) {
+    if (!dragged) {
+      age += 1;
+      bool refresh = length != maxScroll() || age > 20;
+      if (refresh) {
+        collect();
+        updatePadding();
+      }
+      if (selectionMoved() || position != scrollY()) settle();
+    }
+    update();
+  }
+  ButtonBase::checkEvents();
+}
+
+//-----------------------------------------------------------------------------
+// Arrows
+
+void ScrollHint::update()
+{
+  if (deleted() || body->deleted()) return;
+
+  coord_t y = scrollY();
+  bool below = y < maxScroll(), above = y > 0 && !upStrip->deleted();
+
+  // Cover any row that would be cut in half, unless it fills the page
+  auto cut = [=](coord_t line, bool edges) -> const Row* {
+    for (auto& row : rows)
+      if ((edges ? min(row.top, row.edge) : row.top) < line && row.bottom > line && row.bottom - row.top < height() / 2) return &row;
+    return nullptr;
+  };
+
+  if (below) {
+    coord_t line = y + height() - STRIP_H;
+    auto row = cut(line, true);
+    if (row) line = row->edge;
+    place(this, line - y, y + height() - line);
+  }
+  show(below);
+
+  if (above) {
+    coord_t line = y + firstLine();
+    auto row = cut(line, false);
+    if (row) line = row->bottom;
+    place(upStrip, topInset, line - y - topInset);
+  }
+  upStrip->show(above);
+}
+
+// y is from the top of the body
+void ScrollHint::place(Window* strip, coord_t y, coord_t h)
+{
+  auto obj = body->getLvObj();
+  if (floating) {
+    lv_area_t a, p;
+    lv_obj_get_coords(obj, &a);
+    auto parentObj = lv_obj_get_parent(strip->getLvObj());
+    lv_obj_get_coords(parentObj, &p);
+    strip->setRect({(coord_t)(a.x1 - p.x1 - lv_obj_get_style_pad_left(parentObj, LV_PART_MAIN)),
+                    (coord_t)(a.y1 + y - p.y1 - lv_obj_get_style_pad_top(parentObj, LV_PART_MAIN)),
+                    lv_area_get_width(&a), h});
+  } else {
+    coord_t top = body->top() + y;
+    if (top != strip->top()) strip->setTop(top);
+    if (h != strip->height()) strip->setHeight(h);
+  }
+}
+
+// Card that goes on across the line above y
+static lv_obj_t* findCard(lv_obj_t* obj, coord_t y, lv_area_t* a)
+{
+  uint32_t count = lv_obj_get_child_cnt(obj);
+  for (uint32_t i = 0; i < count; i += 1) {
+    auto child = lv_obj_get_child(obj, i);
+    if (lv_obj_has_flag(child, LV_OBJ_FLAG_HIDDEN)) continue;
+    lv_obj_get_coords(child, a);
+    if (a->y1 >= y || a->y2 < y) continue;
+    if (isCard(child)) return child;
+    if (auto card = findCard(child, y, a)) return card;
+  }
+  return nullptr;
+}
+
+// Give a card that goes on under the arrow round corners there, as if it ended
+void ScrollHint::onDraw(lv_event_t* e)
+{
+  if (lv_event_get_code(e) == LV_EVENT_REFR_EXT_DRAW_SIZE) {
+    lv_event_set_ext_draw_size(e, EdgeTxStyles::CORNER_RADIUS + 1);
+    return;
+  }
+
+  auto self = (ScrollHint*)lv_event_get_user_data(e);
+  if (self->deleted() || self->body->deleted()) return;
+  auto strip = lv_event_get_target(e);
+  bool up = strip != self->getLvObj();
+
+  lv_area_t s, card;
+  lv_obj_get_coords(strip, &s);
+  coord_t y = up ? s.y2 + 1 : s.y1;
+  auto obj = findCard(self->body->getLvObj(), y, &card);
+  if (!obj) return;
+  coord_t radius = min<coord_t>(lv_obj_get_style_radius(obj, LV_PART_MAIN), EdgeTxStyles::CORNER_RADIUS);
+
+  lv_draw_rect_dsc_t dsc;
+  lv_draw_rect_dsc_init(&dsc);
+  dsc.bg_color = lv_obj_get_style_bg_color(strip, LV_PART_MAIN);
+
+  auto fill = [&](coord_t x1, coord_t x2, coord_t line, lv_opa_t opa) {
+    lv_area_t a = {x1, line, x2, line};
+    dsc.bg_opa = opa;
+    if (x1 <= x2) lv_draw_rect(lv_event_get_draw_ctx(e), &dsc, &a);
+  };
+
+  // The first line has the divider between the rows
+  if (up) fill(card.x1, card.x2, y, LV_OPA_COVER);
+
+  for (coord_t i = 0; i < radius; i += 1) {
+    coord_t line = up ? y + 1 + i : y - 1 - i;
+    float dy = radius - i - 0.5f;
+    float inset = radius - sqrtf(radius * radius - dy * dy);
+    coord_t whole = inset;
+    lv_opa_t edge = (inset - whole) * LV_OPA_COVER;
+    fill(card.x1, card.x1 + whole - 1, line, LV_OPA_COVER);
+    fill(card.x2 - whole + 1, card.x2, line, LV_OPA_COVER);
+    fill(card.x1 + whole, card.x1 + whole, line, edge);
+    fill(card.x2 - whole, card.x2 - whole, line, edge);
+  }
 }

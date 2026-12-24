@@ -41,7 +41,7 @@ Black-and-white screen:
 - Other radios: tap the page title to pick a settings page by name, or use the arrows beside it. This replaces the row of icons and leaves more room for the page.
 - Manage Models shows the models across the full width, like the app drawer of a phone. Labels and sorting are behind a Labels button.
 - Settings are grouped on rounded cards, with the current value on the right of each row. Tap anywhere on a row to change it. The selected row has a ring around the whole row.
-- Long pages end on a whole row, with an arrow at the bottom when there's more below and one at the top when there's more above. Tap an arrow to move a page. Every scrolling list works this way except drop-down menus.
+- Long pages always stop on whole rows, with the first row at the same height and round corners on every card, and have an arrow at the bottom when there's more below and one at the top when there's more above. Tap an arrow to move a page. Every scrolling list works this way except drop-down menus.
 - TX16S MK3: "Large menu text" in Radio Settings makes the page names on the left as large as the text on the pages.
 - Main screen: built-in widgets are cards. Timers have a bar for the time left, and telemetry values show their minimum and maximum when there's room. Trims and sliders are plain tracks. New screens leave out the flight mode name; turn it on in the screen's options.
 - Lua scripts see the same control sizes, zones on the main screen and dialog sizes as in EdgeTX.

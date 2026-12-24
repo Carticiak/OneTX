@@ -693,7 +693,11 @@ void PageGroupBase::setCurrentTab(unsigned index)
 
     body->padAll(tab->getPadding());
 
+    coord_t bodyH = lv_obj_get_style_max_height(body->getLvObj(), LV_PART_MAIN);
     tab->build(body);
+    // Automatic layouts size it to the content, which makes LVGL scroll to the
+    // top and back whenever it measures the page
+    lv_obj_set_height(body->getLvObj(), bodyH);
     scrollHint->pageBuilt(tab->topInset());
 
     lv_obj_enable_style_refresh(true);
