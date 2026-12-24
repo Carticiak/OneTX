@@ -11,6 +11,8 @@ The look is specified in `docs/onetx/design.md`, with pictures in `docs/onetx/mo
 - **Keep every existing feature.** Change how things are drawn, never what exists: no removing or merging pages, settings, options, layouts or widget slots.
 - **Don't touch saved data.** No changes to model/radio data structures, YAML storage or the number of top-bar slots. Existing models and Companion must keep working.
 - **Don't touch flight code** (mixer, RF modules, telemetry, failsafe, input reading, boot) for a UI change. If a change seems to need it, stop and ask.
+- Fixes taken from newer EdgeTX versions are the exception, when the user asks for them. Cherry-pick with `-x`, keep them in separate commits, and list them in the release notes.
+- **Never save a special function EdgeTX 2.12 doesn't know**: it loads as "override channel 1". See `FUNC_DISABLE_KEYS` in `yaml_datastructs_funcs.cpp`.
 - **Colours come only from the existing theme slots.** No fixed colours and no new slots, so every EdgeTX theme keeps working.
 - **Font stays Roboto.** Don't regenerate fonts.
 - Touch and key/scroll-wheel navigation must both work on every page. Touch is optional hardware on some supported radios.

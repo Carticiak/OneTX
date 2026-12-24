@@ -41,7 +41,7 @@ Black-and-white screen:
 - Other radios: tap the page title to pick a settings page by name, or use the arrows beside it. This replaces the row of icons and leaves more room for the page.
 - Manage Models shows the models across the full width, like the app drawer of a phone. Labels and sorting are behind a Labels button.
 - Settings are grouped on rounded cards, with the current value on the right of each row. Tap anywhere on a row to change it. The selected row has a ring around the whole row.
-- Long pages end on a whole row, with an arrow at the bottom when there's more below and one at the top when there's more above. Tap an arrow to move a page.
+- Long pages end on a whole row, with an arrow at the bottom when there's more below and one at the top when there's more above. Tap an arrow to move a page. Every scrolling list works this way except drop-down menus.
 - TX16S MK3: "Large menu text" in Radio Settings makes the page names on the left as large as the text on the pages.
 - Main screen: built-in widgets are cards. Timers have a bar for the time left, and telemetry values show their minimum and maximum when there's room. Trims and sliders are plain tracks. New screens leave out the flight mode name; turn it on in the screen's options.
 - Lua scripts see the same control sizes, zones on the main screen and dialog sizes as in EdgeTX.
@@ -52,9 +52,33 @@ Black-and-white screen:
 - Disabled options are dimmed instead of pale, so they no longer stand out in dark themes.
 - Rounder corners, taller controls and centred text in fields and lists.
 
+- Colour-LED radios: "Status LED" in Radio Settings sets the colours of the power button light, and its brightness on most H7 radios.
+- "No Keys" special function: a switch that locks the keys.
+- Deleting an input or mix line asks first.
+- Holding a top bar widget opens its settings.
+- Moving a trim wakes the backlight like the sticks do, not like a key.
+- ELRS/Crossfire: several flight batteries show up as separate sensors, if the receiver sends them.
+
+### Fixes from newer EdgeTX versions
+
+These aren't in EdgeTX 2.12.6. The number is the EdgeTX pull request.
+
+- The radio could lock up, with only the sticks still working, when a demanding model kept the mixer too busy (#8285, with #8295).
+- The flight mode is settled before the first outputs are sent (#8168).
+- If the radio settings can't be read, the current model is no longer replaced by a blank one (#8189).
+- A missing failsafe on the external module is reported when the internal module is a MULTI (#8281).
+- Instant trim works for sticks that feed inputs with different trim settings (#7151).
+- Text and number fields no longer read past the end of their text (#8264).
+- FrSky PXX1 and PXX2 telemetry requests from Lua scripts (#8203, #8210).
+- USB joystick after creating a model (#8247), and keys sent twice to some Lua tools (#8179).
+
 ### Known issues
 
 - Lua widgets on the main screen that use the theme's default text colour can be hard to read in BurntKermit.
+
+### Going back to EdgeTX 2.12
+
+EdgeTX 2.12 shows a "No Keys" function as a "No Touch" that is switched off. It ignores the Status LED settings.
 
 ### Before you install
 
