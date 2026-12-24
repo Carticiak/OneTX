@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Put the bootloader of an official EdgeTX UF2 file into a OneTX UF2 file.
+"""Put the bootloader of an official EdgeTX firmware file into a OneTX one.
 
-  tools/onetx/stock-bootloader.py <official.uf2> <onetx.uf2> <output.uf2>
+  tools/onetx/stock-bootloader.py <official> <onetx> <output>
 
-Both must be for the same radio. The bootloader blocks can't simply be left
-out: the installer erases flash by block number, so the numbering must stay
+Both must be for the same radio, and both .uf2 or both .bin. In UF2 files the
+bootloader blocks can't simply be left out: the installer erases flash by block number, so the numbering must stay
 the same (see uf2_fat_write_block in radio/src/drivers/uf2_ghostfat.cpp).
 """
 import re
@@ -39,8 +39,36 @@ def device(blks):
     return m.group(1) if m else None
 
 
+BIN_BL_SIZE = 0x20000  # all color radios with .bin files
+
+
+def split_bin(path):
+    data = open(path, "rb").read()
+    boot, app = data[:BIN_BL_SIZE], data[BIN_BL_SIZE:]
+    for name, part, start in (("bootloader", boot, BL_START), ("firmware", app, BL_START + BIN_BL_SIZE)):
+        stack, reset = struct.unpack_from("<II", part)
+        if stack >> 24 not in (0x10, 0x20) or not start <= reset < start + len(part):
+            sys.exit(f"{path}: no {name} where it should be")
+    names = [set(re.findall(rb"edgetx-([a-z0-9]+)-", part)) for part in (boot, app)]
+    if len(names[0]) != 1 or not names[0] <= names[1]:
+        sys.exit(f"{path}: can't tell the radio: {names}")
+    return boot, app, names[0].pop()
+
+
+def main_bin(stock_path, onetx_path, out_path):
+    boot, _, stock_radio = split_bin(stock_path)
+    _, app, radio = split_bin(onetx_path)
+    if stock_radio != radio:
+        sys.exit(f"Different radios: {stock_radio} and {radio}")
+    with open(out_path, "wb") as f:
+        f.write(boot + app)
+    print(f"{out_path}: {radio.decode()}, official bootloader, OneTX firmware")
+
+
 def main():
     stock_path, onetx_path, out_path = sys.argv[1:4]
+    if stock_path.endswith(".bin") and onetx_path.endswith(".bin"):
+        return main_bin(stock_path, onetx_path, out_path)
     stock, onetx = blocks(stock_path), blocks(onetx_path)
     if device(stock) is None or device(stock) != device(onetx):
         sys.exit(f"Different radios: {device(stock)} and {device(onetx)}")

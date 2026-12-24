@@ -28,5 +28,5 @@
         ["RadioMaster TX16S MK3", "tx16smk3-"],
         ["Senduwing H17", "h17-"]
     ],
-    "changelog": "- Major initial bug fixes"
+    "changelog": "- First OneTX test release, based on EdgeTX 2.12.6"
 }

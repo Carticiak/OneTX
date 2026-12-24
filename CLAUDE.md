@@ -43,4 +43,5 @@ A UI change is done when the simulator screenshots have been looked at, the unit
 
 - Work on a branch from `onetx`, one topic per branch. Keep changes to upstream files small so 2.12.x updates merge cleanly.
 - The project is GPLv2: keep upstream copyright headers, and publish source with any firmware release.
+- Make release files with `tools/onetx/release.sh <tag> <official EdgeTX zip>`, from a pushed commit. The release text is `docs/onetx/release-notes.md`.
 - Don't present builds as official EdgeTX releases.

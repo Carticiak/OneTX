@@ -1,37 +1,117 @@
-# OneTX release notes
+# OneTX v2.12.6-onetx-rc1
 
-## First release (draft)
+OneTX is EdgeTX 2.12.6 with a tidier interface. This is the first test release. It's an unofficial fork, not made or supported by the EdgeTX team, so please don't report OneTX problems to them.
 
-OneTX is an unofficial fork of EdgeTX 2.12.6 with a tidier interface. It isn't made or supported by the EdgeTX team.
+> [!WARNING]
+> This is a pre-release for testers. It has been flown on one radio, a RadioMaster TX16S MK3. On all other radios it has only been built, or tried in a simulator: nobody has run it on the real thing yet. Expect bugs, and don't make your only radio the test radio.
 
-### Supported radios
+> [!NOTE]
+> Back up your models and radio settings before you install. Afterwards, bench-test every model with the propellers off before you fly it.
 
-OneTX supports colour touchscreen radios only. If your radio isn't in this list, don't install OneTX on it.
+## Download
 
-- **Fatfish:** F16
-- **Flysky:** EL18, NB4+, NV14, PL18, PL18EV, PL18U, ST16
-- **FrSky:** Horus X10, Horus X10 Express, Horus X12s
-- **HelloRadioSky:** V15, V16
-- **iFlight:** Commando 14
-- **Jumper:** T15, T15 H7, T15 Pro, T16, T18, T18 H7, T22
-- **RadioMaster:** GX10, GX15, TX15, TX16S, TX16S MK3
-- **Senduwing:** H17
+Download `onetx-firmware-v2.12.6-onetx-rc1.zip` below and unzip it. It holds one file per radio, named like the EdgeTX ones. Use only the file for your exact radio.
 
-### Unsupported radios
+| Brand | Radio | File starts with |
+|---|---|---|
+| Fatfish | F16 | `f16-` |
+| Flysky | EL18 | `el18-` |
+| | NB4+ | `nb4p-` |
+| | NV14 | `nv14-` |
+| | PL18 | `pl18-` |
+| | PL18EV | `pl18ev-` |
+| | PL18U | `pl18u-` |
+| | ST16 | `st16-` |
+| FrSky | Horus X10 | `x10-` |
+| | Horus X10 Express | `x10express-` |
+| | Horus X12s | `x12s-` |
+| HelloRadioSky | V15 | `v15-` |
+| | V16 | `v16-` |
+| iFlight | Commando 14 | `c14-` |
+| Jumper | T15 | `t15-` |
+| | T15 H7 | `t15h7-` |
+| | T15 Pro | `t15pro-` |
+| | T16 | `t16-` |
+| | T18 | `t18-` |
+| | T18 H7 | `t18h7-` |
+| | T22 | `t22-` |
+| RadioMaster | GX10 | `gx10-` |
+| | GX15 | `gx15-` |
+| | TX15 | `tx15-` |
+| | TX16S (also MKII) | `tx16s-` |
+| | TX16S MK3 | `tx16smk3-` |
+| Senduwing | H17 | `h17-` |
 
-These work with EdgeTX 2.12.6, but there is no OneTX firmware for them. Please stay on [EdgeTX](https://edgetx.org).
+**If your radio isn't in this list, don't install OneTX on it.** Black-and-white radios, and the Flysky PA01 and HelloRadioSky V12, aren't supported. Please stay on [EdgeTX](https://edgetx.org).
 
-Colour screen, no touchscreen: Flysky PA01, HelloRadioSky V12.
+## Instructions for testers
 
-Black-and-white screen:
+### 1. Before you start
 
-- **FrSky:** QX7 Access, X9D Plus 2019, X9E, X9E Hall
-- **HelloRadioSky:** V14, V14LCD
-- **iFlight:** Commando 8
-- **Jumper:** Bumblebee, T12 MAX, T14, T20, T20 V2, T-Pro S, T-Pro V2
-- **RadioMaster:** Boxer, GX12, MT12, Pocket, TX12MK2, Zorro
+1. Update to **EdgeTX 2.12.6** first, with its SD card files, and check that your radio works. OneTX uses the same SD card files.
+2. Connect the radio by USB, choose **USB Storage**, and copy the **whole SD card** to your computer. This is your way back.
+3. Download the [official EdgeTX 2.12.6 firmware](https://github.com/EdgeTX/edgetx/releases/tag/v2.12.6) too, and keep the file for your radio.
+4. Charge the radio.
 
-### What's new
+### 2. Install
+
+**If your file ends in `.uf2`:**
+
+1. With the radio off, hold both horizontal trims inward and press the power button. If that doesn't open the bootloader, see [the list for each radio](https://manual.edgetx.org/edgetx-how-to/access-dfu-and-bootloader-mode).
+2. Connect it to the computer with a USB-A to USB-C cable. USB-C to USB-C cables may not work.
+3. Copy the OneTX file for your radio to the **EDGETX_UF2** drive. The radio shows the progress. Don't unplug it.
+4. When it's done, eject the drive. The radio restarts by itself.
+
+**If your file ends in `.bin`:**
+
+1. Copy the OneTX file for your radio to the **FIRMWARE** folder on the SD card.
+2. Turn the radio off. Hold both horizontal trims inward and press the power button. If that doesn't open the bootloader, see [the list for each radio](https://manual.edgetx.org/edgetx-how-to/access-dfu-and-bootloader-mode).
+3. Choose **Write Firmware**, pick the file, and hold ENTER to write it.
+4. Choose **Exit**. The radio restarts.
+
+You don't need to flash the bootloader: the files contain the official EdgeTX 2.12.6 one. OneTX isn't in EdgeTX Buddy or Companion's download list, so use the files from this page.
+
+### 3. Check that it's safe (propellers off)
+
+Do this for every model you plan to fly:
+
+- [ ] SYS > About EdgeTX shows `v2.12.6-onetx-rc1`
+- [ ] Your models are all there, with the right names and settings
+- [ ] Every channel moves the right way, with the right travel, in the channel monitor and on the model
+- [ ] Every switch, pot, slider and trim does what it did before
+- [ ] Flight modes, arming and throttle cut work
+- [ ] Failsafe: turn the radio off with the model on, and check what it does
+- [ ] Telemetry, alarms and voice callouts work
+- [ ] The radio turns off normally, and starts again with the same model
+
+Stop and go back to EdgeTX if anything here is wrong. For the first flight, pick a simple model you don't mind losing, and do a range check first.
+
+### 4. Try the interface
+
+- Scroll through long pages with the wheel, the arrows and your finger. Look for cut-off text, jumps and flicker.
+- Open the pages you use most, change something, and check that it's saved after a restart.
+- Try your own theme, your widgets and your Lua scripts.
+- Try "No Keys" on a switch, and the Status LED page if your radio has it.
+- Connect USB, open the SD card, and copy a file.
+
+### 5. Report what you find
+
+Open an [issue](https://github.com/Carticiak/OneTX/issues), also if everything worked: for most radios you'd be the first. Please include:
+
+- your exact radio
+- the full name of the file you installed
+- what you did, what happened, and what you expected
+- a photo or short video
+- whether official EdgeTX 2.12.6 does the same
+- the model file from the `MODELS` folder, if it's about one model (remove anything private, such as a registration ID)
+
+### 6. Go back to EdgeTX
+
+Install the official EdgeTX 2.12.6 file in the same way as in step 2. Your models stay on the SD card. If something looks wrong, copy your backup back.
+
+EdgeTX 2.12 shows a "No Keys" function as a "No Touch" that is switched off, and it ignores the Status LED settings.
+
+## Changes
 
 - BurntKermit is the default theme. It has a plain dark background; to use a picture, put `background_800x480.png` (your screen's size) in `THEMES/BurntKermit` on the SD card. EdgeTX Default is still built in, and other EdgeTX themes still work.
 - Header bars are dark and follow the theme, with a line separating them from the page.
@@ -51,7 +131,6 @@ Black-and-white screen:
 - Fixed widgets sometimes being partly drawn after startup or a model change.
 - Disabled options are dimmed instead of pale, so they no longer stand out in dark themes.
 - Rounder corners, taller controls and centred text in fields and lists.
-
 - Colour-LED radios: "Status LED" in Radio Settings sets the colours of the power button light, and its brightness on most H7 radios.
 - "No Keys" special function: a switch that locks the keys.
 - Deleting an input or mix line asks first.
@@ -72,14 +151,16 @@ These aren't in EdgeTX 2.12.6. The number is the EdgeTX pull request.
 - FrSky PXX1 and PXX2 telemetry requests from Lua scripts (#8203, #8210).
 - USB joystick after creating a model (#8247), and keys sent twice to some Lua tools (#8179).
 
-### Known issues
+## Known limitations and issues
 
 - Lua widgets on the main screen that use the theme's default text colour can be hard to read in BurntKermit.
+- The "About" page and the start-up screen still say EdgeTX.
+- Lua tools that draw their own pages keep their EdgeTX look.
 
-### Going back to EdgeTX 2.12
+## Installation guide
 
-EdgeTX 2.12 shows a "No Keys" function as a "No Touch" that is switched off. It ignores the Status LED settings.
+The steps above are a short version of the [EdgeTX manual](https://manual.edgetx.org/installing-and-updating-edgetx).
 
-### Before you install
+## Thanks
 
-Back up your models and radio settings, and keep a copy of your current firmware. Afterwards, bench-test every model with the propellers off before flying.
+OneTX is built on the work of the [EdgeTX contributors](https://github.com/EdgeTX/edgetx/graphs/contributors), and is under the same GPL v2 license. The source of this release is in this repository.
