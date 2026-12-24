@@ -496,6 +496,27 @@ static lv_obj_t* findCard(lv_obj_t* obj, coord_t y, lv_area_t* a)
   return nullptr;
 }
 
+static lv_obj_t* findDivider(lv_obj_t* obj, coord_t y, lv_area_t* a)
+{
+  uint32_t count = lv_obj_get_child_cnt(obj);
+  for (uint32_t i = 0; i < count; i += 1) {
+    auto child = lv_obj_get_child(obj, i);
+    if (lv_obj_has_flag(child, LV_OBJ_FLAG_HIDDEN)) continue;
+    lv_obj_get_coords(child, a);
+    if (a->y1 > y + 2 || a->y2 < y) continue;
+    if (lv_area_get_height(a) <= 2) return child;
+    if (auto line = findDivider(child, y, a)) return line;
+  }
+  return nullptr;
+}
+
+static bool holdsFocus(lv_obj_t* obj)
+{
+  for (auto o = lv_group_get_focused(lv_group_get_default()); o; o = lv_obj_get_parent(o))
+    if (o == obj) return true;
+  return false;
+}
+
 // Give a card that goes on under the arrow round corners there, as if it ended
 void ScrollHint::onDraw(lv_event_t* e)
 {
@@ -526,11 +547,17 @@ void ScrollHint::onDraw(lv_event_t* e)
     if (x1 <= x2) lv_draw_rect(lv_event_get_draw_ctx(e), &dsc, &a);
   };
 
-  // The first line has the divider between the rows
-  if (up) fill(card.x1, card.x2, y, LV_OPA_COVER);
+  // The first row has a divider at the top, unless the focus ring is there
+  lv_area_t line;
+  auto divider = up ? findDivider(obj, y, &line) : nullptr;
+  if (divider && !holdsFocus(lv_obj_get_parent(divider))) {
+    dsc.bg_color = lv_obj_get_style_bg_color(obj, LV_PART_MAIN);
+    for (coord_t i = line.y1; i <= line.y2; i += 1) fill(line.x1, line.x2, i, LV_OPA_COVER);
+    dsc.bg_color = lv_obj_get_style_bg_color(strip, LV_PART_MAIN);
+  }
 
   for (coord_t i = 0; i < radius; i += 1) {
-    coord_t line = up ? y + 1 + i : y - 1 - i;
+    coord_t line = up ? y + i : y - 1 - i;
     float dy = radius - i - 0.5f;
     float inset = radius - sqrtf(radius * radius - dy * dy);
     coord_t whole = inset;
